@@ -32,4 +32,3 @@ CREATE TABLE Users (
     LastLogin      DATETIME NULL,
     CreatedAt      DATETIME NOT NULL DEFAULT GETDATE()
 );
-﻿

@@ -114,7 +114,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
         {
             if (repository.GetAll().Count > 0) return;
             var admin = new Admin { Username = "admin", FullName = "System Administrator", Email = "admin@school.edu" };
-            CreateUser(admin, "Admin@123");
+            CreateUser(admin, "admin@123");
         }
 
         // ---------- helpers ----------

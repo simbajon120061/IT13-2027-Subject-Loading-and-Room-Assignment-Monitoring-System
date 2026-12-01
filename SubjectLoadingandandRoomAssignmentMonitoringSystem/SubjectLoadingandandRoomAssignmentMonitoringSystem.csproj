@@ -46,6 +46,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controls\DashBoard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\DashBoard.Designer.cs">
+      <DependentUpon>DashBoard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyLoadingModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyLoadingModule.Designer.cs">
+      <DependentUpon>FacultyLoadingModule.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controls\PlaceholderControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -83,6 +95,12 @@
     <Compile Include="Services\PasswordHasher.cs" />
     <Compile Include="Services\Session.cs" />
     <Compile Include="Services\UserManager.cs" />
+    <EmbeddedResource Include="Controls\DashBoard.resx">
+      <DependentUpon>DashBoard.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\FacultyLoadingModule.resx">
+      <DependentUpon>FacultyLoadingModule.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Controls\PlaceholderControl.resx">
       <DependentUpon>PlaceholderControl.cs</DependentUpon>
     </EmbeddedResource>

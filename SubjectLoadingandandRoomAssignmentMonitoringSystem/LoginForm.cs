@@ -37,7 +37,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             try
             {
                 string error;
-                User user = userManager.Authenticate(txtUsername.Text.Trim(), txtPassword.Text, out error);
+                User user = userManager.Authenticate(
+                    txtUsername.Text.Trim().ToLowerInvariant(),
+                    txtPassword.Text,
+                    out error);
                 if (user == null)
                 {
                     lblError.Text = error;
@@ -55,6 +58,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 MessageBox.Show("Could not sign in.\n\n" + ex.Message, "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void btnLogin_Click_1(object sender, EventArgs e)
+        {
+
         }
     }
 }
