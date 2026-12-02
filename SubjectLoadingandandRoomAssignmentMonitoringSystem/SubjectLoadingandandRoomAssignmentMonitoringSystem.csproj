@@ -64,6 +64,12 @@
     <Compile Include="Controls\PlaceholderControl.Designer.cs">
       <DependentUpon>PlaceholderControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\SubjectsControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\SubjectsControl.Designer.cs">
+      <DependentUpon>SubjectsControl.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controls\UserManagementControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -103,6 +109,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\PlaceholderControl.resx">
       <DependentUpon>PlaceholderControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\SubjectsControl.resx">
+      <DependentUpon>SubjectsControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\UserManagementControl.resx">
       <DependentUpon>UserManagementControl.cs</DependentUpon>
