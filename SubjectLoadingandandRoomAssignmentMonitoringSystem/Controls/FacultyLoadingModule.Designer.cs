@@ -28,184 +28,365 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.txtFacultyModule = new System.Windows.Forms.Label();
-            this.panel1 = new System.Windows.Forms.Panel();
-            this.dataGridView1 = new System.Windows.Forms.DataGridView();
-            this.panel2 = new System.Windows.Forms.Panel();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
-            this.textBox1 = new System.Windows.Forms.TextBox();
-            this.button1 = new System.Windows.Forms.Button();
-            this.button2 = new System.Windows.Forms.Button();
-            this.button3 = new System.Windows.Forms.Button();
-            this.button4 = new System.Windows.Forms.Button();
-            this.txtFacultyLoadAssignment = new System.Windows.Forms.Label();
-            this.button5 = new System.Windows.Forms.Button();
-            this.button6 = new System.Windows.Forms.Button();
-            this.dataGridView2 = new System.Windows.Forms.DataGridView();
+            this.lblTitle = new System.Windows.Forms.Label();
+            this.DGList = new System.Windows.Forms.DataGridView();
+            this.pnlStudentInfo = new System.Windows.Forms.Panel();
+            this.lblSubject = new System.Windows.Forms.Label();
+            this.lblName = new System.Windows.Forms.Label();
+            this.btnReject = new System.Windows.Forms.Button();
+            this.btnApprove = new System.Windows.Forms.Button();
+            this.txtTerm = new System.Windows.Forms.Label();
+            this.cmbTerm = new System.Windows.Forms.ComboBox();
+            this.pnlMenu = new System.Windows.Forms.Panel();
+            this.btnSetMaxLoad = new System.Windows.Forms.Button();
+            this.btnAssign = new System.Windows.Forms.Button();
+            this.btnClear = new System.Windows.Forms.Button();
+            this.cmbStatus = new System.Windows.Forms.ComboBox();
+            this.cmbDeparament = new System.Windows.Forms.ComboBox();
+            this.txtSearch = new System.Windows.Forms.TextBox();
+            this.lblSubject1 = new System.Windows.Forms.Label();
+            this.lblSchedule1 = new System.Windows.Forms.Label();
             this.panel3 = new System.Windows.Forms.Panel();
-            this.panel1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
-            this.panel2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).BeginInit();
+            this.panel4 = new System.Windows.Forms.Panel();
+            this.lblSchedule2 = new System.Windows.Forms.Label();
+            this.lblSubject2 = new System.Windows.Forms.Label();
+            this.panel5 = new System.Windows.Forms.Panel();
+            this.lblSchedule3 = new System.Windows.Forms.Label();
+            this.lblSubject3 = new System.Windows.Forms.Label();
+            this.panel6 = new System.Windows.Forms.Panel();
+            this.lblSchedule4 = new System.Windows.Forms.Label();
+            this.lblSubject4 = new System.Windows.Forms.Label();
+            this.panel7 = new System.Windows.Forms.Panel();
+            this.lblResponse = new System.Windows.Forms.Label();
+            this.lblTotalUnits = new System.Windows.Forms.Label();
+            ((System.ComponentModel.ISupportInitialize)(this.DGList)).BeginInit();
+            this.pnlStudentInfo.SuspendLayout();
+            this.pnlMenu.SuspendLayout();
+            this.panel3.SuspendLayout();
+            this.panel4.SuspendLayout();
+            this.panel5.SuspendLayout();
+            this.panel6.SuspendLayout();
+            this.panel7.SuspendLayout();
             this.SuspendLayout();
             // 
-            // txtFacultyModule
+            // lblTitle
             // 
-            this.txtFacultyModule.AutoSize = true;
-            this.txtFacultyModule.Location = new System.Drawing.Point(24, 21);
-            this.txtFacultyModule.Name = "txtFacultyModule";
-            this.txtFacultyModule.Size = new System.Drawing.Size(150, 16);
-            this.txtFacultyModule.TabIndex = 0;
-            this.txtFacultyModule.Text = "Faculty Loading Module";
+            this.lblTitle.AutoSize = true;
+            this.lblTitle.Font = new System.Drawing.Font("Arial Rounded MT Bold", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitle.Location = new System.Drawing.Point(24, 21);
+            this.lblTitle.Name = "lblTitle";
+            this.lblTitle.Size = new System.Drawing.Size(362, 34);
+            this.lblTitle.TabIndex = 0;
+            this.lblTitle.Text = "Faculty Loading Module";
             // 
-            // panel1
+            // DGList
             // 
-            this.panel1.Controls.Add(this.button3);
-            this.panel1.Controls.Add(this.button2);
-            this.panel1.Controls.Add(this.button1);
-            this.panel1.Controls.Add(this.textBox1);
-            this.panel1.Controls.Add(this.comboBox1);
-            this.panel1.Location = new System.Drawing.Point(27, 40);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(1180, 104);
-            this.panel1.TabIndex = 1;
+            this.DGList.BackgroundColor = System.Drawing.SystemColors.ButtonFace;
+            this.DGList.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.DGList.Location = new System.Drawing.Point(27, 163);
+            this.DGList.Name = "DGList";
+            this.DGList.RowHeadersWidth = 51;
+            this.DGList.RowTemplate.Height = 24;
+            this.DGList.Size = new System.Drawing.Size(803, 547);
+            this.DGList.TabIndex = 2;
             // 
-            // dataGridView1
+            // pnlStudentInfo
             // 
-            this.dataGridView1.BackgroundColor = System.Drawing.SystemColors.ButtonFace;
-            this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridView1.Location = new System.Drawing.Point(27, 163);
-            this.dataGridView1.Name = "dataGridView1";
-            this.dataGridView1.RowHeadersWidth = 51;
-            this.dataGridView1.RowTemplate.Height = 24;
-            this.dataGridView1.Size = new System.Drawing.Size(803, 547);
-            this.dataGridView1.TabIndex = 2;
+            this.pnlStudentInfo.Controls.Add(this.panel7);
+            this.pnlStudentInfo.Controls.Add(this.panel6);
+            this.pnlStudentInfo.Controls.Add(this.panel5);
+            this.pnlStudentInfo.Controls.Add(this.panel4);
+            this.pnlStudentInfo.Controls.Add(this.panel3);
+            this.pnlStudentInfo.Controls.Add(this.lblSubject);
+            this.pnlStudentInfo.Controls.Add(this.lblName);
+            this.pnlStudentInfo.Controls.Add(this.btnReject);
+            this.pnlStudentInfo.Controls.Add(this.btnApprove);
+            this.pnlStudentInfo.Location = new System.Drawing.Point(851, 163);
+            this.pnlStudentInfo.Name = "pnlStudentInfo";
+            this.pnlStudentInfo.Size = new System.Drawing.Size(356, 547);
+            this.pnlStudentInfo.TabIndex = 3;
             // 
-            // panel2
+            // lblSubject
             // 
-            this.panel2.Controls.Add(this.dataGridView2);
-            this.panel2.Controls.Add(this.panel3);
-            this.panel2.Controls.Add(this.button6);
-            this.panel2.Controls.Add(this.button5);
-            this.panel2.Controls.Add(this.txtFacultyLoadAssignment);
-            this.panel2.Controls.Add(this.button4);
-            this.panel2.Location = new System.Drawing.Point(851, 163);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(356, 547);
-            this.panel2.TabIndex = 3;
+            this.lblSubject.AutoSize = true;
+            this.lblSubject.Location = new System.Drawing.Point(19, 51);
+            this.lblSubject.Name = "lblSubject";
+            this.lblSubject.Size = new System.Drawing.Size(52, 16);
+            this.lblSubject.TabIndex = 7;
+            this.lblSubject.Text = "Subject";
             // 
-            // comboBox1
+            // lblName
             // 
-            this.comboBox1.FormattingEnabled = true;
-            this.comboBox1.Location = new System.Drawing.Point(28, 37);
-            this.comboBox1.Name = "comboBox1";
-            this.comboBox1.Size = new System.Drawing.Size(144, 24);
-            this.comboBox1.TabIndex = 0;
+            this.lblName.AutoSize = true;
+            this.lblName.Font = new System.Drawing.Font("Arial Rounded MT Bold", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblName.Location = new System.Drawing.Point(19, 20);
+            this.lblName.Name = "lblName";
+            this.lblName.Size = new System.Drawing.Size(62, 21);
+            this.lblName.TabIndex = 6;
+            this.lblName.Text = "Name";
             // 
-            // textBox1
+            // btnReject
             // 
-            this.textBox1.Location = new System.Drawing.Point(198, 39);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(159, 22);
-            this.textBox1.TabIndex = 1;
+            this.btnReject.Location = new System.Drawing.Point(135, 489);
+            this.btnReject.Name = "btnReject";
+            this.btnReject.Size = new System.Drawing.Size(106, 45);
+            this.btnReject.TabIndex = 5;
+            this.btnReject.Text = "Reject";
+            this.btnReject.UseVisualStyleBackColor = true;
             // 
-            // button1
+            // btnApprove
             // 
-            this.button1.Location = new System.Drawing.Point(561, 32);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(196, 36);
-            this.button1.TabIndex = 2;
-            this.button1.Text = "button1";
-            this.button1.UseVisualStyleBackColor = true;
+            this.btnApprove.BackColor = System.Drawing.SystemColors.ActiveCaption;
+            this.btnApprove.Location = new System.Drawing.Point(19, 489);
+            this.btnApprove.Name = "btnApprove";
+            this.btnApprove.Size = new System.Drawing.Size(110, 45);
+            this.btnApprove.TabIndex = 4;
+            this.btnApprove.Text = "Approve";
+            this.btnApprove.UseVisualStyleBackColor = false;
             // 
-            // button2
+            // txtTerm
             // 
-            this.button2.Location = new System.Drawing.Point(763, 32);
-            this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(196, 36);
-            this.button2.TabIndex = 3;
-            this.button2.Text = "button2";
-            this.button2.UseVisualStyleBackColor = true;
+            this.txtTerm.AutoSize = true;
+            this.txtTerm.Location = new System.Drawing.Point(1041, 16);
+            this.txtTerm.Name = "txtTerm";
+            this.txtTerm.Size = new System.Drawing.Size(39, 16);
+            this.txtTerm.TabIndex = 6;
+            this.txtTerm.Text = "Term";
             // 
-            // button3
+            // cmbTerm
             // 
-            this.button3.Location = new System.Drawing.Point(965, 32);
-            this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(196, 36);
-            this.button3.TabIndex = 4;
-            this.button3.Text = "button3";
-            this.button3.UseVisualStyleBackColor = true;
+            this.cmbTerm.FormattingEnabled = true;
+            this.cmbTerm.Location = new System.Drawing.Point(1086, 13);
+            this.cmbTerm.Name = "cmbTerm";
+            this.cmbTerm.Size = new System.Drawing.Size(121, 24);
+            this.cmbTerm.TabIndex = 7;
             // 
-            // button4
+            // pnlMenu
             // 
-            this.button4.Location = new System.Drawing.Point(19, 415);
-            this.button4.Name = "button4";
-            this.button4.Size = new System.Drawing.Size(154, 58);
-            this.button4.TabIndex = 0;
-            this.button4.Text = "button4";
-            this.button4.UseVisualStyleBackColor = true;
+            this.pnlMenu.Controls.Add(this.btnSetMaxLoad);
+            this.pnlMenu.Controls.Add(this.btnAssign);
+            this.pnlMenu.Controls.Add(this.btnClear);
+            this.pnlMenu.Controls.Add(this.cmbStatus);
+            this.pnlMenu.Controls.Add(this.cmbDeparament);
+            this.pnlMenu.Controls.Add(this.txtSearch);
+            this.pnlMenu.Location = new System.Drawing.Point(27, 77);
+            this.pnlMenu.Name = "pnlMenu";
+            this.pnlMenu.Size = new System.Drawing.Size(1180, 69);
+            this.pnlMenu.TabIndex = 8;
             // 
-            // txtFacultyLoadAssignment
+            // btnSetMaxLoad
             // 
-            this.txtFacultyLoadAssignment.AutoSize = true;
-            this.txtFacultyLoadAssignment.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
-            this.txtFacultyLoadAssignment.Location = new System.Drawing.Point(16, 14);
-            this.txtFacultyLoadAssignment.Name = "txtFacultyLoadAssignment";
-            this.txtFacultyLoadAssignment.Size = new System.Drawing.Size(157, 16);
-            this.txtFacultyLoadAssignment.TabIndex = 3;
-            this.txtFacultyLoadAssignment.Text = "Faculty Load Assignment";
+            this.btnSetMaxLoad.Location = new System.Drawing.Point(1003, 20);
+            this.btnSetMaxLoad.Name = "btnSetMaxLoad";
+            this.btnSetMaxLoad.Size = new System.Drawing.Size(144, 30);
+            this.btnSetMaxLoad.TabIndex = 6;
+            this.btnSetMaxLoad.Text = "Set Max Load";
+            this.btnSetMaxLoad.UseVisualStyleBackColor = true;
             // 
-            // button5
+            // btnAssign
             // 
-            this.button5.Location = new System.Drawing.Point(179, 415);
-            this.button5.Name = "button5";
-            this.button5.Size = new System.Drawing.Size(158, 58);
-            this.button5.TabIndex = 4;
-            this.button5.Text = "button5";
-            this.button5.UseVisualStyleBackColor = true;
+            this.btnAssign.BackColor = System.Drawing.SystemColors.ActiveCaption;
+            this.btnAssign.Location = new System.Drawing.Point(843, 19);
+            this.btnAssign.Name = "btnAssign";
+            this.btnAssign.Size = new System.Drawing.Size(144, 30);
+            this.btnAssign.TabIndex = 5;
+            this.btnAssign.Text = "+ Assign Load";
+            this.btnAssign.UseVisualStyleBackColor = false;
             // 
-            // button6
+            // btnClear
             // 
-            this.button6.Location = new System.Drawing.Point(19, 479);
-            this.button6.Name = "button6";
-            this.button6.Size = new System.Drawing.Size(318, 58);
-            this.button6.TabIndex = 5;
-            this.button6.Text = "button6";
-            this.button6.UseVisualStyleBackColor = true;
+            this.btnClear.Location = new System.Drawing.Point(703, 19);
+            this.btnClear.Name = "btnClear";
+            this.btnClear.Size = new System.Drawing.Size(100, 32);
+            this.btnClear.TabIndex = 4;
+            this.btnClear.Text = "Clear";
+            this.btnClear.UseVisualStyleBackColor = true;
             // 
-            // dataGridView2
+            // cmbStatus
             // 
-            this.dataGridView2.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridView2.Location = new System.Drawing.Point(19, 104);
-            this.dataGridView2.Name = "dataGridView2";
-            this.dataGridView2.RowHeadersWidth = 51;
-            this.dataGridView2.RowTemplate.Height = 24;
-            this.dataGridView2.Size = new System.Drawing.Size(318, 305);
-            this.dataGridView2.TabIndex = 7;
+            this.cmbStatus.FormattingEnabled = true;
+            this.cmbStatus.Location = new System.Drawing.Point(516, 23);
+            this.cmbStatus.Name = "cmbStatus";
+            this.cmbStatus.Size = new System.Drawing.Size(168, 24);
+            this.cmbStatus.TabIndex = 3;
+            // 
+            // cmbDeparament
+            // 
+            this.cmbDeparament.FormattingEnabled = true;
+            this.cmbDeparament.Location = new System.Drawing.Point(328, 23);
+            this.cmbDeparament.Name = "cmbDeparament";
+            this.cmbDeparament.Size = new System.Drawing.Size(168, 24);
+            this.cmbDeparament.TabIndex = 2;
+            // 
+            // txtSearch
+            // 
+            this.txtSearch.Location = new System.Drawing.Point(29, 23);
+            this.txtSearch.Name = "txtSearch";
+            this.txtSearch.Size = new System.Drawing.Size(280, 22);
+            this.txtSearch.TabIndex = 0;
+            // 
+            // lblSubject1
+            // 
+            this.lblSubject1.AutoSize = true;
+            this.lblSubject1.Location = new System.Drawing.Point(4, 4);
+            this.lblSubject1.Name = "lblSubject1";
+            this.lblSubject1.Size = new System.Drawing.Size(52, 16);
+            this.lblSubject1.TabIndex = 0;
+            this.lblSubject1.Text = "Subject";
+            // 
+            // lblSchedule1
+            // 
+            this.lblSchedule1.AutoSize = true;
+            this.lblSchedule1.Location = new System.Drawing.Point(4, 41);
+            this.lblSchedule1.Name = "lblSchedule1";
+            this.lblSchedule1.Size = new System.Drawing.Size(64, 16);
+            this.lblSchedule1.TabIndex = 1;
+            this.lblSchedule1.Text = "Schedule";
             // 
             // panel3
             // 
-            this.panel3.Location = new System.Drawing.Point(19, 43);
+            this.panel3.Controls.Add(this.lblSchedule1);
+            this.panel3.Controls.Add(this.lblSubject1);
+            this.panel3.Location = new System.Drawing.Point(19, 86);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(318, 55);
-            this.panel3.TabIndex = 6;
+            this.panel3.Size = new System.Drawing.Size(312, 68);
+            this.panel3.TabIndex = 8;
+            // 
+            // panel4
+            // 
+            this.panel4.Controls.Add(this.lblSchedule2);
+            this.panel4.Controls.Add(this.lblSubject2);
+            this.panel4.Location = new System.Drawing.Point(19, 174);
+            this.panel4.Name = "panel4";
+            this.panel4.Size = new System.Drawing.Size(312, 68);
+            this.panel4.TabIndex = 9;
+            // 
+            // lblSchedule2
+            // 
+            this.lblSchedule2.AutoSize = true;
+            this.lblSchedule2.Location = new System.Drawing.Point(4, 41);
+            this.lblSchedule2.Name = "lblSchedule2";
+            this.lblSchedule2.Size = new System.Drawing.Size(64, 16);
+            this.lblSchedule2.TabIndex = 1;
+            this.lblSchedule2.Text = "Schedule";
+            // 
+            // lblSubject2
+            // 
+            this.lblSubject2.AutoSize = true;
+            this.lblSubject2.Location = new System.Drawing.Point(4, 4);
+            this.lblSubject2.Name = "lblSubject2";
+            this.lblSubject2.Size = new System.Drawing.Size(52, 16);
+            this.lblSubject2.TabIndex = 0;
+            this.lblSubject2.Text = "Subject";
+            // 
+            // panel5
+            // 
+            this.panel5.Controls.Add(this.lblSchedule3);
+            this.panel5.Controls.Add(this.lblSubject3);
+            this.panel5.Location = new System.Drawing.Point(19, 260);
+            this.panel5.Name = "panel5";
+            this.panel5.Size = new System.Drawing.Size(312, 68);
+            this.panel5.TabIndex = 9;
+            // 
+            // lblSchedule3
+            // 
+            this.lblSchedule3.AutoSize = true;
+            this.lblSchedule3.Location = new System.Drawing.Point(4, 41);
+            this.lblSchedule3.Name = "lblSchedule3";
+            this.lblSchedule3.Size = new System.Drawing.Size(64, 16);
+            this.lblSchedule3.TabIndex = 1;
+            this.lblSchedule3.Text = "Schedule";
+            // 
+            // lblSubject3
+            // 
+            this.lblSubject3.AutoSize = true;
+            this.lblSubject3.Location = new System.Drawing.Point(4, 4);
+            this.lblSubject3.Name = "lblSubject3";
+            this.lblSubject3.Size = new System.Drawing.Size(52, 16);
+            this.lblSubject3.TabIndex = 0;
+            this.lblSubject3.Text = "Subject";
+            // 
+            // panel6
+            // 
+            this.panel6.Controls.Add(this.lblSchedule4);
+            this.panel6.Controls.Add(this.lblSubject4);
+            this.panel6.Location = new System.Drawing.Point(19, 342);
+            this.panel6.Name = "panel6";
+            this.panel6.Size = new System.Drawing.Size(312, 68);
+            this.panel6.TabIndex = 9;
+            // 
+            // lblSchedule4
+            // 
+            this.lblSchedule4.AutoSize = true;
+            this.lblSchedule4.Location = new System.Drawing.Point(4, 41);
+            this.lblSchedule4.Name = "lblSchedule4";
+            this.lblSchedule4.Size = new System.Drawing.Size(64, 16);
+            this.lblSchedule4.TabIndex = 1;
+            this.lblSchedule4.Text = "Schedule";
+            // 
+            // lblSubject4
+            // 
+            this.lblSubject4.AutoSize = true;
+            this.lblSubject4.Location = new System.Drawing.Point(4, 4);
+            this.lblSubject4.Name = "lblSubject4";
+            this.lblSubject4.Size = new System.Drawing.Size(52, 16);
+            this.lblSubject4.TabIndex = 0;
+            this.lblSubject4.Text = "Subject";
+            // 
+            // panel7
+            // 
+            this.panel7.Controls.Add(this.lblResponse);
+            this.panel7.Controls.Add(this.lblTotalUnits);
+            this.panel7.Location = new System.Drawing.Point(19, 426);
+            this.panel7.Name = "panel7";
+            this.panel7.Size = new System.Drawing.Size(312, 48);
+            this.panel7.TabIndex = 9;
+            // 
+            // lblResponse
+            // 
+            this.lblResponse.AutoSize = true;
+            this.lblResponse.Location = new System.Drawing.Point(3, 32);
+            this.lblResponse.Name = "lblResponse";
+            this.lblResponse.Size = new System.Drawing.Size(44, 16);
+            this.lblResponse.TabIndex = 1;
+            this.lblResponse.Text = "Status";
+            // 
+            // lblTotalUnits
+            // 
+            this.lblTotalUnits.AutoSize = true;
+            this.lblTotalUnits.Location = new System.Drawing.Point(4, 0);
+            this.lblTotalUnits.Name = "lblTotalUnits";
+            this.lblTotalUnits.Size = new System.Drawing.Size(37, 16);
+            this.lblTotalUnits.TabIndex = 0;
+            this.lblTotalUnits.Text = "Units";
             // 
             // FacultyLoadingModule
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.Controls.Add(this.panel2);
-            this.Controls.Add(this.dataGridView1);
-            this.Controls.Add(this.panel1);
-            this.Controls.Add(this.txtFacultyModule);
+            this.Controls.Add(this.pnlMenu);
+            this.Controls.Add(this.cmbTerm);
+            this.Controls.Add(this.txtTerm);
+            this.Controls.Add(this.pnlStudentInfo);
+            this.Controls.Add(this.DGList);
+            this.Controls.Add(this.lblTitle);
             this.Name = "FacultyLoadingModule";
             this.Size = new System.Drawing.Size(1229, 728);
-            this.panel1.ResumeLayout(false);
-            this.panel1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
-            this.panel2.ResumeLayout(false);
-            this.panel2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridView2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.DGList)).EndInit();
+            this.pnlStudentInfo.ResumeLayout(false);
+            this.pnlStudentInfo.PerformLayout();
+            this.pnlMenu.ResumeLayout(false);
+            this.pnlMenu.PerformLayout();
+            this.panel3.ResumeLayout(false);
+            this.panel3.PerformLayout();
+            this.panel4.ResumeLayout(false);
+            this.panel4.PerformLayout();
+            this.panel5.ResumeLayout(false);
+            this.panel5.PerformLayout();
+            this.panel6.ResumeLayout(false);
+            this.panel6.PerformLayout();
+            this.panel7.ResumeLayout(false);
+            this.panel7.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -213,20 +394,36 @@
 
         #endregion
 
-        private System.Windows.Forms.Label txtFacultyModule;
-        private System.Windows.Forms.Panel panel1;
-        private System.Windows.Forms.DataGridView dataGridView1;
-        private System.Windows.Forms.Panel panel2;
-        private System.Windows.Forms.Button button3;
-        private System.Windows.Forms.Button button2;
-        private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.TextBox textBox1;
-        private System.Windows.Forms.ComboBox comboBox1;
-        private System.Windows.Forms.Button button4;
-        private System.Windows.Forms.Button button6;
-        private System.Windows.Forms.Button button5;
-        private System.Windows.Forms.Label txtFacultyLoadAssignment;
-        private System.Windows.Forms.DataGridView dataGridView2;
+        private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.DataGridView DGList;
+        private System.Windows.Forms.Panel pnlStudentInfo;
+        private System.Windows.Forms.Button btnApprove;
+        private System.Windows.Forms.Label txtTerm;
+        private System.Windows.Forms.ComboBox cmbTerm;
+        private System.Windows.Forms.Panel pnlMenu;
+        private System.Windows.Forms.Button btnSetMaxLoad;
+        private System.Windows.Forms.Button btnAssign;
+        private System.Windows.Forms.Button btnClear;
+        private System.Windows.Forms.ComboBox cmbStatus;
+        private System.Windows.Forms.ComboBox cmbDeparament;
+        private System.Windows.Forms.TextBox txtSearch;
+        private System.Windows.Forms.Button btnReject;
+        private System.Windows.Forms.Label lblSubject;
+        private System.Windows.Forms.Label lblName;
+        private System.Windows.Forms.Panel panel6;
+        private System.Windows.Forms.Label lblSchedule4;
+        private System.Windows.Forms.Label lblSubject4;
+        private System.Windows.Forms.Panel panel5;
+        private System.Windows.Forms.Label lblSchedule3;
+        private System.Windows.Forms.Label lblSubject3;
+        private System.Windows.Forms.Panel panel4;
+        private System.Windows.Forms.Label lblSchedule2;
+        private System.Windows.Forms.Label lblSubject2;
         private System.Windows.Forms.Panel panel3;
+        private System.Windows.Forms.Label lblSchedule1;
+        private System.Windows.Forms.Label lblSubject1;
+        private System.Windows.Forms.Panel panel7;
+        private System.Windows.Forms.Label lblResponse;
+        private System.Windows.Forms.Label lblTotalUnits;
     }
 }
