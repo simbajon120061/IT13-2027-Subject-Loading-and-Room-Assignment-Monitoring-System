@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using static System.Collections.Specialized.BitVector32;
+using System.Runtime.InteropServices;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -37,6 +38,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             dgvUsers.CellFormatting += OnCellFormatting;
         }
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(
+            IntPtr hWnd,
+            int msg,
+            IntPtr wParam,
+            string lParam);
+
         // ---------- setup ----------
 
         private void OnLoad(object sender, EventArgs e)
@@ -44,6 +52,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             if (DesignMode) return;
             try
             {
+                // Search textbox placeholder
+                SendMessage(
+                    txtSearch.Handle,
+                    0x1501,
+                    (IntPtr)1,
+                    "Search name, username or email"
+                );
+
                 loading = true;
 
                 cboRoleFilter.DropDownStyle = ComboBoxStyle.DropDownList;

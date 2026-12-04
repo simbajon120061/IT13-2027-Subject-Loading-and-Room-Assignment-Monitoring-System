@@ -68,6 +68,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             switch (name)
             {
                 case "User Management": page = new UserManagementControl(); break;
+                case "Subjects": page = new SubjectsControl(); break;
                 default: page = new PlaceholderControl(name); break;   // replace as each module is built
             }
             page.Dock = DockStyle.Fill;

@@ -33,42 +33,42 @@
             this.cboTerm = new System.Windows.Forms.ComboBox();
             this.cboDepartmentFilter = new System.Windows.Forms.ComboBox();
             this.pnlToolbar = new System.Windows.Forms.Panel();
-            this.txtSearch = new System.Windows.Forms.TextBox();
-            this.cboYearFilter = new System.Windows.Forms.ComboBox();
-            this.cboStatusFilter = new System.Windows.Forms.ComboBox();
-            this.btnClear = new System.Windows.Forms.Button();
-            this.btnAdd = new System.Windows.Forms.Button();
             this.btnDeactivate = new System.Windows.Forms.Button();
+            this.btnAdd = new System.Windows.Forms.Button();
+            this.btnClear = new System.Windows.Forms.Button();
+            this.cboStatusFilter = new System.Windows.Forms.ComboBox();
+            this.cboYearFilter = new System.Windows.Forms.ComboBox();
+            this.txtSearch = new System.Windows.Forms.TextBox();
             this.dgvSubjects = new System.Windows.Forms.DataGridView();
             this.pnlDetails = new System.Windows.Forms.Panel();
-            this.lblFormTitle = new System.Windows.Forms.Label();
-            this.lblFormSubtitle = new System.Windows.Forms.Label();
-            this.txtCode = new System.Windows.Forms.TextBox();
-            this.txtTitle = new System.Windows.Forms.TextBox();
-            this.nudUnits = new System.Windows.Forms.NumericUpDown();
-            this.label1 = new System.Windows.Forms.Label();
-            this.label3 = new System.Windows.Forms.Label();
-            this.label4 = new System.Windows.Forms.Label();
-            this.nudLecHours = new System.Windows.Forms.NumericUpDown();
-            this.nudLabHours = new System.Windows.Forms.NumericUpDown();
-            this.cboDepartment = new System.Windows.Forms.ComboBox();
-            this.cboYear = new System.Windows.Forms.ComboBox();
-            this.cboPrerequisite = new System.Windows.Forms.ComboBox();
-            this.label5 = new System.Windows.Forms.Label();
-            this.label6 = new System.Windows.Forms.Label();
-            this.label7 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.label9 = new System.Windows.Forms.Label();
-            this.chkActiveThisTerm = new System.Windows.Forms.CheckBox();
-            this.chkRequiresLab = new System.Windows.Forms.CheckBox();
-            this.btnSave = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
+            this.btnSave = new System.Windows.Forms.Button();
+            this.chkRequiresLab = new System.Windows.Forms.CheckBox();
+            this.chkActiveThisTerm = new System.Windows.Forms.CheckBox();
+            this.label9 = new System.Windows.Forms.Label();
+            this.label8 = new System.Windows.Forms.Label();
+            this.label7 = new System.Windows.Forms.Label();
+            this.label6 = new System.Windows.Forms.Label();
+            this.label5 = new System.Windows.Forms.Label();
+            this.cboPrerequisite = new System.Windows.Forms.ComboBox();
+            this.cboYear = new System.Windows.Forms.ComboBox();
+            this.cboDepartment = new System.Windows.Forms.ComboBox();
+            this.nudLabHours = new System.Windows.Forms.NumericUpDown();
+            this.nudLecHours = new System.Windows.Forms.NumericUpDown();
+            this.label4 = new System.Windows.Forms.Label();
+            this.label3 = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
+            this.nudUnits = new System.Windows.Forms.NumericUpDown();
+            this.txtTitle = new System.Windows.Forms.TextBox();
+            this.txtCode = new System.Windows.Forms.TextBox();
+            this.lblFormSubtitle = new System.Windows.Forms.Label();
+            this.lblFormTitle = new System.Windows.Forms.Label();
             this.pnlToolbar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSubjects)).BeginInit();
             this.pnlDetails.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudUnits)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudLecHours)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudLabHours)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudLecHours)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudUnits)).BeginInit();
             this.SuspendLayout();
             // 
             // lblTitle
@@ -85,7 +85,7 @@
             // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(862, 30);
+            this.label2.Location = new System.Drawing.Point(994, 29);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(48, 20);
             this.label2.TabIndex = 1;
@@ -94,24 +94,27 @@
             // cboTerm
             // 
             this.cboTerm.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.cboTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboTerm.FormattingEnabled = true;
             this.cboTerm.Location = new System.Drawing.Point(1049, 27);
             this.cboTerm.Name = "cboTerm";
-            this.cboTerm.Size = new System.Drawing.Size(162, 24);
+            this.cboTerm.Size = new System.Drawing.Size(162, 26);
             this.cboTerm.TabIndex = 2;
             // 
             // cboDepartmentFilter
             // 
             this.cboDepartmentFilter.FormattingEnabled = true;
-            this.cboDepartmentFilter.Location = new System.Drawing.Point(244, 18);
+            this.cboDepartmentFilter.Location = new System.Drawing.Point(291, 18);
             this.cboDepartmentFilter.Name = "cboDepartmentFilter";
-            this.cboDepartmentFilter.Size = new System.Drawing.Size(138, 24);
+            this.cboDepartmentFilter.Size = new System.Drawing.Size(138, 26);
             this.cboDepartmentFilter.TabIndex = 3;
+            this.cboDepartmentFilter.Text = "All departments";
             // 
             // pnlToolbar
             // 
             this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlToolbar.BackColor = System.Drawing.Color.White;
             this.pnlToolbar.Controls.Add(this.btnDeactivate);
             this.pnlToolbar.Controls.Add(this.btnAdd);
             this.pnlToolbar.Controls.Add(this.btnClear);
@@ -119,60 +122,74 @@
             this.pnlToolbar.Controls.Add(this.cboYearFilter);
             this.pnlToolbar.Controls.Add(this.txtSearch);
             this.pnlToolbar.Controls.Add(this.cboDepartmentFilter);
+            this.pnlToolbar.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.pnlToolbar.Location = new System.Drawing.Point(35, 74);
             this.pnlToolbar.Name = "pnlToolbar";
-            this.pnlToolbar.Size = new System.Drawing.Size(1178, 56);
+            this.pnlToolbar.Size = new System.Drawing.Size(1178, 64);
             this.pnlToolbar.TabIndex = 4;
+            // 
+            // btnDeactivate
+            // 
+            this.btnDeactivate.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnDeactivate.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDeactivate.ForeColor = System.Drawing.Color.Firebrick;
+            this.btnDeactivate.Location = new System.Drawing.Point(1056, 15);
+            this.btnDeactivate.Name = "btnDeactivate";
+            this.btnDeactivate.Size = new System.Drawing.Size(95, 37);
+            this.btnDeactivate.TabIndex = 8;
+            this.btnDeactivate.Text = "Deactivate";
+            this.btnDeactivate.UseVisualStyleBackColor = false;
+            // 
+            // btnAdd
+            // 
+            this.btnAdd.BackColor = System.Drawing.Color.RoyalBlue;
+            this.btnAdd.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAdd.ForeColor = System.Drawing.Color.White;
+            this.btnAdd.Location = new System.Drawing.Point(888, 16);
+            this.btnAdd.Name = "btnAdd";
+            this.btnAdd.Size = new System.Drawing.Size(145, 37);
+            this.btnAdd.TabIndex = 7;
+            this.btnAdd.Text = "Add Subject";
+            this.btnAdd.UseVisualStyleBackColor = false;
+            // 
+            // btnClear
+            // 
+            this.btnClear.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnClear.FlatAppearance.BorderColor = System.Drawing.Color.Silver;
+            this.btnClear.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnClear.ForeColor = System.Drawing.Color.Black;
+            this.btnClear.Location = new System.Drawing.Point(772, 16);
+            this.btnClear.Name = "btnClear";
+            this.btnClear.Size = new System.Drawing.Size(95, 37);
+            this.btnClear.TabIndex = 6;
+            this.btnClear.Text = "Clear";
+            this.btnClear.UseVisualStyleBackColor = false;
+            // 
+            // cboStatusFilter
+            // 
+            this.cboStatusFilter.FormattingEnabled = true;
+            this.cboStatusFilter.Location = new System.Drawing.Point(604, 19);
+            this.cboStatusFilter.Name = "cboStatusFilter";
+            this.cboStatusFilter.Size = new System.Drawing.Size(138, 26);
+            this.cboStatusFilter.TabIndex = 5;
+            this.cboStatusFilter.Text = "All statuses";
+            // 
+            // cboYearFilter
+            // 
+            this.cboYearFilter.FormattingEnabled = true;
+            this.cboYearFilter.Location = new System.Drawing.Point(449, 18);
+            this.cboYearFilter.Name = "cboYearFilter";
+            this.cboYearFilter.Size = new System.Drawing.Size(138, 26);
+            this.cboYearFilter.TabIndex = 4;
+            this.cboYearFilter.Text = "All year levels";
             // 
             // txtSearch
             // 
             this.txtSearch.Location = new System.Drawing.Point(17, 18);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(209, 22);
+            this.txtSearch.Size = new System.Drawing.Size(255, 24);
             this.txtSearch.TabIndex = 0;
-            // 
-            // cboYearFilter
-            // 
-            this.cboYearFilter.FormattingEnabled = true;
-            this.cboYearFilter.Location = new System.Drawing.Point(397, 18);
-            this.cboYearFilter.Name = "cboYearFilter";
-            this.cboYearFilter.Size = new System.Drawing.Size(138, 24);
-            this.cboYearFilter.TabIndex = 4;
-            // 
-            // cboStatusFilter
-            // 
-            this.cboStatusFilter.FormattingEnabled = true;
-            this.cboStatusFilter.Location = new System.Drawing.Point(553, 18);
-            this.cboStatusFilter.Name = "cboStatusFilter";
-            this.cboStatusFilter.Size = new System.Drawing.Size(138, 24);
-            this.cboStatusFilter.TabIndex = 5;
-            // 
-            // btnClear
-            // 
-            this.btnClear.Location = new System.Drawing.Point(707, 17);
-            this.btnClear.Name = "btnClear";
-            this.btnClear.Size = new System.Drawing.Size(95, 23);
-            this.btnClear.TabIndex = 6;
-            this.btnClear.Text = "Clear";
-            this.btnClear.UseVisualStyleBackColor = true;
-            // 
-            // btnAdd
-            // 
-            this.btnAdd.Location = new System.Drawing.Point(814, 17);
-            this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(95, 23);
-            this.btnAdd.TabIndex = 7;
-            this.btnAdd.Text = "Add Subject";
-            this.btnAdd.UseVisualStyleBackColor = true;
-            // 
-            // btnDeactivate
-            // 
-            this.btnDeactivate.Location = new System.Drawing.Point(928, 17);
-            this.btnDeactivate.Name = "btnDeactivate";
-            this.btnDeactivate.Size = new System.Drawing.Size(95, 23);
-            this.btnDeactivate.TabIndex = 8;
-            this.btnDeactivate.Text = "Deactivate";
-            this.btnDeactivate.UseVisualStyleBackColor = true;
             // 
             // dgvSubjects
             // 
@@ -180,15 +197,16 @@
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvSubjects.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvSubjects.Location = new System.Drawing.Point(35, 153);
+            this.dgvSubjects.Location = new System.Drawing.Point(35, 155);
             this.dgvSubjects.Name = "dgvSubjects";
             this.dgvSubjects.RowHeadersWidth = 51;
             this.dgvSubjects.RowTemplate.Height = 24;
-            this.dgvSubjects.Size = new System.Drawing.Size(802, 509);
+            this.dgvSubjects.Size = new System.Drawing.Size(819, 509);
             this.dgvSubjects.TabIndex = 5;
             // 
             // pnlDetails
             // 
+            this.pnlDetails.BackColor = System.Drawing.Color.White;
             this.pnlDetails.Controls.Add(this.btnCancel);
             this.pnlDetails.Controls.Add(this.btnSave);
             this.pnlDetails.Controls.Add(this.chkRequiresLab);
@@ -211,43 +229,165 @@
             this.pnlDetails.Controls.Add(this.txtCode);
             this.pnlDetails.Controls.Add(this.lblFormSubtitle);
             this.pnlDetails.Controls.Add(this.lblFormTitle);
-            this.pnlDetails.Location = new System.Drawing.Point(866, 153);
+            this.pnlDetails.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.pnlDetails.Location = new System.Drawing.Point(885, 153);
             this.pnlDetails.Name = "pnlDetails";
             this.pnlDetails.Size = new System.Drawing.Size(345, 509);
             this.pnlDetails.TabIndex = 6;
             // 
-            // lblFormTitle
+            // btnCancel
             // 
-            this.lblFormTitle.AutoSize = true;
-            this.lblFormTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFormTitle.Location = new System.Drawing.Point(17, 16);
-            this.lblFormTitle.Name = "lblFormTitle";
-            this.lblFormTitle.Size = new System.Drawing.Size(111, 20);
-            this.lblFormTitle.TabIndex = 0;
-            this.lblFormTitle.Text = "Edit Subject";
+            this.btnCancel.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCancel.Location = new System.Drawing.Point(196, 440);
+            this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Size = new System.Drawing.Size(100, 37);
+            this.btnCancel.TabIndex = 21;
+            this.btnCancel.Text = "Cancel";
+            this.btnCancel.UseVisualStyleBackColor = false;
             // 
-            // lblFormSubtitle
+            // btnSave
             // 
-            this.lblFormSubtitle.AutoSize = true;
-            this.lblFormSubtitle.Location = new System.Drawing.Point(18, 41);
-            this.lblFormSubtitle.Name = "lblFormSubtitle";
-            this.lblFormSubtitle.Size = new System.Drawing.Size(44, 16);
-            this.lblFormSubtitle.TabIndex = 1;
-            this.lblFormSubtitle.Text = "label3";
+            this.btnSave.BackColor = System.Drawing.Color.RoyalBlue;
+            this.btnSave.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSave.ForeColor = System.Drawing.Color.White;
+            this.btnSave.Location = new System.Drawing.Point(57, 440);
+            this.btnSave.Name = "btnSave";
+            this.btnSave.Size = new System.Drawing.Size(103, 37);
+            this.btnSave.TabIndex = 20;
+            this.btnSave.Text = "Save";
+            this.btnSave.UseVisualStyleBackColor = false;
             // 
-            // txtCode
+            // chkRequiresLab
             // 
-            this.txtCode.Location = new System.Drawing.Point(24, 95);
-            this.txtCode.Name = "txtCode";
-            this.txtCode.Size = new System.Drawing.Size(146, 22);
-            this.txtCode.TabIndex = 2;
+            this.chkRequiresLab.AutoSize = true;
+            this.chkRequiresLab.Location = new System.Drawing.Point(31, 387);
+            this.chkRequiresLab.Name = "chkRequiresLab";
+            this.chkRequiresLab.Size = new System.Drawing.Size(199, 22);
+            this.chkRequiresLab.TabIndex = 19;
+            this.chkRequiresLab.Text = "Requires laboratory room";
+            this.chkRequiresLab.UseVisualStyleBackColor = true;
             // 
-            // txtTitle
+            // chkActiveThisTerm
             // 
-            this.txtTitle.Location = new System.Drawing.Point(27, 153);
-            this.txtTitle.Name = "txtTitle";
-            this.txtTitle.Size = new System.Drawing.Size(295, 22);
-            this.txtTitle.TabIndex = 3;
+            this.chkActiveThisTerm.AutoSize = true;
+            this.chkActiveThisTerm.Location = new System.Drawing.Point(31, 359);
+            this.chkActiveThisTerm.Name = "chkActiveThisTerm";
+            this.chkActiveThisTerm.Size = new System.Drawing.Size(130, 22);
+            this.chkActiveThisTerm.TabIndex = 18;
+            this.chkActiveThisTerm.Text = "Active this term";
+            this.chkActiveThisTerm.UseVisualStyleBackColor = true;
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(29, 299);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(86, 18);
+            this.label9.TabIndex = 17;
+            this.label9.Text = "Prerequisite";
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(182, 246);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(76, 18);
+            this.label8.TabIndex = 16;
+            this.label8.Text = "Year Level";
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(31, 245);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(85, 18);
+            this.label7.TabIndex = 15;
+            this.label7.Text = "Department";
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(180, 192);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(84, 18);
+            this.label6.TabIndex = 14;
+            this.label6.Text = "Lab  hrs/wk";
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(34, 192);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(109, 18);
+            this.label5.TabIndex = 13;
+            this.label5.Text = "Lecture  hrs/wk";
+            // 
+            // cboPrerequisite
+            // 
+            this.cboPrerequisite.FormattingEnabled = true;
+            this.cboPrerequisite.Location = new System.Drawing.Point(29, 319);
+            this.cboPrerequisite.Name = "cboPrerequisite";
+            this.cboPrerequisite.Size = new System.Drawing.Size(291, 26);
+            this.cboPrerequisite.TabIndex = 12;
+            // 
+            // cboYear
+            // 
+            this.cboYear.FormattingEnabled = true;
+            this.cboYear.Location = new System.Drawing.Point(181, 264);
+            this.cboYear.Name = "cboYear";
+            this.cboYear.Size = new System.Drawing.Size(139, 26);
+            this.cboYear.TabIndex = 11;
+            // 
+            // cboDepartment
+            // 
+            this.cboDepartment.FormattingEnabled = true;
+            this.cboDepartment.Location = new System.Drawing.Point(29, 264);
+            this.cboDepartment.Name = "cboDepartment";
+            this.cboDepartment.Size = new System.Drawing.Size(141, 26);
+            this.cboDepartment.TabIndex = 10;
+            // 
+            // nudLabHours
+            // 
+            this.nudLabHours.Location = new System.Drawing.Point(181, 211);
+            this.nudLabHours.Name = "nudLabHours";
+            this.nudLabHours.Size = new System.Drawing.Size(139, 24);
+            this.nudLabHours.TabIndex = 9;
+            // 
+            // nudLecHours
+            // 
+            this.nudLecHours.Location = new System.Drawing.Point(29, 211);
+            this.nudLecHours.Name = "nudLecHours";
+            this.nudLecHours.Size = new System.Drawing.Size(139, 24);
+            this.nudLecHours.TabIndex = 8;
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(28, 133);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(112, 18);
+            this.label4.TabIndex = 7;
+            this.label4.Text = "Descriptive Title";
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(179, 76);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(42, 18);
+            this.label3.TabIndex = 6;
+            this.label3.Text = "Units";
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(21, 75);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(101, 18);
+            this.label1.TabIndex = 5;
+            this.label1.Text = " Subject Code";
             // 
             // nudUnits
             // 
@@ -269,7 +409,7 @@
             0,
             65536});
             this.nudUnits.Name = "nudUnits";
-            this.nudUnits.Size = new System.Drawing.Size(140, 22);
+            this.nudUnits.Size = new System.Drawing.Size(140, 24);
             this.nudUnits.TabIndex = 4;
             this.nudUnits.Value = new decimal(new int[] {
             5,
@@ -277,153 +417,38 @@
             0,
             65536});
             // 
-            // label1
+            // txtTitle
             // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(21, 75);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(91, 16);
-            this.label1.TabIndex = 5;
-            this.label1.Text = " Subject Code";
+            this.txtTitle.Location = new System.Drawing.Point(27, 153);
+            this.txtTitle.Name = "txtTitle";
+            this.txtTitle.Size = new System.Drawing.Size(295, 24);
+            this.txtTitle.TabIndex = 3;
             // 
-            // label3
+            // txtCode
             // 
-            this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(179, 76);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(37, 16);
-            this.label3.TabIndex = 6;
-            this.label3.Text = "Units";
+            this.txtCode.Location = new System.Drawing.Point(24, 95);
+            this.txtCode.Name = "txtCode";
+            this.txtCode.Size = new System.Drawing.Size(146, 24);
+            this.txtCode.TabIndex = 2;
             // 
-            // label4
+            // lblFormSubtitle
             // 
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(28, 133);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(104, 16);
-            this.label4.TabIndex = 7;
-            this.label4.Text = "Descriptive Title";
+            this.lblFormSubtitle.AutoSize = true;
+            this.lblFormSubtitle.Location = new System.Drawing.Point(18, 41);
+            this.lblFormSubtitle.Name = "lblFormSubtitle";
+            this.lblFormSubtitle.Size = new System.Drawing.Size(46, 18);
+            this.lblFormSubtitle.TabIndex = 1;
+            this.lblFormSubtitle.Text = "label3";
             // 
-            // nudLecHours
+            // lblFormTitle
             // 
-            this.nudLecHours.Location = new System.Drawing.Point(29, 211);
-            this.nudLecHours.Name = "nudLecHours";
-            this.nudLecHours.Size = new System.Drawing.Size(139, 22);
-            this.nudLecHours.TabIndex = 8;
-            // 
-            // nudLabHours
-            // 
-            this.nudLabHours.Location = new System.Drawing.Point(181, 211);
-            this.nudLabHours.Name = "nudLabHours";
-            this.nudLabHours.Size = new System.Drawing.Size(139, 22);
-            this.nudLabHours.TabIndex = 9;
-            // 
-            // cboDepartment
-            // 
-            this.cboDepartment.FormattingEnabled = true;
-            this.cboDepartment.Location = new System.Drawing.Point(29, 264);
-            this.cboDepartment.Name = "cboDepartment";
-            this.cboDepartment.Size = new System.Drawing.Size(141, 24);
-            this.cboDepartment.TabIndex = 10;
-            // 
-            // cboYear
-            // 
-            this.cboYear.FormattingEnabled = true;
-            this.cboYear.Location = new System.Drawing.Point(181, 264);
-            this.cboYear.Name = "cboYear";
-            this.cboYear.Size = new System.Drawing.Size(139, 24);
-            this.cboYear.TabIndex = 11;
-            // 
-            // cboPrerequisite
-            // 
-            this.cboPrerequisite.FormattingEnabled = true;
-            this.cboPrerequisite.Location = new System.Drawing.Point(29, 319);
-            this.cboPrerequisite.Name = "cboPrerequisite";
-            this.cboPrerequisite.Size = new System.Drawing.Size(291, 24);
-            this.cboPrerequisite.TabIndex = 12;
-            // 
-            // label5
-            // 
-            this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(34, 192);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(95, 16);
-            this.label5.TabIndex = 13;
-            this.label5.Text = "Lecture  hrs/wk";
-            // 
-            // label6
-            // 
-            this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(180, 192);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(74, 16);
-            this.label6.TabIndex = 14;
-            this.label6.Text = "Lab  hrs/wk";
-            // 
-            // label7
-            // 
-            this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(31, 245);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(77, 16);
-            this.label7.TabIndex = 15;
-            this.label7.Text = "Department";
-            // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(182, 246);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(72, 16);
-            this.label8.TabIndex = 16;
-            this.label8.Text = "Year Level";
-            // 
-            // label9
-            // 
-            this.label9.AutoSize = true;
-            this.label9.Location = new System.Drawing.Point(29, 299);
-            this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(79, 16);
-            this.label9.TabIndex = 17;
-            this.label9.Text = "Prerequisite";
-            // 
-            // chkActiveThisTerm
-            // 
-            this.chkActiveThisTerm.AutoSize = true;
-            this.chkActiveThisTerm.Location = new System.Drawing.Point(31, 359);
-            this.chkActiveThisTerm.Name = "chkActiveThisTerm";
-            this.chkActiveThisTerm.Size = new System.Drawing.Size(118, 20);
-            this.chkActiveThisTerm.TabIndex = 18;
-            this.chkActiveThisTerm.Text = "Active this term";
-            this.chkActiveThisTerm.UseVisualStyleBackColor = true;
-            // 
-            // chkRequiresLab
-            // 
-            this.chkRequiresLab.AutoSize = true;
-            this.chkRequiresLab.Location = new System.Drawing.Point(31, 387);
-            this.chkRequiresLab.Name = "chkRequiresLab";
-            this.chkRequiresLab.Size = new System.Drawing.Size(182, 20);
-            this.chkRequiresLab.TabIndex = 19;
-            this.chkRequiresLab.Text = "Requires laboratory room";
-            this.chkRequiresLab.UseVisualStyleBackColor = true;
-            // 
-            // btnSave
-            // 
-            this.btnSave.Location = new System.Drawing.Point(57, 440);
-            this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(103, 23);
-            this.btnSave.TabIndex = 20;
-            this.btnSave.Text = "Save";
-            this.btnSave.UseVisualStyleBackColor = true;
-            // 
-            // btnCancel
-            // 
-            this.btnCancel.Location = new System.Drawing.Point(196, 440);
-            this.btnCancel.Name = "btnCancel";
-            this.btnCancel.Size = new System.Drawing.Size(100, 23);
-            this.btnCancel.TabIndex = 21;
-            this.btnCancel.Text = "Cancel";
-            this.btnCancel.UseVisualStyleBackColor = true;
+            this.lblFormTitle.AutoSize = true;
+            this.lblFormTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFormTitle.Location = new System.Drawing.Point(17, 16);
+            this.lblFormTitle.Name = "lblFormTitle";
+            this.lblFormTitle.Size = new System.Drawing.Size(111, 20);
+            this.lblFormTitle.TabIndex = 0;
+            this.lblFormTitle.Text = "Edit Subject";
             // 
             // SubjectsControl
             // 
@@ -443,9 +468,9 @@
             ((System.ComponentModel.ISupportInitialize)(this.dgvSubjects)).EndInit();
             this.pnlDetails.ResumeLayout(false);
             this.pnlDetails.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudUnits)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudLecHours)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudLabHours)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudLecHours)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudUnits)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
