@@ -64,6 +64,9 @@
     <Compile Include="Controls\PlaceholderControl.Designer.cs">
       <DependentUpon>PlaceholderControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\RoomsControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Controls\SubjectsControl.cs">
       <SubType>UserControl</SubType>
     </Compile>

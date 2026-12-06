@@ -64,13 +64,27 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
 
             while (pnlContent.Controls.Count > 0) pnlContent.Controls[0].Dispose();
 
+
             UserControl page;
             switch (name)
             {
-                case "User Management": page = new UserManagementControl(); break;
-                case "Subjects": page = new SubjectsControl(); break;
-                default: page = new PlaceholderControl(name); break;   // replace as each module is built
+                case "User Management":
+                    page = new UserManagementControl();
+                    break;
+
+                case "Subjects":
+                    page = new SubjectsControl();
+                    break;
+
+                case "Rooms":
+                    page = new RoomsControl();
+                    break;
+
+                default:
+                    page = new PlaceholderControl(name);
+                    break;
             }
+
             page.Dock = DockStyle.Fill;
             pnlContent.Controls.Add(page);
         }

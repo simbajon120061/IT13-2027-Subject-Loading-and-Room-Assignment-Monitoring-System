@@ -52,15 +52,17 @@
             this.pnlSidebar.Controls.Add(this.lblAppName);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
+            this.pnlSidebar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.pnlSidebar.Name = "pnlSidebar";
-            this.pnlSidebar.Size = new System.Drawing.Size(204, 715);
+            this.pnlSidebar.Size = new System.Drawing.Size(153, 581);
             this.pnlSidebar.TabIndex = 0;
             // 
             // flpMenu
             // 
-            this.flpMenu.Location = new System.Drawing.Point(2, 80);
+            this.flpMenu.Location = new System.Drawing.Point(2, 65);
+            this.flpMenu.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.flpMenu.Name = "flpMenu";
-            this.flpMenu.Size = new System.Drawing.Size(205, 507);
+            this.flpMenu.Size = new System.Drawing.Size(154, 412);
             this.flpMenu.TabIndex = 2;
             // 
             // pnlUser
@@ -68,16 +70,18 @@
             this.pnlUser.Controls.Add(this.btnLogout);
             this.pnlUser.Controls.Add(this.lblUserRole);
             this.pnlUser.Controls.Add(this.lblUserName);
-            this.pnlUser.Location = new System.Drawing.Point(2, 593);
+            this.pnlUser.Location = new System.Drawing.Point(2, 482);
+            this.pnlUser.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.pnlUser.Name = "pnlUser";
-            this.pnlUser.Size = new System.Drawing.Size(205, 120);
+            this.pnlUser.Size = new System.Drawing.Size(154, 98);
             this.pnlUser.TabIndex = 1;
             // 
             // btnLogout
             // 
-            this.btnLogout.Location = new System.Drawing.Point(27, 75);
+            this.btnLogout.Location = new System.Drawing.Point(20, 61);
+            this.btnLogout.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.btnLogout.Name = "btnLogout";
-            this.btnLogout.Size = new System.Drawing.Size(75, 36);
+            this.btnLogout.Size = new System.Drawing.Size(56, 29);
             this.btnLogout.TabIndex = 3;
             this.btnLogout.Text = "Log out";
             this.btnLogout.UseVisualStyleBackColor = true;
@@ -86,9 +90,10 @@
             // 
             this.lblUserRole.AutoSize = true;
             this.lblUserRole.ForeColor = System.Drawing.Color.White;
-            this.lblUserRole.Location = new System.Drawing.Point(28, 45);
+            this.lblUserRole.Location = new System.Drawing.Point(21, 37);
+            this.lblUserRole.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblUserRole.Name = "lblUserRole";
-            this.lblUserRole.Size = new System.Drawing.Size(79, 16);
+            this.lblUserRole.Size = new System.Drawing.Size(61, 13);
             this.lblUserRole.TabIndex = 2;
             this.lblUserRole.Text = "lblUserRole";
             // 
@@ -97,9 +102,10 @@
             this.lblUserName.AutoSize = true;
             this.lblUserName.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblUserName.ForeColor = System.Drawing.Color.White;
-            this.lblUserName.Location = new System.Drawing.Point(26, 24);
+            this.lblUserName.Location = new System.Drawing.Point(20, 20);
+            this.lblUserName.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblUserName.Name = "lblUserName";
-            this.lblUserName.Size = new System.Drawing.Size(98, 16);
+            this.lblUserName.Size = new System.Drawing.Size(78, 13);
             this.lblUserName.TabIndex = 1;
             this.lblUserName.Text = "lblUserName";
             // 
@@ -108,9 +114,10 @@
             this.lblAppName.AutoSize = true;
             this.lblAppName.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblAppName.ForeColor = System.Drawing.Color.White;
-            this.lblAppName.Location = new System.Drawing.Point(23, 29);
+            this.lblAppName.Location = new System.Drawing.Point(17, 24);
+            this.lblAppName.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblAppName.Name = "lblAppName";
-            this.lblAppName.Size = new System.Drawing.Size(156, 22);
+            this.lblAppName.Size = new System.Drawing.Size(131, 18);
             this.lblAppName.TabIndex = 0;
             this.lblAppName.Text = "Class Scheduler";
             // 
@@ -120,16 +127,17 @@
             this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.toolStripStatusLabel1,
             this.toolStripStatusLabel2});
-            this.statusStrip1.Location = new System.Drawing.Point(204, 689);
+            this.statusStrip1.Location = new System.Drawing.Point(153, 559);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(1282, 26);
+            this.statusStrip1.Padding = new System.Windows.Forms.Padding(1, 0, 10, 0);
+            this.statusStrip1.Size = new System.Drawing.Size(555, 22);
             this.statusStrip1.TabIndex = 1;
             this.statusStrip1.Text = "statusStrip1";
             // 
             // toolStripStatusLabel1
             // 
             this.toolStripStatusLabel1.Name = "toolStripStatusLabel1";
-            this.toolStripStatusLabel1.Size = new System.Drawing.Size(1117, 20);
+            this.toolStripStatusLabel1.Size = new System.Drawing.Size(425, 17);
             this.toolStripStatusLabel1.Spring = true;
             this.toolStripStatusLabel1.Text = "Ready";
             this.toolStripStatusLabel1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -137,24 +145,26 @@
             // toolStripStatusLabel2
             // 
             this.toolStripStatusLabel2.Name = "toolStripStatusLabel2";
-            this.toolStripStatusLabel2.Size = new System.Drawing.Size(150, 20);
+            this.toolStripStatusLabel2.Size = new System.Drawing.Size(119, 17);
             this.toolStripStatusLabel2.Text = "Database: Connected";
             // 
             // pnlContent
             // 
-            this.pnlContent.Location = new System.Drawing.Point(210, 0);
+            this.pnlContent.Location = new System.Drawing.Point(158, 0);
+            this.pnlContent.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(1272, 686);
+            this.pnlContent.Size = new System.Drawing.Size(954, 557);
             this.pnlContent.TabIndex = 2;
             // 
             // MainForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1486, 715);
+            this.ClientSize = new System.Drawing.Size(708, 581);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.statusStrip1);
             this.Controls.Add(this.pnlSidebar);
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "MainForm";
             this.Text = "MainForm";
             this.pnlSidebar.ResumeLayout(false);
