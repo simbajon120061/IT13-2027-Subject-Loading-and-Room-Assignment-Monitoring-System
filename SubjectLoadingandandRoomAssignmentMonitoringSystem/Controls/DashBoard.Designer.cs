@@ -1,6 +1,6 @@
 ﻿namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
-    partial class lblTutle
+    partial class DashBoard
     {
         /// <summary> 
         /// Required designer variable.
@@ -35,29 +35,29 @@
             this.txtTerm = new System.Windows.Forms.Label();
             this.cmbTerm = new System.Windows.Forms.ComboBox();
             this.panel1 = new System.Windows.Forms.Panel();
-            this.panel2 = new System.Windows.Forms.Panel();
-            this.panel3 = new System.Windows.Forms.Panel();
-            this.panel4 = new System.Windows.Forms.Panel();
-            this.panel5 = new System.Windows.Forms.Panel();
-            this.lblNumber1 = new System.Windows.Forms.Label();
-            this.lblNumber2 = new System.Windows.Forms.Label();
-            this.lblNumber3 = new System.Windows.Forms.Label();
-            this.lblNumber4 = new System.Windows.Forms.Label();
-            this.lblDescription1 = new System.Windows.Forms.Label();
-            this.lblDescription2 = new System.Windows.Forms.Label();
-            this.lblDescription3 = new System.Windows.Forms.Label();
-            this.lblDescription4 = new System.Windows.Forms.Label();
-            this.lblRoomUtilizationThisWeek = new System.Windows.Forms.Label();
-            this.lblNotification = new System.Windows.Forms.Label();
-            this.button1 = new System.Windows.Forms.Button();
-            this.lblConflict = new System.Windows.Forms.Label();
-            this.lblDownload = new System.Windows.Forms.Label();
-            this.lblRequest = new System.Windows.Forms.Label();
-            this.lblAccounts = new System.Windows.Forms.Label();
-            this.lblDescreption1 = new System.Windows.Forms.Label();
-            this.lblDescreption2 = new System.Windows.Forms.Label();
-            this.lblDescreption3 = new System.Windows.Forms.Label();
             this.lblDescreption4 = new System.Windows.Forms.Label();
+            this.lblDescreption3 = new System.Windows.Forms.Label();
+            this.lblDescreption2 = new System.Windows.Forms.Label();
+            this.lblDescreption1 = new System.Windows.Forms.Label();
+            this.lblAccounts = new System.Windows.Forms.Label();
+            this.lblRequest = new System.Windows.Forms.Label();
+            this.lblDownload = new System.Windows.Forms.Label();
+            this.lblConflict = new System.Windows.Forms.Label();
+            this.button1 = new System.Windows.Forms.Button();
+            this.lblNotification = new System.Windows.Forms.Label();
+            this.panel2 = new System.Windows.Forms.Panel();
+            this.lblDescription1 = new System.Windows.Forms.Label();
+            this.lblNumber1 = new System.Windows.Forms.Label();
+            this.panel3 = new System.Windows.Forms.Panel();
+            this.lblDescription2 = new System.Windows.Forms.Label();
+            this.lblNumber2 = new System.Windows.Forms.Label();
+            this.panel4 = new System.Windows.Forms.Panel();
+            this.lblDescription3 = new System.Windows.Forms.Label();
+            this.lblNumber3 = new System.Windows.Forms.Label();
+            this.panel5 = new System.Windows.Forms.Panel();
+            this.lblDescription4 = new System.Windows.Forms.Label();
+            this.lblNumber4 = new System.Windows.Forms.Label();
+            this.lblRoomUtilizationThisWeek = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.panel1.SuspendLayout();
             this.panel2.SuspendLayout();
@@ -121,181 +121,41 @@
             this.panel1.Size = new System.Drawing.Size(285, 418);
             this.panel1.TabIndex = 7;
             // 
-            // panel2
+            // lblDescreption4
             // 
-            this.panel2.Controls.Add(this.lblDescription1);
-            this.panel2.Controls.Add(this.lblNumber1);
-            this.panel2.Location = new System.Drawing.Point(28, 88);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(285, 121);
-            this.panel2.TabIndex = 8;
+            this.lblDescreption4.AutoSize = true;
+            this.lblDescreption4.Location = new System.Drawing.Point(169, 209);
+            this.lblDescreption4.Name = "lblDescreption4";
+            this.lblDescreption4.Size = new System.Drawing.Size(75, 16);
+            this.lblDescreption4.TabIndex = 9;
+            this.lblDescreption4.Text = "Description";
             // 
-            // panel3
+            // lblDescreption3
             // 
-            this.panel3.Controls.Add(this.lblDescription2);
-            this.panel3.Controls.Add(this.lblNumber2);
-            this.panel3.Location = new System.Drawing.Point(340, 88);
-            this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(285, 121);
-            this.panel3.TabIndex = 9;
+            this.lblDescreption3.AutoSize = true;
+            this.lblDescreption3.Location = new System.Drawing.Point(169, 155);
+            this.lblDescreption3.Name = "lblDescreption3";
+            this.lblDescreption3.Size = new System.Drawing.Size(75, 16);
+            this.lblDescreption3.TabIndex = 8;
+            this.lblDescreption3.Text = "Description";
             // 
-            // panel4
+            // lblDescreption2
             // 
-            this.panel4.Controls.Add(this.lblDescription3);
-            this.panel4.Controls.Add(this.lblNumber3);
-            this.panel4.Location = new System.Drawing.Point(655, 88);
-            this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(285, 121);
-            this.panel4.TabIndex = 9;
+            this.lblDescreption2.AutoSize = true;
+            this.lblDescreption2.Location = new System.Drawing.Point(169, 101);
+            this.lblDescreption2.Name = "lblDescreption2";
+            this.lblDescreption2.Size = new System.Drawing.Size(75, 16);
+            this.lblDescreption2.TabIndex = 7;
+            this.lblDescreption2.Text = "Description";
             // 
-            // panel5
+            // lblDescreption1
             // 
-            this.panel5.Controls.Add(this.lblDescription4);
-            this.panel5.Controls.Add(this.lblNumber4);
-            this.panel5.Location = new System.Drawing.Point(970, 88);
-            this.panel5.Name = "panel5";
-            this.panel5.Size = new System.Drawing.Size(285, 121);
-            this.panel5.TabIndex = 9;
-            // 
-            // lblNumber1
-            // 
-            this.lblNumber1.AutoSize = true;
-            this.lblNumber1.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblNumber1.Location = new System.Drawing.Point(3, 35);
-            this.lblNumber1.Name = "lblNumber1";
-            this.lblNumber1.Size = new System.Drawing.Size(89, 23);
-            this.lblNumber1.TabIndex = 0;
-            this.lblNumber1.Text = "Number";
-            // 
-            // lblNumber2
-            // 
-            this.lblNumber2.AutoSize = true;
-            this.lblNumber2.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblNumber2.Location = new System.Drawing.Point(3, 35);
-            this.lblNumber2.Name = "lblNumber2";
-            this.lblNumber2.Size = new System.Drawing.Size(89, 23);
-            this.lblNumber2.TabIndex = 0;
-            this.lblNumber2.Text = "Number";
-            // 
-            // lblNumber3
-            // 
-            this.lblNumber3.AutoSize = true;
-            this.lblNumber3.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblNumber3.Location = new System.Drawing.Point(3, 35);
-            this.lblNumber3.Name = "lblNumber3";
-            this.lblNumber3.Size = new System.Drawing.Size(89, 23);
-            this.lblNumber3.TabIndex = 1;
-            this.lblNumber3.Text = "Number";
-            // 
-            // lblNumber4
-            // 
-            this.lblNumber4.AutoSize = true;
-            this.lblNumber4.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblNumber4.Location = new System.Drawing.Point(3, 35);
-            this.lblNumber4.Name = "lblNumber4";
-            this.lblNumber4.Size = new System.Drawing.Size(89, 23);
-            this.lblNumber4.TabIndex = 1;
-            this.lblNumber4.Text = "Number";
-            // 
-            // lblDescription1
-            // 
-            this.lblDescription1.AutoSize = true;
-            this.lblDescription1.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDescription1.Location = new System.Drawing.Point(3, 81);
-            this.lblDescription1.Name = "lblDescription1";
-            this.lblDescription1.Size = new System.Drawing.Size(164, 19);
-            this.lblDescription1.TabIndex = 1;
-            this.lblDescription1.Text = "Active User Accounts";
-            // 
-            // lblDescription2
-            // 
-            this.lblDescription2.AutoSize = true;
-            this.lblDescription2.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDescription2.Location = new System.Drawing.Point(4, 81);
-            this.lblDescription2.Name = "lblDescription2";
-            this.lblDescription2.Size = new System.Drawing.Size(150, 19);
-            this.lblDescription2.TabIndex = 1;
-            this.lblDescription2.Text = "Rooms In Inventory";
-            // 
-            // lblDescription3
-            // 
-            this.lblDescription3.AutoSize = true;
-            this.lblDescription3.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDescription3.Location = new System.Drawing.Point(4, 81);
-            this.lblDescription3.Name = "lblDescription3";
-            this.lblDescription3.Size = new System.Drawing.Size(148, 19);
-            this.lblDescription3.TabIndex = 2;
-            this.lblDescription3.Text = "Classes Scheduled";
-            // 
-            // lblDescription4
-            // 
-            this.lblDescription4.AutoSize = true;
-            this.lblDescription4.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDescription4.Location = new System.Drawing.Point(4, 81);
-            this.lblDescription4.Name = "lblDescription4";
-            this.lblDescription4.Size = new System.Drawing.Size(116, 19);
-            this.lblDescription4.TabIndex = 2;
-            this.lblDescription4.Text = "Open Conflicts";
-            // 
-            // lblRoomUtilizationThisWeek
-            // 
-            this.lblRoomUtilizationThisWeek.AutoSize = true;
-            this.lblRoomUtilizationThisWeek.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblRoomUtilizationThisWeek.Location = new System.Drawing.Point(10, 262);
-            this.lblRoomUtilizationThisWeek.Name = "lblRoomUtilizationThisWeek";
-            this.lblRoomUtilizationThisWeek.Size = new System.Drawing.Size(271, 23);
-            this.lblRoomUtilizationThisWeek.TabIndex = 10;
-            this.lblRoomUtilizationThisWeek.Text = "Room Utilization This Week";
-            // 
-            // lblNotification
-            // 
-            this.lblNotification.AutoSize = true;
-            this.lblNotification.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblNotification.Location = new System.Drawing.Point(4, 9);
-            this.lblNotification.Name = "lblNotification";
-            this.lblNotification.Size = new System.Drawing.Size(132, 23);
-            this.lblNotification.TabIndex = 0;
-            this.lblNotification.Text = "Notifications";
-            // 
-            // button1
-            // 
-            this.button1.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.button1.Location = new System.Drawing.Point(19, 364);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(246, 42);
-            this.button1.TabIndex = 1;
-            this.button1.Text = "View Conflict Report";
-            this.button1.UseVisualStyleBackColor = false;
-            // 
-            // lblConflict
-            // 
-            this.lblConflict.AutoSize = true;
-            this.lblConflict.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblConflict.Location = new System.Drawing.Point(19, 55);
-            this.lblConflict.Name = "lblConflict";
-            this.lblConflict.Size = new System.Drawing.Size(64, 19);
-            this.lblConflict.TabIndex = 2;
-            this.lblConflict.Text = "Conflict";
-            // 
-            // lblDownload
-            // 
-            this.lblDownload.AutoSize = true;
-            this.lblDownload.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDownload.Location = new System.Drawing.Point(19, 101);
-            this.lblDownload.Name = "lblDownload";
-            this.lblDownload.Size = new System.Drawing.Size(80, 19);
-            this.lblDownload.TabIndex = 3;
-            this.lblDownload.Text = "Download";
-            // 
-            // lblRequest
-            // 
-            this.lblRequest.AutoSize = true;
-            this.lblRequest.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblRequest.Location = new System.Drawing.Point(19, 152);
-            this.lblRequest.Name = "lblRequest";
-            this.lblRequest.Size = new System.Drawing.Size(68, 19);
-            this.lblRequest.TabIndex = 4;
-            this.lblRequest.Text = "Request";
+            this.lblDescreption1.AutoSize = true;
+            this.lblDescreption1.Location = new System.Drawing.Point(169, 55);
+            this.lblDescreption1.Name = "lblDescreption1";
+            this.lblDescreption1.Size = new System.Drawing.Size(75, 16);
+            this.lblDescreption1.TabIndex = 6;
+            this.lblDescreption1.Text = "Description";
             // 
             // lblAccounts
             // 
@@ -307,43 +167,183 @@
             this.lblAccounts.TabIndex = 5;
             this.lblAccounts.Text = "Accounts";
             // 
-            // lblDescreption1
+            // lblRequest
             // 
-            this.lblDescreption1.AutoSize = true;
-            this.lblDescreption1.Location = new System.Drawing.Point(169, 55);
-            this.lblDescreption1.Name = "lblDescreption1";
-            this.lblDescreption1.Size = new System.Drawing.Size(75, 16);
-            this.lblDescreption1.TabIndex = 6;
-            this.lblDescreption1.Text = "Description";
+            this.lblRequest.AutoSize = true;
+            this.lblRequest.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRequest.Location = new System.Drawing.Point(19, 152);
+            this.lblRequest.Name = "lblRequest";
+            this.lblRequest.Size = new System.Drawing.Size(68, 19);
+            this.lblRequest.TabIndex = 4;
+            this.lblRequest.Text = "Request";
             // 
-            // lblDescreption2
+            // lblDownload
             // 
-            this.lblDescreption2.AutoSize = true;
-            this.lblDescreption2.Location = new System.Drawing.Point(169, 101);
-            this.lblDescreption2.Name = "lblDescreption2";
-            this.lblDescreption2.Size = new System.Drawing.Size(75, 16);
-            this.lblDescreption2.TabIndex = 7;
-            this.lblDescreption2.Text = "Description";
+            this.lblDownload.AutoSize = true;
+            this.lblDownload.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDownload.Location = new System.Drawing.Point(19, 101);
+            this.lblDownload.Name = "lblDownload";
+            this.lblDownload.Size = new System.Drawing.Size(80, 19);
+            this.lblDownload.TabIndex = 3;
+            this.lblDownload.Text = "Download";
             // 
-            // lblDescreption3
+            // lblConflict
             // 
-            this.lblDescreption3.AutoSize = true;
-            this.lblDescreption3.Location = new System.Drawing.Point(169, 155);
-            this.lblDescreption3.Name = "lblDescreption3";
-            this.lblDescreption3.Size = new System.Drawing.Size(75, 16);
-            this.lblDescreption3.TabIndex = 8;
-            this.lblDescreption3.Text = "Description";
+            this.lblConflict.AutoSize = true;
+            this.lblConflict.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblConflict.Location = new System.Drawing.Point(19, 55);
+            this.lblConflict.Name = "lblConflict";
+            this.lblConflict.Size = new System.Drawing.Size(64, 19);
+            this.lblConflict.TabIndex = 2;
+            this.lblConflict.Text = "Conflict";
             // 
-            // lblDescreption4
+            // button1
             // 
-            this.lblDescreption4.AutoSize = true;
-            this.lblDescreption4.Location = new System.Drawing.Point(169, 209);
-            this.lblDescreption4.Name = "lblDescreption4";
-            this.lblDescreption4.Size = new System.Drawing.Size(75, 16);
-            this.lblDescreption4.TabIndex = 9;
-            this.lblDescreption4.Text = "Description";
+            this.button1.BackColor = System.Drawing.SystemColors.ActiveCaption;
+            this.button1.Location = new System.Drawing.Point(19, 364);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(246, 42);
+            this.button1.TabIndex = 1;
+            this.button1.Text = "View Conflict Report";
+            this.button1.UseVisualStyleBackColor = false;
             // 
-            // lblTutle
+            // lblNotification
+            // 
+            this.lblNotification.AutoSize = true;
+            this.lblNotification.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNotification.Location = new System.Drawing.Point(4, 9);
+            this.lblNotification.Name = "lblNotification";
+            this.lblNotification.Size = new System.Drawing.Size(132, 23);
+            this.lblNotification.TabIndex = 0;
+            this.lblNotification.Text = "Notifications";
+            // 
+            // panel2
+            // 
+            this.panel2.Controls.Add(this.lblDescription1);
+            this.panel2.Controls.Add(this.lblNumber1);
+            this.panel2.Location = new System.Drawing.Point(28, 88);
+            this.panel2.Name = "panel2";
+            this.panel2.Size = new System.Drawing.Size(285, 121);
+            this.panel2.TabIndex = 8;
+            // 
+            // lblDescription1
+            // 
+            this.lblDescription1.AutoSize = true;
+            this.lblDescription1.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDescription1.Location = new System.Drawing.Point(3, 81);
+            this.lblDescription1.Name = "lblDescription1";
+            this.lblDescription1.Size = new System.Drawing.Size(164, 19);
+            this.lblDescription1.TabIndex = 1;
+            this.lblDescription1.Text = "Active User Accounts";
+            // 
+            // lblNumber1
+            // 
+            this.lblNumber1.AutoSize = true;
+            this.lblNumber1.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNumber1.Location = new System.Drawing.Point(3, 35);
+            this.lblNumber1.Name = "lblNumber1";
+            this.lblNumber1.Size = new System.Drawing.Size(89, 23);
+            this.lblNumber1.TabIndex = 0;
+            this.lblNumber1.Text = "Number";
+            // 
+            // panel3
+            // 
+            this.panel3.Controls.Add(this.lblDescription2);
+            this.panel3.Controls.Add(this.lblNumber2);
+            this.panel3.Location = new System.Drawing.Point(340, 88);
+            this.panel3.Name = "panel3";
+            this.panel3.Size = new System.Drawing.Size(285, 121);
+            this.panel3.TabIndex = 9;
+            // 
+            // lblDescription2
+            // 
+            this.lblDescription2.AutoSize = true;
+            this.lblDescription2.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDescription2.Location = new System.Drawing.Point(4, 81);
+            this.lblDescription2.Name = "lblDescription2";
+            this.lblDescription2.Size = new System.Drawing.Size(150, 19);
+            this.lblDescription2.TabIndex = 1;
+            this.lblDescription2.Text = "Rooms In Inventory";
+            // 
+            // lblNumber2
+            // 
+            this.lblNumber2.AutoSize = true;
+            this.lblNumber2.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNumber2.Location = new System.Drawing.Point(3, 35);
+            this.lblNumber2.Name = "lblNumber2";
+            this.lblNumber2.Size = new System.Drawing.Size(89, 23);
+            this.lblNumber2.TabIndex = 0;
+            this.lblNumber2.Text = "Number";
+            // 
+            // panel4
+            // 
+            this.panel4.Controls.Add(this.lblDescription3);
+            this.panel4.Controls.Add(this.lblNumber3);
+            this.panel4.Location = new System.Drawing.Point(655, 88);
+            this.panel4.Name = "panel4";
+            this.panel4.Size = new System.Drawing.Size(285, 121);
+            this.panel4.TabIndex = 9;
+            // 
+            // lblDescription3
+            // 
+            this.lblDescription3.AutoSize = true;
+            this.lblDescription3.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDescription3.Location = new System.Drawing.Point(4, 81);
+            this.lblDescription3.Name = "lblDescription3";
+            this.lblDescription3.Size = new System.Drawing.Size(148, 19);
+            this.lblDescription3.TabIndex = 2;
+            this.lblDescription3.Text = "Classes Scheduled";
+            // 
+            // lblNumber3
+            // 
+            this.lblNumber3.AutoSize = true;
+            this.lblNumber3.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNumber3.Location = new System.Drawing.Point(3, 35);
+            this.lblNumber3.Name = "lblNumber3";
+            this.lblNumber3.Size = new System.Drawing.Size(89, 23);
+            this.lblNumber3.TabIndex = 1;
+            this.lblNumber3.Text = "Number";
+            // 
+            // panel5
+            // 
+            this.panel5.Controls.Add(this.lblDescription4);
+            this.panel5.Controls.Add(this.lblNumber4);
+            this.panel5.Location = new System.Drawing.Point(970, 88);
+            this.panel5.Name = "panel5";
+            this.panel5.Size = new System.Drawing.Size(285, 121);
+            this.panel5.TabIndex = 9;
+            // 
+            // lblDescription4
+            // 
+            this.lblDescription4.AutoSize = true;
+            this.lblDescription4.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDescription4.Location = new System.Drawing.Point(4, 81);
+            this.lblDescription4.Name = "lblDescription4";
+            this.lblDescription4.Size = new System.Drawing.Size(116, 19);
+            this.lblDescription4.TabIndex = 2;
+            this.lblDescription4.Text = "Open Conflicts";
+            // 
+            // lblNumber4
+            // 
+            this.lblNumber4.AutoSize = true;
+            this.lblNumber4.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNumber4.Location = new System.Drawing.Point(3, 35);
+            this.lblNumber4.Name = "lblNumber4";
+            this.lblNumber4.Size = new System.Drawing.Size(89, 23);
+            this.lblNumber4.TabIndex = 1;
+            this.lblNumber4.Text = "Number";
+            // 
+            // lblRoomUtilizationThisWeek
+            // 
+            this.lblRoomUtilizationThisWeek.AutoSize = true;
+            this.lblRoomUtilizationThisWeek.Font = new System.Drawing.Font("Arial Rounded MT Bold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRoomUtilizationThisWeek.Location = new System.Drawing.Point(10, 262);
+            this.lblRoomUtilizationThisWeek.Name = "lblRoomUtilizationThisWeek";
+            this.lblRoomUtilizationThisWeek.Size = new System.Drawing.Size(271, 23);
+            this.lblRoomUtilizationThisWeek.TabIndex = 10;
+            this.lblRoomUtilizationThisWeek.Text = "Room Utilization This Week";
+            // 
+            // DashBoard
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -357,7 +357,7 @@
             this.Controls.Add(this.txtTerm);
             this.Controls.Add(this.dataGridView1);
             this.Controls.Add(this.lblTitle);
-            this.Name = "lblTutle";
+            this.Name = "DashBoard";
             this.Size = new System.Drawing.Size(1275, 701);
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             this.panel1.ResumeLayout(false);

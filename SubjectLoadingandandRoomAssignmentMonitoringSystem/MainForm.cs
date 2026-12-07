@@ -67,8 +67,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             UserControl page;
             switch (name)
             {
+                case "Dashboard": page = new DashBoard(); break;
+                case "Faculty Management": page = new FacultyLoadingModule(); break;
                 case "User Management": page = new UserManagementControl(); break;
                 case "Subjects": page = new SubjectsControl(); break;
+                case "My Schedule": page = new ScheduleControl(); break;
+                case "Room Assignments": page = new RoomsControl(); break;
+                case "Request Schedule Change": page = new RequestChangeControl(); break;
+                case "Subject Loading": page = new SubjectLoadingControl(); break;
+                case "Room Assignment": page = new RoomAssignmentControl(); break;
+                case "Reports": page = new ReportsControl(); break;
                 default: page = new PlaceholderControl(name); break;   // replace as each module is built
             }
             page.Dock = DockStyle.Fill;
