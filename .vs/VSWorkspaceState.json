@@ -1,7 +1,10 @@
 {
   "ExpandedNodes": [
-    ""
+    "",
+    "\\SubjectLoadingandandRoomAssignmentMonitoringSystem",
+    "\\SubjectLoadingandandRoomAssignmentMonitoringSystem\\Controls",
+    "\\SubjectLoadingandandRoomAssignmentMonitoringSystem\\Models"
   ],
-  "SelectedNode": "\\SubjectLoadingandandRoomAssignmentMonitoringSystem.slnx",
+  "SelectedNode": "\\SubjectLoadingandandRoomAssignmentMonitoringSystem\\Controls\\ScheduleManagementControl.cs",
   "PreviewInSolutionExplorer": false
 }
