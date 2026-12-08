@@ -10,9 +10,9 @@ using System.Windows.Forms;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
-    public partial class lblTutle : UserControl
+    public partial class DashBoard : UserControl
     {
-        public lblTutle()
+        public DashBoard()
         {
             InitializeComponent();
         }

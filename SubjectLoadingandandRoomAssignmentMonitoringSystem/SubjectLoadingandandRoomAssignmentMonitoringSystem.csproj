@@ -76,6 +76,42 @@
     <Compile Include="Controls\ScheduleManagementControl.Designer.cs">
       <DependentUpon>ScheduleManagementControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\ReportsControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ReportsControl.Designer.cs">
+      <DependentUpon>ReportsControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RequestChangeControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RequestChangeControl.Designer.cs">
+      <DependentUpon>RequestChangeControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RoomAssignmentControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RoomAssignmentControl.Designer.cs">
+      <DependentUpon>RoomAssignmentControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RoomsControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RoomsControl.Designer.cs">
+      <DependentUpon>RoomsControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ScheduleControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ScheduleControl.Designer.cs">
+      <DependentUpon>ScheduleControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\SubjectLoadingControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\SubjectLoadingControl.Designer.cs">
+      <DependentUpon>SubjectLoadingControl.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controls\SubjectsControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -133,6 +169,24 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\ScheduleManagementControl.resx">
       <DependentUpon>ScheduleManagementControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\ReportsControl.resx">
+      <DependentUpon>ReportsControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RequestChangeControl.resx">
+      <DependentUpon>RequestChangeControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RoomAssignmentControl.resx">
+      <DependentUpon>RoomAssignmentControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RoomsControl.resx">
+      <DependentUpon>RoomsControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\ScheduleControl.resx">
+      <DependentUpon>ScheduleControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\SubjectLoadingControl.resx">
+      <DependentUpon>SubjectLoadingControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\SubjectsControl.resx">
       <DependentUpon>SubjectsControl.cs</DependentUpon>
