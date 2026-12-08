@@ -1,6 +1,6 @@
 ﻿namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
-    partial class SubjectsControl
+    partial class AdminSubjectsControl
     {
         /// <summary> 
         /// Required designer variable.
@@ -84,29 +84,29 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(1118, 36);
+            this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label2.Location = new System.Drawing.Point(1015, 38);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(61, 25);
+            this.label2.Size = new System.Drawing.Size(68, 26);
             this.label2.TabIndex = 1;
-            this.label2.Text = "Term";
+            this.label2.Text = "Term:";
             // 
             // cboTerm
             // 
             this.cboTerm.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.cboTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cboTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboTerm.FormattingEnabled = true;
-            this.cboTerm.Location = new System.Drawing.Point(1180, 34);
+            this.cboTerm.Location = new System.Drawing.Point(1082, 35);
             this.cboTerm.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.cboTerm.Name = "cboTerm";
-            this.cboTerm.Size = new System.Drawing.Size(182, 30);
+            this.cboTerm.Size = new System.Drawing.Size(302, 34);
             this.cboTerm.TabIndex = 2;
             // 
             // cboDepartmentFilter
             // 
             this.cboDepartmentFilter.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboDepartmentFilter.FormattingEnabled = true;
-            this.cboDepartmentFilter.Location = new System.Drawing.Point(327, 22);
+            this.cboDepartmentFilter.Location = new System.Drawing.Point(311, 22);
             this.cboDepartmentFilter.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.cboDepartmentFilter.Name = "cboDepartmentFilter";
             this.cboDepartmentFilter.Size = new System.Drawing.Size(172, 34);
@@ -118,6 +118,7 @@
             this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
+            this.pnlToolbar.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlToolbar.Controls.Add(this.btnDeactivate);
             this.pnlToolbar.Controls.Add(this.btnAdd);
             this.pnlToolbar.Controls.Add(this.btnClear);
@@ -129,7 +130,7 @@
             this.pnlToolbar.Location = new System.Drawing.Point(39, 92);
             this.pnlToolbar.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.pnlToolbar.Name = "pnlToolbar";
-            this.pnlToolbar.Size = new System.Drawing.Size(1325, 80);
+            this.pnlToolbar.Size = new System.Drawing.Size(1345, 80);
             this.pnlToolbar.TabIndex = 4;
             // 
             // btnDeactivate
@@ -137,7 +138,7 @@
             this.btnDeactivate.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnDeactivate.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDeactivate.ForeColor = System.Drawing.Color.Firebrick;
-            this.btnDeactivate.Location = new System.Drawing.Point(1177, 15);
+            this.btnDeactivate.Location = new System.Drawing.Point(1203, 16);
             this.btnDeactivate.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnDeactivate.Name = "btnDeactivate";
             this.btnDeactivate.Size = new System.Drawing.Size(127, 46);
@@ -152,7 +153,7 @@
             this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAdd.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAdd.ForeColor = System.Drawing.Color.White;
-            this.btnAdd.Location = new System.Drawing.Point(999, 15);
+            this.btnAdd.Location = new System.Drawing.Point(1021, 15);
             this.btnAdd.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new System.Drawing.Size(163, 46);
@@ -167,7 +168,7 @@
             this.btnClear.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnClear.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnClear.ForeColor = System.Drawing.Color.Black;
-            this.btnClear.Location = new System.Drawing.Point(875, 15);
+            this.btnClear.Location = new System.Drawing.Point(860, 15);
             this.btnClear.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(107, 46);
@@ -179,7 +180,7 @@
             // 
             this.cboStatusFilter.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboStatusFilter.FormattingEnabled = true;
-            this.cboStatusFilter.Location = new System.Drawing.Point(696, 22);
+            this.cboStatusFilter.Location = new System.Drawing.Point(680, 22);
             this.cboStatusFilter.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.cboStatusFilter.Name = "cboStatusFilter";
             this.cboStatusFilter.Size = new System.Drawing.Size(162, 34);
@@ -190,7 +191,7 @@
             // 
             this.cboYearFilter.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboYearFilter.FormattingEnabled = true;
-            this.cboYearFilter.Location = new System.Drawing.Point(505, 22);
+            this.cboYearFilter.Location = new System.Drawing.Point(489, 22);
             this.cboYearFilter.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.cboYearFilter.Name = "cboYearFilter";
             this.cboYearFilter.Size = new System.Drawing.Size(185, 34);
@@ -199,10 +200,11 @@
             // 
             // txtSearch
             // 
+            this.txtSearch.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtSearch.Location = new System.Drawing.Point(19, 22);
             this.txtSearch.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(286, 28);
+            this.txtSearch.Size = new System.Drawing.Size(286, 32);
             this.txtSearch.TabIndex = 0;
             // 
             // dgvSubjects
@@ -211,17 +213,18 @@
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvSubjects.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvSubjects.Location = new System.Drawing.Point(39, 194);
+            this.dgvSubjects.Location = new System.Drawing.Point(39, 191);
             this.dgvSubjects.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.dgvSubjects.Name = "dgvSubjects";
             this.dgvSubjects.RowHeadersWidth = 51;
             this.dgvSubjects.RowTemplate.Height = 24;
-            this.dgvSubjects.Size = new System.Drawing.Size(921, 636);
+            this.dgvSubjects.Size = new System.Drawing.Size(954, 639);
             this.dgvSubjects.TabIndex = 5;
             // 
             // pnlDetails
             // 
             this.pnlDetails.BackColor = System.Drawing.Color.White;
+            this.pnlDetails.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlDetails.Controls.Add(this.btnCancel);
             this.pnlDetails.Controls.Add(this.btnSave);
             this.pnlDetails.Controls.Add(this.chkRequiresLab);
@@ -478,7 +481,7 @@
             this.lblFormTitle.TabIndex = 0;
             this.lblFormTitle.Text = "Edit Subject";
             // 
-            // SubjectsControl
+            // AdminSubjectsControl
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -490,8 +493,8 @@
             this.Controls.Add(this.label2);
             this.Controls.Add(this.lblTitle);
             this.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.Name = "SubjectsControl";
-            this.Size = new System.Drawing.Size(1407, 855);
+            this.Name = "AdminSubjectsControl";
+            this.Size = new System.Drawing.Size(1425, 855);
             this.pnlToolbar.ResumeLayout(false);
             this.pnlToolbar.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSubjects)).EndInit();

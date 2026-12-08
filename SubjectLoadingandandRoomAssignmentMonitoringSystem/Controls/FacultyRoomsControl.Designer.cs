@@ -1,6 +1,6 @@
 ﻿namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
-    partial class RoomsControl
+    partial class FacultyRoomsControl
     {
         /// <summary> 
         /// Required designer variable.

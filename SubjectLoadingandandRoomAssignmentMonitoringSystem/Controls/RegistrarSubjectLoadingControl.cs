@@ -10,11 +10,21 @@ using System.Windows.Forms;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
-    public partial class RoomsControl : UserControl
+    public partial class RegistrarSubjectLoadingControl : UserControl
     {
-        public RoomsControl()
+        public RegistrarSubjectLoadingControl()
         {
             InitializeComponent();
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

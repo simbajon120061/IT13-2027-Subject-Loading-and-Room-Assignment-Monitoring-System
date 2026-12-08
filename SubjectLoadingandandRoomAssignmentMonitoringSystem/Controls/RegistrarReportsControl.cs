@@ -10,16 +10,11 @@ using System.Windows.Forms;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
-    public partial class RoomAssignmentControl : UserControl
+    public partial class RegistrarReportsControl : UserControl
     {
-        public RoomAssignmentControl()
+        public RegistrarReportsControl()
         {
             InitializeComponent();
-        }
-
-        private void btnViewRequests_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }

@@ -16,6 +16,5 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             InitializeComponent();
         }
-
     }
 }

@@ -10,9 +10,9 @@ using System.Windows.Forms;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
-    public partial class ScheduleManagementControl : UserControl
+    public partial class FacultyRoomsControl : UserControl
     {
-        public ScheduleManagementControl()
+        public FacultyRoomsControl()
         {
             InitializeComponent();
         }

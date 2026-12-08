@@ -316,7 +316,5 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             MessageBox.Show("Something went wrong.\n\n" + ex.Message, "Error",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-
-
     }
 }

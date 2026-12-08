@@ -50,8 +50,6 @@
             this.lblName = new System.Windows.Forms.Label();
             this.btnReject = new System.Windows.Forms.Button();
             this.btnApprove = new System.Windows.Forms.Button();
-            this.lblTerm = new System.Windows.Forms.Label();
-            this.cmbTerm = new System.Windows.Forms.ComboBox();
             this.pnlMenu = new System.Windows.Forms.Panel();
             this.btnSetMaxLoad = new System.Windows.Forms.Button();
             this.btnAssign = new System.Windows.Forms.Button();
@@ -73,7 +71,7 @@
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTitle.Location = new System.Drawing.Point(27, 26);
+            this.lblTitle.Location = new System.Drawing.Point(23, 28);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(421, 40);
             this.lblTitle.TabIndex = 0;
@@ -83,7 +81,7 @@
             // 
             this.DGList.BackgroundColor = System.Drawing.SystemColors.ButtonFace;
             this.DGList.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.DGList.Location = new System.Drawing.Point(30, 204);
+            this.DGList.Location = new System.Drawing.Point(30, 177);
             this.DGList.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.DGList.Name = "DGList";
             this.DGList.RowHeadersWidth = 51;
@@ -102,20 +100,20 @@
             this.pnlStudentInfo.Controls.Add(this.lblName);
             this.pnlStudentInfo.Controls.Add(this.btnReject);
             this.pnlStudentInfo.Controls.Add(this.btnApprove);
-            this.pnlStudentInfo.Location = new System.Drawing.Point(957, 204);
+            this.pnlStudentInfo.Location = new System.Drawing.Point(949, 177);
             this.pnlStudentInfo.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.pnlStudentInfo.Name = "pnlStudentInfo";
-            this.pnlStudentInfo.Size = new System.Drawing.Size(400, 684);
+            this.pnlStudentInfo.Size = new System.Drawing.Size(409, 684);
             this.pnlStudentInfo.TabIndex = 3;
             // 
             // panel7
             // 
             this.panel7.Controls.Add(this.lblResponse);
             this.panel7.Controls.Add(this.lblTotalUnits);
-            this.panel7.Location = new System.Drawing.Point(21, 532);
+            this.panel7.Location = new System.Drawing.Point(21, 530);
             this.panel7.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.panel7.Name = "panel7";
-            this.panel7.Size = new System.Drawing.Size(351, 60);
+            this.panel7.Size = new System.Drawing.Size(370, 73);
             this.panel7.TabIndex = 9;
             // 
             // lblResponse
@@ -143,7 +141,7 @@
             this.panel6.Location = new System.Drawing.Point(21, 428);
             this.panel6.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.panel6.Name = "panel6";
-            this.panel6.Size = new System.Drawing.Size(351, 85);
+            this.panel6.Size = new System.Drawing.Size(370, 85);
             this.panel6.TabIndex = 9;
             // 
             // lblSchedule4
@@ -171,7 +169,7 @@
             this.panel5.Location = new System.Drawing.Point(21, 325);
             this.panel5.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.panel5.Name = "panel5";
-            this.panel5.Size = new System.Drawing.Size(351, 85);
+            this.panel5.Size = new System.Drawing.Size(370, 85);
             this.panel5.TabIndex = 9;
             // 
             // lblSchedule3
@@ -199,7 +197,7 @@
             this.panel4.Location = new System.Drawing.Point(21, 218);
             this.panel4.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(351, 85);
+            this.panel4.Size = new System.Drawing.Size(370, 85);
             this.panel4.TabIndex = 9;
             // 
             // lblSchedule2
@@ -227,7 +225,7 @@
             this.panel3.Location = new System.Drawing.Point(21, 108);
             this.panel3.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(351, 85);
+            this.panel3.Size = new System.Drawing.Size(370, 85);
             this.panel3.TabIndex = 8;
             // 
             // lblSchedule1
@@ -269,10 +267,10 @@
             // 
             // btnReject
             // 
-            this.btnReject.Location = new System.Drawing.Point(152, 611);
+            this.btnReject.Location = new System.Drawing.Point(209, 611);
             this.btnReject.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnReject.Name = "btnReject";
-            this.btnReject.Size = new System.Drawing.Size(119, 56);
+            this.btnReject.Size = new System.Drawing.Size(182, 56);
             this.btnReject.TabIndex = 5;
             this.btnReject.Text = "Reject";
             this.btnReject.UseVisualStyleBackColor = true;
@@ -283,30 +281,10 @@
             this.btnApprove.Location = new System.Drawing.Point(21, 611);
             this.btnApprove.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnApprove.Name = "btnApprove";
-            this.btnApprove.Size = new System.Drawing.Size(124, 56);
+            this.btnApprove.Size = new System.Drawing.Size(165, 56);
             this.btnApprove.TabIndex = 4;
             this.btnApprove.Text = "Approve";
             this.btnApprove.UseVisualStyleBackColor = false;
-            // 
-            // lblTerm
-            // 
-            this.lblTerm.AutoSize = true;
-            this.lblTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTerm.Location = new System.Drawing.Point(1012, 29);
-            this.lblTerm.Name = "lblTerm";
-            this.lblTerm.Size = new System.Drawing.Size(68, 26);
-            this.lblTerm.TabIndex = 6;
-            this.lblTerm.Text = "Term:";
-            // 
-            // cmbTerm
-            // 
-            this.cmbTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbTerm.FormattingEnabled = true;
-            this.cmbTerm.Location = new System.Drawing.Point(1076, 26);
-            this.cmbTerm.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.cmbTerm.Name = "cmbTerm";
-            this.cmbTerm.Size = new System.Drawing.Size(281, 34);
-            this.cmbTerm.TabIndex = 7;
             // 
             // pnlMenu
             // 
@@ -316,7 +294,7 @@
             this.pnlMenu.Controls.Add(this.cmbStatus);
             this.pnlMenu.Controls.Add(this.cmbDeparament);
             this.pnlMenu.Controls.Add(this.txtSearch);
-            this.pnlMenu.Location = new System.Drawing.Point(29, 83);
+            this.pnlMenu.Location = new System.Drawing.Point(30, 87);
             this.pnlMenu.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.pnlMenu.Name = "pnlMenu";
             this.pnlMenu.Size = new System.Drawing.Size(1328, 72);
@@ -361,7 +339,7 @@
             // 
             this.cmbStatus.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbStatus.FormattingEnabled = true;
-            this.cmbStatus.Location = new System.Drawing.Point(563, 13);
+            this.cmbStatus.Location = new System.Drawing.Point(563, 17);
             this.cmbStatus.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.cmbStatus.Name = "cmbStatus";
             this.cmbStatus.Size = new System.Drawing.Size(188, 34);
@@ -371,7 +349,7 @@
             // 
             this.cmbDeparament.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbDeparament.FormattingEnabled = true;
-            this.cmbDeparament.Location = new System.Drawing.Point(369, 13);
+            this.cmbDeparament.Location = new System.Drawing.Point(369, 17);
             this.cmbDeparament.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.cmbDeparament.Name = "cmbDeparament";
             this.cmbDeparament.Size = new System.Drawing.Size(188, 34);
@@ -380,7 +358,7 @@
             // txtSearch
             // 
             this.txtSearch.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtSearch.Location = new System.Drawing.Point(21, 15);
+            this.txtSearch.Location = new System.Drawing.Point(21, 17);
             this.txtSearch.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.Size = new System.Drawing.Size(342, 32);
@@ -391,8 +369,6 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.pnlMenu);
-            this.Controls.Add(this.cmbTerm);
-            this.Controls.Add(this.lblTerm);
             this.Controls.Add(this.pnlStudentInfo);
             this.Controls.Add(this.DGList);
             this.Controls.Add(this.lblTitle);
@@ -425,8 +401,6 @@
         private System.Windows.Forms.DataGridView DGList;
         private System.Windows.Forms.Panel pnlStudentInfo;
         private System.Windows.Forms.Button btnApprove;
-        private System.Windows.Forms.Label lblTerm;
-        private System.Windows.Forms.ComboBox cmbTerm;
         private System.Windows.Forms.Panel pnlMenu;
         private System.Windows.Forms.Button btnSetMaxLoad;
         private System.Windows.Forms.Button btnAssign;
