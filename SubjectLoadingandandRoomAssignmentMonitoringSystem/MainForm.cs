@@ -68,7 +68,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             switch (name)
             {
                 case "Dashboard": page = new DashBoard(); break;
-                case "Faculty Management": page = new FacultyLoadingModule(); break;
+                case "Faculty Management": page = new AdminFacultyLoadingModule(); break;
                 case "User Management": page = new UserManagementControl(); break;
                 case "Subjects": page = new SubjectsControl(); break;
                 case "My Schedule": page = new ScheduleControl(); break;

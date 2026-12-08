@@ -46,23 +46,35 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Controls\DashBoard.cs">
+    <Compile Include="Controls\AdminReportsControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Controls\DashBoard.Designer.cs">
-      <DependentUpon>DashBoard.cs</DependentUpon>
+    <Compile Include="Controls\AdminReportsControl.Designer.cs">
+      <DependentUpon>AdminReportsControl.cs</DependentUpon>
     </Compile>
-    <Compile Include="Controls\FacultyLoadingModule.cs">
+    <Compile Include="Controls\AdminDashBoard.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Controls\FacultyLoadingModule.Designer.cs">
-      <DependentUpon>FacultyLoadingModule.cs</DependentUpon>
+    <Compile Include="Controls\AdminDashBoard.Designer.cs">
+      <DependentUpon>AdminDashBoard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\AdminFacultyLoadingModule.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\AdminFacultyLoadingModule.Designer.cs">
+      <DependentUpon>AdminFacultyLoadingModule.cs</DependentUpon>
     </Compile>
     <Compile Include="Controls\PlaceholderControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Controls\PlaceholderControl.Designer.cs">
       <DependentUpon>PlaceholderControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ScheduleManagementControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ScheduleManagementControl.Designer.cs">
+      <DependentUpon>ScheduleManagementControl.cs</DependentUpon>
     </Compile>
     <Compile Include="Controls\ReportsControl.cs">
       <SubType>UserControl</SubType>
@@ -106,6 +118,12 @@
     <Compile Include="Controls\SubjectsControl.Designer.cs">
       <DependentUpon>SubjectsControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\SystemSettings.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\SystemSettings.Designer.cs">
+      <DependentUpon>SystemSettings.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controls\UserManagementControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -137,14 +155,20 @@
     <Compile Include="Services\PasswordHasher.cs" />
     <Compile Include="Services\Session.cs" />
     <Compile Include="Services\UserManager.cs" />
-    <EmbeddedResource Include="Controls\DashBoard.resx">
-      <DependentUpon>DashBoard.cs</DependentUpon>
+    <EmbeddedResource Include="Controls\AdminReportsControl.resx">
+      <DependentUpon>AdminReportsControl.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Controls\FacultyLoadingModule.resx">
-      <DependentUpon>FacultyLoadingModule.cs</DependentUpon>
+    <EmbeddedResource Include="Controls\AdminDashBoard.resx">
+      <DependentUpon>AdminDashBoard.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\AdminFacultyLoadingModule.resx">
+      <DependentUpon>AdminFacultyLoadingModule.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\PlaceholderControl.resx">
       <DependentUpon>PlaceholderControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\ScheduleManagementControl.resx">
+      <DependentUpon>ScheduleManagementControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\ReportsControl.resx">
       <DependentUpon>ReportsControl.cs</DependentUpon>
@@ -166,6 +190,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\SubjectsControl.resx">
       <DependentUpon>SubjectsControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\SystemSettings.resx">
+      <DependentUpon>SystemSettings.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\UserManagementControl.resx">
       <DependentUpon>UserManagementControl.cs</DependentUpon>
