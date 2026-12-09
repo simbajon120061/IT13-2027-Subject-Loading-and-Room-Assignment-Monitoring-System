@@ -12,6 +12,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
     public partial class AdminSubjectsControl : UserControl
     {
         private readonly SubjectRepository repository;
+        private readonly BindingSource subjectBindingSource = new BindingSource();
         private List<Subject> subjects = new List<Subject>();
         private List<Department> departments = new List<Department>();
         private Subject selectedSubject;
@@ -32,9 +33,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             cboTerm.Items.Add("1st Sem 2026-2027");
             cboTerm.Items.Add("2nd Sem 2026-2027");
+            cboTerm.DropDownStyle = ComboBoxStyle.DropDownList;
             cboTerm.SelectedIndex = 0;
 
+            cboYear.DropDownStyle = ComboBoxStyle.DropDownList;
             cboYear.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
+            cboDepartment.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboPrerequisite.DropDownStyle = ComboBoxStyle.DropDownList;
             cboYearFilter.Items.Add("All year levels");
             cboYearFilter.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
             cboYearFilter.SelectedIndex = 0;
@@ -44,7 +49,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             dgvSubjects.AutoGenerateColumns = false;
             dgvSubjects.AllowUserToAddRows = false;
+            dgvSubjects.AllowUserToDeleteRows = false;
             dgvSubjects.ReadOnly = true;
+            dgvSubjects.DataSource = subjectBindingSource;
             dgvSubjects.RowHeadersVisible = false;
             dgvSubjects.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvSubjects.MultiSelect = false;
@@ -76,7 +83,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblFormTitle.Text = "Add Subject";
             lblFormSubtitle.Text = "Create a subject record";
             chkActiveThisTerm.Checked = true;
-            nudUnits.Minimum = 0;
+            nudUnits.DecimalPlaces = 0;
+            nudUnits.Increment = 1;
+            nudUnits.Minimum = 1;
             nudUnits.Maximum = 10;
             nudLecHours.Maximum = 20;
             nudLabHours.Maximum = 20;
@@ -101,6 +110,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             try
             {
                 LoadDepartments();
+                string currentTerm = new SystemSettingsStore(DbConnectionFactory.Default).Get("CurrentTerm", "1st Sem 2026-2027");
+                int termIndex = cboTerm.Items.IndexOf(currentTerm);
+                cboTerm.SelectedIndex = termIndex >= 0 ? termIndex : 0;
                 LoadSubjects();
                 ClearForm();
             }
@@ -113,22 +125,38 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void LoadDepartments()
         {
             departments = new DepartmentRepository(DbConnectionFactory.Default).GetAll();
-            cboDepartment.DataSource = new List<Department>(departments);
             cboDepartment.DisplayMember = "Name";
             cboDepartment.ValueMember = "DepartmentId";
+            cboDepartment.DataSource = new List<Department>(departments);
             cboDepartmentFilter.Items.Clear();
             cboDepartmentFilter.Items.Add("All departments");
             foreach (Department department in departments) cboDepartmentFilter.Items.Add(department.Name);
             cboDepartmentFilter.SelectedIndex = 0;
         }
 
-        private void LoadSubjects()
+        private void LoadSubjects(int? focusSubjectId = null)
         {
             subjects = repository.Search(txtSearch.Text.Trim(), SelectedFilter(cboDepartmentFilter, "All departments"),
                 SelectedFilter(cboYearFilter, "All year levels"), SelectedFilter(cboStatusFilter, "All statuses"));
-            dgvSubjects.DataSource = null;
-            dgvSubjects.DataSource = subjects;
+            subjectBindingSource.DataSource = null;
+            subjectBindingSource.DataSource = subjects;
+            subjectBindingSource.ResetBindings(false);
             LoadPrerequisites();
+
+            if (focusSubjectId.HasValue)
+            {
+                foreach (DataGridViewRow row in dgvSubjects.Rows)
+                {
+                    Subject subject = row.DataBoundItem as Subject;
+                    if (subject == null || subject.SubjectId != focusSubjectId.Value) continue;
+                    dgvSubjects.ClearSelection();
+                    row.Selected = true;
+                    if (row.Cells.Count > 0) dgvSubjects.CurrentCell = row.Cells[0];
+                    dgvSubjects.FirstDisplayedScrollingRowIndex = row.Index;
+                    return;
+                }
+                throw new InvalidOperationException("The subject was saved but could not be reloaded into the subject list.");
+            }
         }
 
         private void LoadPrerequisites()
@@ -179,12 +207,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void btnClear_Click(object sender, EventArgs e)
         {
-            loading = true;
-            txtSearch.Clear();
-            cboDepartmentFilter.SelectedIndex = 0;
-            cboYearFilter.SelectedIndex = 0;
-            cboStatusFilter.SelectedIndex = 0;
-            loading = false;
+            ResetSubjectFilters();
             LoadSubjects();
         }
 
@@ -248,11 +271,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             try
             {
-                if (selectedSubject == null) repository.Add(subject);
-                else repository.Update(subject);
-                LoadSubjects();
-                ClearForm();
-                MessageBox.Show("Subject saved successfully.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                bool isNewSubject = selectedSubject == null;
+                if (isNewSubject)
+                    subject.SubjectId = repository.Add(subject);
+                else
+                    repository.Update(subject);
+
+                ResetSubjectFilters();
+                LoadSubjects(subject.SubjectId);
+                MessageBox.Show(isNewSubject
+                    ? "Subject added and displayed in the subject list."
+                    : "Subject updated successfully.",
+                    "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
             {
@@ -274,7 +304,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblFormSubtitle.Text = "Create a subject record";
             txtCode.Clear();
             txtTitle.Clear();
-            nudUnits.Value = 0;
+            nudUnits.Value = nudUnits.Minimum;
             nudLecHours.Value = 0;
             nudLabHours.Value = 0;
             if (cboDepartment.Items.Count > 0) cboDepartment.SelectedIndex = 0;
@@ -282,6 +312,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboPrerequisite.SelectedIndex = -1;
             chkRequiresLab.Checked = false;
             chkActiveThisTerm.Checked = true;
+            dgvSubjects.ClearSelection();
         }
 
         private void AdminSubjectsControl_Resize(object sender, EventArgs e)
@@ -305,6 +336,22 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 FillWeight = fillWeight,
                 SortMode = DataGridViewColumnSortMode.Automatic
             });
+        }
+
+        private void ResetSubjectFilters()
+        {
+            loading = true;
+            try
+            {
+                txtSearch.Clear();
+                cboDepartmentFilter.SelectedIndex = 0;
+                cboYearFilter.SelectedIndex = 0;
+                cboStatusFilter.SelectedIndex = 0;
+            }
+            finally
+            {
+                loading = false;
+            }
         }
 
         private static string SelectedFilter(ComboBox combo, string allText)

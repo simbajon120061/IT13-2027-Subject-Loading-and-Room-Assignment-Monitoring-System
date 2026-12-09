@@ -12,6 +12,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
     {
         private readonly UserRepository userRepository =
             new UserRepository(DbConnectionFactory.Default);
+        private readonly ScheduleRepository scheduleRepository =
+            new ScheduleRepository(DbConnectionFactory.Default);
+        private readonly SubjectRepository subjectRepository =
+            new SubjectRepository(DbConnectionFactory.Default);
+        private readonly FacultyLoadRepository facultyLoadRepository =
+            new FacultyLoadRepository(DbConnectionFactory.Default);
         private List<User> faculty = new List<User>();
         private List<Department> departments = new List<Department>();
         private bool loading;
@@ -48,7 +54,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnApprove.Visible = false;
             btnReject.Visible = false;
             lblSubject.Text = "Faculty account details";
-            lblTotalUnits.Text = "Faculty loading records are not configured";
+            lblTotalUnits.Text = "Select faculty to view assigned load";
             lblResponse.Text = "Use the filters to find faculty";
         }
 
@@ -58,6 +64,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cmbDeparament.SelectedIndexChanged += FilterChanged;
             cmbStatus.SelectedIndexChanged += FilterChanged;
             btnClear.Click += btnClear_Click;
+            btnAssign.Click += btnAssign_Click;
+            btnSetMaxLoad.Click += btnSetMaxLoad_Click;
             DGList.SelectionChanged += DGList_SelectionChanged;
         }
 
@@ -102,7 +110,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             DGList.DataSource = null;
             DGList.DataSource = faculty;
-            lblResponse.Text = faculty.Count + (faculty.Count == 1 ? " faculty found" : " faculty found");
+            lblResponse.Text = faculty.Count + (faculty.Count == 1 ? " faculty found" : " faculty members found");
             ShowSelectedFaculty(DGList.CurrentRow == null ? null : DGList.CurrentRow.DataBoundItem as User);
         }
 
@@ -140,6 +148,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void ShowSelectedFaculty(User user)
         {
+            btnAssign.Enabled = user != null && user.Status == UserStatus.Active;
+            btnSetMaxLoad.Enabled = user != null;
             if (user == null)
             {
                 lblName.Text = "No faculty selected";
@@ -151,18 +161,116 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 lblSchedule3.Text = "-";
                 lblSubject4.Text = "Status";
                 lblSchedule4.Text = "-";
+                lblTotalUnits.Text = "Select faculty to view assigned load";
                 return;
             }
 
+            List<Schedule> facultySchedules = scheduleRepository.GetAll()
+                .Where(schedule => schedule.FacultyId == user.UserId).ToList();
+            List<Subject> subjects = subjectRepository.Search("", "", "", "");
+            Dictionary<int, int> unitsBySubject = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
+            int currentUnits = facultySchedules.Sum(schedule =>
+                unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
+            var settings = new SystemSettingsStore(DbConnectionFactory.Default);
+            int defaultMax;
+            if (!int.TryParse(settings.Get("FullTimeMaxUnits", "24"), out defaultMax)) defaultMax = 24;
+            int maxUnits = facultyLoadRepository.GetMaxUnits(user.UserId, defaultMax);
+            lblTotalUnits.Text = "Assigned load: " + currentUnits + " / " + maxUnits + " units";
             lblName.Text = user.FullName;
             lblSubject1.Text = "Department";
             lblSchedule1.Text = string.IsNullOrEmpty(user.DepartmentName) ? "Unassigned" : user.DepartmentName;
-            lblSubject2.Text = "Email";
-            lblSchedule2.Text = user.Email;
-            lblSubject3.Text = "Username";
-            lblSchedule3.Text = user.Username;
+            lblSubject2.Text = "Assigned classes";
+            lblSchedule2.Text = facultySchedules.Count.ToString();
+            lblSubject3.Text = "Weekly hours";
+            double weeklyHours = facultySchedules.Sum(schedule =>
+                Math.Max(0, (schedule.EndTime - schedule.StartTime).TotalHours) * Math.Max(1, schedule.DayTokens().Count()));
+            lblSchedule3.Text = weeklyHours.ToString("0.0") + " hrs";
             lblSubject4.Text = "Status";
             lblSchedule4.Text = user.Status.ToString();
+        }
+
+        private void btnAssign_Click(object sender, EventArgs e)
+        {
+            User selected = DGList.CurrentRow == null ? null : DGList.CurrentRow.DataBoundItem as User;
+            if (selected == null || selected.Status != UserStatus.Active) return;
+            try
+            {
+                int selectedId = selected.UserId;
+                if (AdminScheduleManagementControl.AddClassForFaculty(selected, FindForm()))
+                {
+                    LoadFaculty();
+                    foreach (DataGridViewRow row in DGList.Rows)
+                    {
+                        User user = row.DataBoundItem as User;
+                        if (user != null && user.UserId == selectedId)
+                        {
+                            row.Selected = true;
+                            DGList.CurrentCell = row.Cells[0];
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to assign faculty load.\n\n" + ex.Message,
+                    "Faculty Loading", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSetMaxLoad_Click(object sender, EventArgs e)
+        {
+            User selected = DGList.CurrentRow == null ? null : DGList.CurrentRow.DataBoundItem as User;
+            if (selected == null) return;
+            try
+            {
+                var settings = new SystemSettingsStore(DbConnectionFactory.Default);
+                int defaultMax;
+                if (!int.TryParse(settings.Get("FullTimeMaxUnits", "24"), out defaultMax)) defaultMax = 24;
+                int currentMax = facultyLoadRepository.GetMaxUnits(selected.UserId, defaultMax);
+                using (var dialog = new MaxLoadDialog(selected.FullName, currentMax))
+                {
+                    if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                    facultyLoadRepository.SetMaxUnits(selected.UserId, dialog.MaxUnits);
+                }
+                ShowSelectedFaculty(selected);
+                MessageBox.Show("Maximum load updated for " + selected.FullName + ".", "Faculty Loading",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to update the maximum load.\n\n" + ex.Message,
+                    "Faculty Loading", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private sealed class MaxLoadDialog : Form
+        {
+            private readonly NumericUpDown nudUnits = new NumericUpDown();
+            public int MaxUnits { get { return (int)nudUnits.Value; } }
+
+            public MaxLoadDialog(string facultyName, int currentMax)
+            {
+                Text = "Set Maximum Load";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                MaximizeBox = false;
+                MinimizeBox = false;
+                ClientSize = new Size(360, 140);
+                Controls.Add(new Label { Text = facultyName, Location = new Point(16, 14), AutoSize = true });
+                Controls.Add(new Label { Text = "Maximum units per term", Location = new Point(16, 48), AutoSize = true });
+                nudUnits.Location = new Point(190, 44);
+                nudUnits.Minimum = 1;
+                nudUnits.Maximum = 60;
+                nudUnits.Value = Math.Max(nudUnits.Minimum, Math.Min(nudUnits.Maximum, currentMax));
+                Controls.Add(nudUnits);
+                var save = new Button { Text = "Save", Location = new Point(170, 90), Size = new Size(78, 30), DialogResult = DialogResult.OK };
+                var cancel = new Button { Text = "Cancel", Location = new Point(260, 90), Size = new Size(78, 30), DialogResult = DialogResult.Cancel };
+                Controls.Add(save);
+                Controls.Add(cancel);
+                AcceptButton = save;
+                CancelButton = cancel;
+            }
         }
 
         private void AddColumn(string property, string header, float fillWeight)

@@ -133,7 +133,6 @@
             this.cboDepartmentFilter.Name = "cboDepartmentFilter";
             this.cboDepartmentFilter.Size = new System.Drawing.Size(150, 28);
             this.cboDepartmentFilter.TabIndex = 1;
-            this.cboDepartmentFilter.SelectedIndexChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
             // 
             // txtSearch
             // 
@@ -303,7 +302,6 @@
             this.lblFormTitle.Size = new System.Drawing.Size(186, 29);
             this.lblFormTitle.TabIndex = 0;
             this.lblFormTitle.Text = "Assign Subject";
-            this.lblFormTitle.Click += new System.EventHandler(this.label1_Click);
             // 
             // RegistrarSubjectLoadingControl
             // 

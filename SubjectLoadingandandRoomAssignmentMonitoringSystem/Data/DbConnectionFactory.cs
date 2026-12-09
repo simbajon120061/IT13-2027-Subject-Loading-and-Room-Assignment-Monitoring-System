@@ -26,6 +26,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             }
         }
 
+        public string ConnectionString
+        {
+            get { return connectionString; }
+        }
+
         public SqlConnection CreateConnection()
         {
             return new SqlConnection(connectionString);

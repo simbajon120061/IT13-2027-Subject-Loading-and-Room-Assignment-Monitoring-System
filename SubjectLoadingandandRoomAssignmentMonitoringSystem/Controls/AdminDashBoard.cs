@@ -33,7 +33,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cmbTerm.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTerm.Items.Add("1st Sem 2026-2027");
             cmbTerm.Items.Add("2nd Sem 2026-2027");
-            cmbTerm.SelectedIndex = 0;
+            string currentTerm = new SystemSettingsStore(DbConnectionFactory.Default).Get("CurrentTerm", "1st Sem 2026-2027");
+            cmbTerm.SelectedIndex = Math.Max(0, cmbTerm.Items.IndexOf(currentTerm));
             cmbTerm.SelectedIndexChanged += (sender, e) => LoadDashboardData();
 
             ConfigureCard(panel2, lblNumber1, lblDescription1);

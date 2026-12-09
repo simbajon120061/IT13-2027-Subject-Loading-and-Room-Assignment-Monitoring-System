@@ -19,9 +19,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
     /// <summary>Business rules for accounts. Depends on IUserRepository, not on SQL (DIP).</summary>
     public class UserManager
     {
-        private const int MaxFailedAttempts = 5;
-        private const int MinPasswordLength = 8;
-
         private readonly IUserRepository repository;
 
         public UserManager(IUserRepository repository) { this.repository = repository; }
@@ -44,7 +41,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
             if (!PasswordHasher.Verify(password, user.PasswordHash))
             {
                 int attempts = repository.RecordFailedAttempt(user.UserId);
-                if (attempts >= MaxFailedAttempts)
+                if (attempts >= ReadSecuritySetting("FailedLoginLimit", 5))
                 {
                     repository.SetStatus(user.UserId, UserStatus.Locked);
                     error = "Too many failed attempts. The account is now locked.";
@@ -131,8 +128,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
 
         private static void ValidatePassword(string password)
         {
-            if (string.IsNullOrEmpty(password) || password.Length < MinPasswordLength)
-                throw new ValidationException("Password must be at least " + MinPasswordLength + " characters.");
+            int minimumLength = ReadSecuritySetting("MinimumPasswordLength", 8);
+            if (string.IsNullOrEmpty(password) || password.Length < minimumLength)
+                throw new ValidationException("Password must be at least " + minimumLength + " characters.");
+        }
+
+        private static int ReadSecuritySetting(string key, int defaultValue)
+        {
+            string value = new SystemSettingsStore(DbConnectionFactory.Default).Get(key, defaultValue.ToString());
+            int result;
+            return int.TryParse(value, out result) && result > 0 ? result : defaultValue;
         }
 
         private static int Save(Func<int> action)

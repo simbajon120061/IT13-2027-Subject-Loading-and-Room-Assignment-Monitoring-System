@@ -1,6 +1,7 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 
@@ -58,16 +59,38 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public List<Schedule> FindConflicts(Schedule candidate, int excludedId = 0)
         {
+            Dictionary<string, string> savedSettings = new SystemSettingsStore(factory).GetAll();
+            bool blockRoom = ReadBooleanSetting(savedSettings, "BlockRoomConflicts", true);
+            bool blockFaculty = ReadBooleanSetting(savedSettings, "BlockFacultyConflicts", true);
+            bool blockSection = ReadBooleanSetting(savedSettings, "BlockSectionConflicts", true);
             return GetAll().Where(existing => existing.ScheduleId != excludedId &&
                 candidate.Overlaps(existing) &&
-                (string.Equals(candidate.Room, existing.Room, StringComparison.OrdinalIgnoreCase) ||
-                 candidate.FacultyId == existing.FacultyId ||
-                 string.Equals(candidate.Section, existing.Section, StringComparison.OrdinalIgnoreCase)))
+                ((blockRoom && string.Equals(candidate.Room, existing.Room, StringComparison.OrdinalIgnoreCase)) ||
+                 (blockFaculty && candidate.FacultyId == existing.FacultyId) ||
+                 (blockSection && string.Equals(candidate.Section, existing.Section, StringComparison.OrdinalIgnoreCase))))
                 .ToList();
+        }
+
+        private static bool ReadBooleanSetting(Dictionary<string, string> settings, string key, bool defaultValue)
+        {
+            string value;
+            bool result;
+            return settings.TryGetValue(key, out value) && bool.TryParse(value, out result) ? result : defaultValue;
         }
 
         public int Add(Schedule schedule)
         {
+            if (schedule == null) throw new ArgumentNullException("schedule");
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"SELECT COUNT(1) FROM dbo.Subjects
+                WHERE SubjectId = @subjectId AND Status = 'Active' AND ActiveThisTerm = 1", connection))
+            {
+                command.Parameters.AddWithValue("@subjectId", schedule.SubjectId);
+                connection.Open();
+                if (Convert.ToInt32(command.ExecuteScalar()) == 0)
+                    throw new InvalidOperationException("The selected subject is no longer active for this term. Refresh Subjects and try again.");
+            }
+            new RoomRepository(factory).EnsureRoom(schedule.Room);
             List<Schedule> conflicts = FindConflicts(schedule);
             schedule.Status = conflicts.Count == 0 ? "Draft" : "Conflict";
             const string sql = @"INSERT INTO Schedules
@@ -92,6 +115,37 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 cmd.Parameters.AddWithValue("@id", scheduleId);
                 con.Open();
                 cmd.ExecuteNonQuery();
+            }
+        }
+
+        public void UpdateAssignment(int scheduleId, string days, TimeSpan startTime, TimeSpan endTime, string room)
+        {
+            Schedule candidate = GetAll().FirstOrDefault(schedule => schedule.ScheduleId == scheduleId);
+            if (candidate == null) throw new InvalidOperationException("The class no longer exists.");
+            if (string.IsNullOrWhiteSpace(days) || startTime < TimeSpan.Zero || endTime <= startTime ||
+                string.IsNullOrWhiteSpace(room))
+                throw new ArgumentException("A valid day, time range, and room are required.");
+            candidate.Days = days;
+            candidate.StartTime = startTime;
+            candidate.EndTime = endTime;
+            candidate.Room = room;
+            List<Schedule> conflicts = FindConflicts(candidate, scheduleId);
+            if (conflicts.Count > 0)
+                throw new InvalidOperationException("This assignment conflicts with another class under the current Admin conflict settings.");
+            new RoomRepository(factory).EnsureRoom(room);
+            const string status = "Draft";
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"UPDATE dbo.Schedules SET Days = @days, StartTime = @start,
+                EndTime = @end, Room = @room, Status = @status WHERE ScheduleId = @id", connection))
+            {
+                command.Parameters.AddWithValue("@days", days);
+                command.Parameters.AddWithValue("@start", startTime);
+                command.Parameters.AddWithValue("@end", endTime);
+                command.Parameters.AddWithValue("@room", room);
+                command.Parameters.AddWithValue("@status", status);
+                command.Parameters.AddWithValue("@id", scheduleId);
+                connection.Open();
+                if (command.ExecuteNonQuery() == 0) throw new InvalidOperationException("The class was removed before the change could be saved.");
             }
         }
 
@@ -175,6 +229,341 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 Room = Convert.ToString(reader["Room"]),
                 Status = Convert.ToString(reader["Status"])
             };
+        }
+    }
+
+    public sealed class RoomRepository
+    {
+        private readonly DbConnectionFactory factory;
+
+        public RoomRepository(DbConnectionFactory factory)
+        {
+            this.factory = factory;
+            EnsureTable();
+        }
+
+        public List<RoomRecord> GetAll()
+        {
+            var rooms = new List<RoomRecord>();
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand("SELECT RoomId, Name, Capacity, RoomType, IsActive FROM dbo.Rooms ORDER BY Name", connection))
+            {
+                connection.Open();
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        rooms.Add(new RoomRecord
+                        {
+                            RoomId = reader.GetInt32(0),
+                            Name = reader.GetString(1),
+                            Capacity = reader.GetInt32(2),
+                            RoomType = reader.GetString(3),
+                            IsActive = reader.GetBoolean(4)
+                        });
+                    }
+                }
+            }
+            return rooms;
+        }
+
+        public int Add(RoomRecord room)
+        {
+            Validate(room);
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"INSERT INTO dbo.Rooms (Name, Capacity, RoomType, IsActive)
+                OUTPUT INSERTED.RoomId VALUES (@name, @capacity, @type, @active)", connection))
+            {
+                AddParameters(command, room);
+                connection.Open();
+                return (int)command.ExecuteScalar();
+            }
+        }
+
+        public bool Update(RoomRecord room)
+        {
+            Validate(room);
+            using (var connection = factory.CreateConnection())
+            {
+                connection.Open();
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        string oldName;
+                        using (var find = new SqlCommand("SELECT Name FROM dbo.Rooms WHERE RoomId = @id", connection, transaction))
+                        {
+                            find.Parameters.AddWithValue("@id", room.RoomId);
+                            oldName = Convert.ToString(find.ExecuteScalar());
+                        }
+                        if (string.IsNullOrEmpty(oldName))
+                        {
+                            transaction.Commit();
+                            return false;
+                        }
+                        using (var update = new SqlCommand(@"UPDATE dbo.Rooms SET Name = @name, Capacity = @capacity,
+                            RoomType = @type, IsActive = @active WHERE RoomId = @id", connection, transaction))
+                        {
+                            AddParameters(update, room);
+                            update.Parameters.AddWithValue("@id", room.RoomId);
+                            update.ExecuteNonQuery();
+                        }
+                        if (!string.Equals(oldName, room.Name, StringComparison.OrdinalIgnoreCase))
+                        {
+                            using (var updateSchedules = new SqlCommand("UPDATE dbo.Schedules SET Room = @name WHERE Room = @oldName", connection, transaction))
+                            {
+                                updateSchedules.Parameters.AddWithValue("@name", room.Name);
+                                updateSchedules.Parameters.AddWithValue("@oldName", oldName);
+                                updateSchedules.ExecuteNonQuery();
+                            }
+                        }
+                        transaction.Commit();
+                        return true;
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+
+        public void Delete(int roomId)
+        {
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.Schedules s INNER JOIN dbo.Rooms r ON r.Name = s.Room WHERE r.RoomId = @id)
+                THROW 51000, 'This room is assigned to a scheduled class. Mark it inactive instead.', 1;
+                DELETE FROM dbo.Rooms WHERE RoomId = @id", connection))
+            {
+                command.Parameters.AddWithValue("@id", roomId);
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
+        public void EnsureRoom(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return;
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"IF NOT EXISTS (SELECT 1 FROM dbo.Rooms WHERE Name = @name)
+                INSERT INTO dbo.Rooms (Name, Capacity, RoomType, IsActive) VALUES (@name, 0, 'General', 1)", connection))
+            {
+                command.Parameters.AddWithValue("@name", name.Trim());
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
+        private void EnsureTable()
+        {
+            const string sql = @"IF OBJECT_ID('dbo.Rooms', 'U') IS NULL
+                CREATE TABLE dbo.Rooms
+                (
+                    RoomId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                    Name NVARCHAR(50) NOT NULL UNIQUE,
+                    Capacity INT NOT NULL DEFAULT 0,
+                    RoomType NVARCHAR(50) NOT NULL DEFAULT 'General',
+                    IsActive BIT NOT NULL DEFAULT 1
+                );
+                IF OBJECT_ID('dbo.Schedules', 'U') IS NOT NULL
+                    INSERT INTO dbo.Rooms (Name, Capacity, RoomType, IsActive)
+                    SELECT DISTINCT LTRIM(RTRIM(s.Room)), 0, 'General', 1
+                    FROM dbo.Schedules s
+                    WHERE NULLIF(LTRIM(RTRIM(s.Room)), '') IS NOT NULL
+                      AND NOT EXISTS (SELECT 1 FROM dbo.Rooms r WHERE r.Name = LTRIM(RTRIM(s.Room)))";
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(sql, connection))
+            {
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
+        private static void Validate(RoomRecord room)
+        {
+            if (room == null) throw new ArgumentNullException("room");
+            if (string.IsNullOrWhiteSpace(room.Name)) throw new ArgumentException("Room name is required.");
+            if (room.Name.Trim().Length > 50) throw new ArgumentException("Room name must be 50 characters or fewer.");
+            if (room.Capacity < 0) throw new ArgumentException("Room capacity cannot be negative.");
+            if (string.IsNullOrWhiteSpace(room.RoomType)) throw new ArgumentException("Room type is required.");
+        }
+
+        private static void AddParameters(SqlCommand command, RoomRecord room)
+        {
+            command.Parameters.AddWithValue("@name", room.Name.Trim());
+            command.Parameters.AddWithValue("@capacity", room.Capacity);
+            command.Parameters.AddWithValue("@type", room.RoomType.Trim());
+            command.Parameters.AddWithValue("@active", room.IsActive);
+        }
+    }
+
+    public sealed class ScheduleChangeRequestRepository
+    {
+        private readonly DbConnectionFactory factory;
+
+        public ScheduleChangeRequestRepository(DbConnectionFactory factory)
+        {
+            this.factory = factory;
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"IF OBJECT_ID('dbo.ScheduleChangeRequests', 'U') IS NULL
+                CREATE TABLE dbo.ScheduleChangeRequests
+                (
+                    RequestId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                    ScheduleId INT NOT NULL,
+                    FacultyId INT NOT NULL,
+                    ChangeType NVARCHAR(40) NOT NULL,
+                    ProposedDays NVARCHAR(100) NOT NULL,
+                    ProposedStartTime TIME NOT NULL,
+                    ProposedEndTime TIME NOT NULL,
+                    ProposedRoom NVARCHAR(50) NOT NULL,
+                    Reason NVARCHAR(1000) NOT NULL,
+                    Status NVARCHAR(20) NOT NULL DEFAULT 'Pending',
+                    SubmittedAt DATETIME NOT NULL DEFAULT GETDATE(),
+                    ReviewedAt DATETIME NULL
+                )", connection))
+            {
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
+        public int Create(ScheduleChangeRequest request)
+        {
+            if (request == null) throw new ArgumentNullException("request");
+            if (request.ScheduleId <= 0 || request.FacultyId <= 0) throw new ArgumentException("A valid class and faculty are required.");
+            if (string.IsNullOrWhiteSpace(request.ChangeType) || string.IsNullOrWhiteSpace(request.Reason))
+                throw new ArgumentException("Request type and reason are required.");
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"INSERT INTO dbo.ScheduleChangeRequests
+                (ScheduleId, FacultyId, ChangeType, ProposedDays, ProposedStartTime, ProposedEndTime, ProposedRoom, Reason)
+                OUTPUT INSERTED.RequestId VALUES (@schedule, @faculty, @type, @days, @start, @end, @room, @reason)", connection))
+            {
+                command.Parameters.AddWithValue("@schedule", request.ScheduleId);
+                command.Parameters.AddWithValue("@faculty", request.FacultyId);
+                command.Parameters.AddWithValue("@type", request.ChangeType);
+                command.Parameters.AddWithValue("@days", request.ProposedDays);
+                command.Parameters.AddWithValue("@start", request.ProposedStartTime);
+                command.Parameters.AddWithValue("@end", request.ProposedEndTime);
+                command.Parameters.AddWithValue("@room", request.ProposedRoom ?? "");
+                command.Parameters.AddWithValue("@reason", request.Reason.Trim());
+                connection.Open();
+                return (int)command.ExecuteScalar();
+            }
+        }
+
+        public List<ScheduleChangeRequest> GetForFaculty(int facultyId)
+        {
+            return Query("WHERE r.FacultyId = @faculty", facultyId);
+        }
+
+        public List<ScheduleChangeRequest> GetAll()
+        {
+            return Query("", null);
+        }
+
+        public void SetStatus(int requestId, string status)
+        {
+            if (status != "Approved" && status != "Rejected") throw new ArgumentException("Invalid request status.");
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand("UPDATE dbo.ScheduleChangeRequests SET Status = @status, ReviewedAt = GETDATE() WHERE RequestId = @id AND Status = 'Pending'", connection))
+            {
+                command.Parameters.AddWithValue("@status", status);
+                command.Parameters.AddWithValue("@id", requestId);
+                connection.Open();
+                if (command.ExecuteNonQuery() == 0) throw new InvalidOperationException("This request has already been reviewed.");
+            }
+        }
+
+        private List<ScheduleChangeRequest> Query(string filter, int? facultyId)
+        {
+            string select = @"SELECT r.RequestId, r.ScheduleId, r.FacultyId, u.FullName AS FacultyName,
+                sub.Code AS SubjectCode, s.Section, r.ChangeType, s.Days AS CurrentDays,
+                s.StartTime AS CurrentStart, s.EndTime AS CurrentEnd, s.Room AS CurrentRoom,
+                r.ProposedDays, r.ProposedStartTime, r.ProposedEndTime, r.ProposedRoom, r.Reason,
+                r.Status, r.SubmittedAt
+                FROM dbo.ScheduleChangeRequests r
+                INNER JOIN dbo.Users u ON u.UserId = r.FacultyId
+                INNER JOIN dbo.Schedules s ON s.ScheduleId = r.ScheduleId
+                INNER JOIN dbo.Subjects sub ON sub.SubjectId = s.SubjectId " + filter + " ORDER BY r.SubmittedAt DESC";
+            var requests = new List<ScheduleChangeRequest>();
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(select, connection))
+            {
+                if (facultyId.HasValue) command.Parameters.AddWithValue("@faculty", facultyId.Value);
+                connection.Open();
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string current = Convert.ToString(reader["CurrentDays"]) + " " +
+                            ((TimeSpan)reader["CurrentStart"]).ToString(@"hh\:mm") + "-" +
+                            ((TimeSpan)reader["CurrentEnd"]).ToString(@"hh\:mm") + " / " + Convert.ToString(reader["CurrentRoom"]);
+                        string proposed = Convert.ToString(reader["ProposedDays"]) + " " +
+                            ((TimeSpan)reader["ProposedStartTime"]).ToString(@"hh\:mm") + "-" +
+                            ((TimeSpan)reader["ProposedEndTime"]).ToString(@"hh\:mm") + " / " + Convert.ToString(reader["ProposedRoom"]);
+                        requests.Add(new ScheduleChangeRequest
+                        {
+                            RequestId = reader.GetInt32(0), ScheduleId = reader.GetInt32(1), FacultyId = reader.GetInt32(2),
+                            FacultyName = reader.GetString(3), SubjectCode = reader.GetString(4), Section = reader.GetString(5),
+                            ChangeType = reader.GetString(6), CurrentAssignment = current, ProposedAssignment = proposed,
+                            ProposedDays = reader.GetString(11), ProposedStartTime = (TimeSpan)reader["ProposedStartTime"],
+                            ProposedEndTime = (TimeSpan)reader["ProposedEndTime"], ProposedRoom = reader.GetString(14),
+                            Reason = reader.GetString(15), Status = reader.GetString(16), SubmittedAt = reader.GetDateTime(17)
+                        });
+                    }
+                }
+            }
+            return requests;
+        }
+    }
+
+    public sealed class FacultyLoadRepository
+    {
+        private readonly DbConnectionFactory factory;
+
+        public FacultyLoadRepository(DbConnectionFactory factory)
+        {
+            this.factory = factory;
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"IF OBJECT_ID('dbo.FacultyLoadLimits', 'U') IS NULL
+                CREATE TABLE dbo.FacultyLoadLimits
+                (
+                    FacultyId INT NOT NULL PRIMARY KEY,
+                    MaxUnits INT NOT NULL
+                )", connection))
+            {
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
+        public int GetMaxUnits(int facultyId, int defaultValue)
+        {
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand("SELECT MaxUnits FROM dbo.FacultyLoadLimits WHERE FacultyId = @id", connection))
+            {
+                command.Parameters.AddWithValue("@id", facultyId);
+                connection.Open();
+                object value = command.ExecuteScalar();
+                return value == null || value == DBNull.Value ? defaultValue : Convert.ToInt32(value);
+            }
+        }
+
+        public void SetMaxUnits(int facultyId, int maxUnits)
+        {
+            if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
+            if (maxUnits <= 0) throw new ArgumentOutOfRangeException("maxUnits");
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.FacultyLoadLimits WHERE FacultyId = @id)
+                UPDATE dbo.FacultyLoadLimits SET MaxUnits = @units WHERE FacultyId = @id
+                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits) VALUES (@id, @units)", connection))
+            {
+                command.Parameters.AddWithValue("@id", facultyId);
+                command.Parameters.AddWithValue("@units", maxUnits);
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
         }
     }
 }

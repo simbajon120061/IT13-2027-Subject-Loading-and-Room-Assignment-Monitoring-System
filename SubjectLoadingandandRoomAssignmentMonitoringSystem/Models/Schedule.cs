@@ -20,6 +20,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public string Status { get; set; }
 
         public string DisplayId { get { return "CLS-" + ScheduleId.ToString("000"); } }
+        public string SubjectText { get { return SubjectCode + " - " + SubjectTitle; } }
         public string TimeText { get { return StartTime.ToString(@"hh\:mm") + " - " + EndTime.ToString(@"hh\:mm"); } }
         public string StatusText { get { return string.IsNullOrEmpty(Status) ? "Draft" : Status; } }
 
@@ -34,5 +35,34 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
             if (other == null || EndTime <= other.StartTime || StartTime >= other.EndTime) return false;
             return DayTokens().Intersect(other.DayTokens(), StringComparer.OrdinalIgnoreCase).Any();
         }
+    }
+
+    public sealed class RoomRecord
+    {
+        public int RoomId { get; set; }
+        public string Name { get; set; }
+        public int Capacity { get; set; }
+        public string RoomType { get; set; }
+        public bool IsActive { get; set; }
+    }
+
+    public sealed class ScheduleChangeRequest
+    {
+        public int RequestId { get; set; }
+        public int ScheduleId { get; set; }
+        public int FacultyId { get; set; }
+        public string FacultyName { get; set; }
+        public string SubjectCode { get; set; }
+        public string Section { get; set; }
+        public string ChangeType { get; set; }
+        public string CurrentAssignment { get; set; }
+        public string ProposedAssignment { get; set; }
+        public string ProposedDays { get; set; }
+        public TimeSpan ProposedStartTime { get; set; }
+        public TimeSpan ProposedEndTime { get; set; }
+        public string ProposedRoom { get; set; }
+        public string Reason { get; set; }
+        public string Status { get; set; }
+        public DateTime SubmittedAt { get; set; }
     }
 }

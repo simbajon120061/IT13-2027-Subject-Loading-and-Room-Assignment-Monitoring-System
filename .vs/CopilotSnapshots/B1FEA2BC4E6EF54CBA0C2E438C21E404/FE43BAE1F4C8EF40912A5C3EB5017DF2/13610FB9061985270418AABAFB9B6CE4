@@ -1,0 +1,168 @@
+﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
+{
+    public sealed class RoomManagementControl : UserControl
+    {
+        private readonly ScheduleRepository scheduleRepository =
+            new ScheduleRepository(DbConnectionFactory.Default);
+        private readonly TextBox txtSearch = new TextBox();
+        private readonly Label lblCount = new Label();
+        private readonly DataGridView grid = new DataGridView();
+        private List<RoomSummary> rooms = new List<RoomSummary>();
+
+        public RoomManagementControl()
+        {
+            BackColor = Color.FromArgb(245, 247, 251);
+
+            var title = new Label
+            {
+                Text = "Rooms",
+                Dock = DockStyle.Top,
+                Height = 52,
+                Padding = new Padding(20, 12, 0, 0),
+                Font = new Font("Segoe UI", 20F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(24, 39, 61)
+            };
+            var description = new Label
+            {
+                Text = "Rooms currently assigned to scheduled classes. Add or change room assignments from Schedules.",
+                Dock = DockStyle.Top,
+                Height = 34,
+                Padding = new Padding(22, 4, 0, 0),
+                Font = new Font("Segoe UI", 9.5F),
+                ForeColor = Color.FromArgb(75, 85, 99)
+            };
+            var toolbar = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 54,
+                Padding = new Padding(20, 10, 20, 8),
+                BackColor = Color.White
+            };
+            txtSearch.PlaceholderText = "Search rooms";
+            txtSearch.Width = 280;
+            txtSearch.Dock = DockStyle.Left;
+            txtSearch.TextChanged += (sender, e) => BindRooms();
+            var refresh = new Button
+            {
+                Text = "Refresh",
+                Width = 100,
+                Dock = DockStyle.Right,
+                BackColor = Color.FromArgb(47, 111, 220),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+            refresh.FlatAppearance.BorderSize = 0;
+            refresh.Click += (sender, e) => LoadRooms();
+            toolbar.Controls.Add(refresh);
+            toolbar.Controls.Add(txtSearch);
+
+            grid.Dock = DockStyle.Fill;
+            grid.BackgroundColor = Color.White;
+            grid.BorderStyle = BorderStyle.FixedSingle;
+            grid.AutoGenerateColumns = false;
+            grid.AllowUserToAddRows = false;
+            grid.AllowUserToDeleteRows = false;
+            grid.ReadOnly = true;
+            grid.RowHeadersVisible = false;
+            grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            grid.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Room",
+                DataPropertyName = "Room",
+                FillWeight = 35
+            });
+            grid.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Scheduled Classes",
+                DataPropertyName = "ClassCount",
+                FillWeight = 20
+            });
+            grid.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Weekly Hours",
+                DataPropertyName = "WeeklyHoursText",
+                FillWeight = 20
+            });
+            grid.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Utilization",
+                DataPropertyName = "UtilizationText",
+                FillWeight = 25
+            });
+            lblCount.Dock = DockStyle.Bottom;
+            lblCount.Height = 32;
+            lblCount.Padding = new Padding(20, 7, 0, 0);
+            lblCount.Font = new Font("Segoe UI", 9F);
+            lblCount.ForeColor = Color.FromArgb(75, 85, 99);
+
+            Controls.Add(grid);
+            Controls.Add(lblCount);
+            Controls.Add(toolbar);
+            Controls.Add(description);
+            Controls.Add(title);
+            Load += (sender, e) => LoadRooms();
+        }
+
+        private void LoadRooms()
+        {
+            try
+            {
+                rooms = scheduleRepository.GetAll()
+                    .Where(schedule => !string.IsNullOrWhiteSpace(schedule.Room))
+                    .GroupBy(schedule => schedule.Room.Trim(), StringComparer.OrdinalIgnoreCase)
+                    .Select(group =>
+                    {
+                        double hours = group.Sum(schedule =>
+                            Math.Max(0, (schedule.EndTime - schedule.StartTime).TotalHours) *
+                            Math.Max(1, schedule.DayTokens().Count()));
+                        return new RoomSummary
+                        {
+                            Room = group.Key,
+                            ClassCount = group.Count(),
+                            WeeklyHours = hours,
+                            Utilization = Math.Min(100, hours / 40.0 * 100)
+                        };
+                    })
+                    .OrderBy(summary => summary.Room, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                BindRooms();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to load rooms.\n\n" + ex.Message,
+                    "Rooms", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void BindRooms()
+        {
+            string search = txtSearch.Text.Trim();
+            List<RoomSummary> filtered = rooms
+                .Where(room => room.Room.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                .ToList();
+            grid.DataSource = null;
+            grid.DataSource = filtered;
+            lblCount.Text = filtered.Count + (filtered.Count == 1 ? " room" : " rooms") +
+                " shown · " + rooms.Count + " room(s) with scheduled classes";
+        }
+
+        private sealed class RoomSummary
+        {
+            public string Room { get; set; }
+            public int ClassCount { get; set; }
+            public double WeeklyHours { get; set; }
+            public double Utilization { get; set; }
+            public string WeeklyHoursText { get { return WeeklyHours.ToString("0.0") + " hrs"; } }
+            public string UtilizationText { get { return Utilization.ToString("0") + "%"; } }
+        }
+    }
+}

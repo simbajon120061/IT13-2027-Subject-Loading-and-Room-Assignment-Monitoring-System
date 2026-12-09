@@ -1,5 +1,6 @@
 ﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -70,7 +71,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             try
             {
                 loading = true;
-                subjects = subjectRepository.Search("", "", "", "Active");
+                LoadScheduleChoices();
                 faculty = userRepository.Search("", UserRole.Faculty, UserStatus.Active);
                 schedules = repository.GetAll();
                 PopulateFilters();
@@ -83,6 +84,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 MessageBox.Show("Unable to load schedules.\n\n" + ex.Message,
                     "Schedules", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void LoadScheduleChoices()
+        {
+            subjects = subjectRepository.Search("", "", "", "Active")
+                .Where(subject => subject.ActiveThisTerm)
+                .ToList();
         }
 
         private void PopulateFilters()
@@ -138,11 +146,28 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void btnAddClass_Click(object sender, EventArgs e)
         {
+            try
+            {
+                LoadScheduleChoices();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to refresh available subjects.\n\n" + ex.Message,
+                    "Schedules", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            if (subjects.Count == 0)
+            {
+                MessageBox.Show("There are no active subjects for the current term. Activate a subject in Subjects first.",
+                    "Schedules", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             using (var dialog = new ScheduleDialog(subjects, faculty))
             {
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
                 try
                 {
+                    if (!IsFacultyLoadAllowed(dialog.Schedule, FindForm())) return;
                     repository.Add(dialog.Schedule);
                     ReloadAfterChange();
                     MessageBox.Show("Class added successfully. Conflict status was checked automatically.",
@@ -222,18 +247,72 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             LoadSchedules();
         }
 
+        public static bool AddClassForFaculty(User selectedFaculty, IWin32Window owner)
+        {
+            if (selectedFaculty == null) throw new ArgumentNullException("selectedFaculty");
+            var scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
+            List<Subject> activeSubjects = new SubjectRepository(DbConnectionFactory.Default).Search("", "", "", "Active");
+            if (activeSubjects.Count == 0)
+            {
+                MessageBox.Show("Add an active subject before assigning a faculty load.", "Faculty Loading",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return false;
+            }
+
+            using (var dialog = new ScheduleDialog(activeSubjects, new List<User> { selectedFaculty }, selectedFaculty))
+            {
+                if (dialog.ShowDialog(owner) != DialogResult.OK) return false;
+                if (!IsFacultyLoadAllowed(dialog.Schedule, owner)) return false;
+                scheduleRepository.Add(dialog.Schedule);
+                return true;
+            }
+        }
+
+        private static bool IsFacultyLoadAllowed(Schedule candidate, IWin32Window owner)
+        {
+            var scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
+            List<Subject> subjects = new SubjectRepository(DbConnectionFactory.Default).Search("", "", "", "");
+            Dictionary<int, int> unitsBySubject = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
+            if (!unitsBySubject.ContainsKey(candidate.SubjectId))
+                throw new InvalidOperationException("The selected subject is no longer available.");
+            int currentUnits = scheduleRepository.GetAll()
+                .Where(schedule => schedule.FacultyId == candidate.FacultyId)
+                .Sum(schedule => unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
+            int addedUnits = unitsBySubject[candidate.SubjectId];
+            var settings = new SystemSettingsStore(DbConnectionFactory.Default);
+            int defaultMax;
+            if (!int.TryParse(settings.Get("FullTimeMaxUnits", "24"), out defaultMax)) defaultMax = 24;
+            int maxUnits = new FacultyLoadRepository(DbConnectionFactory.Default).GetMaxUnits(candidate.FacultyId, defaultMax);
+            int overloadCap;
+            if (!int.TryParse(settings.Get("OverloadCapUnits", "6"), out overloadCap)) overloadCap = 6;
+            int proposedUnits = currentUnits + addedUnits;
+            if (proposedUnits > maxUnits + overloadCap)
+            {
+                MessageBox.Show("This assignment would exceed the faculty member's maximum load and overload cap (" +
+                    maxUnits + " + " + overloadCap + " units).", "Faculty Loading",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            if (proposedUnits > maxUnits && settings.Get("OverloadApproval", "Required") == "Required" &&
+                MessageBox.Show("This assignment brings the load to " + proposedUnits + " units, above the " + maxUnits +
+                    " unit limit. Continue with administrator approval?", "Approve Overload",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return false;
+            return true;
+        }
+
         private sealed class ScheduleDialog : Form
         {
             private readonly ComboBox subject = new ComboBox();
             private readonly ComboBox faculty = new ComboBox();
             private readonly TextBox section = new TextBox();
             private readonly TextBox days = new TextBox();
-            private readonly TextBox room = new TextBox();
+            private readonly ComboBox room = new ComboBox();
             private readonly DateTimePicker start = CreateTimePicker();
             private readonly DateTimePicker end = CreateTimePicker();
             public Schedule Schedule { get; private set; }
 
-            public ScheduleDialog(List<Subject> subjects, List<User> facultyList)
+            public ScheduleDialog(List<Subject> subjects, List<User> facultyList, User preselectedFaculty = null)
             {
                 Text = "Add Class";
                 StartPosition = FormStartPosition.CenterParent;
@@ -242,9 +321,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 MinimizeBox = false;
                 ClientSize = new Size(420, 355);
                 subject.DataSource = subjects;
-                subject.DisplayMember = "Code";
+                subject.DisplayMember = "ScheduleDisplay";
                 faculty.DataSource = facultyList;
                 faculty.DisplayMember = "FullName";
+                if (preselectedFaculty != null)
+                {
+                    faculty.SelectedItem = preselectedFaculty;
+                    faculty.Enabled = false;
+                }
+                room.DropDownStyle = ComboBoxStyle.DropDownList;
+                room.DisplayMember = "Name";
+                room.DataSource = new RoomRepository(DbConnectionFactory.Default).GetAll()
+                    .Where(availableRoom => availableRoom.IsActive).ToList();
                 AddRow("Subject", subject, 12);
                 AddRow("Faculty", faculty, 48);
                 AddRow("Section", section, 84);
@@ -276,6 +364,29 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 Controls.Add(control);
             }
 
+            private static string ValidateScheduleSettings(Schedule candidate)
+            {
+                var settings = new SystemSettingsStore(DbConnectionFactory.Default);
+                TimeSpan dayStart;
+                TimeSpan dayEnd;
+                if (!TimeSpan.TryParse(settings.Get("DayStart", "08:00"), out dayStart)) dayStart = TimeSpan.FromHours(8);
+                if (!TimeSpan.TryParse(settings.Get("DayEnd", "17:00"), out dayEnd)) dayEnd = TimeSpan.FromHours(17);
+                if (candidate.StartTime < dayStart || candidate.EndTime > dayEnd)
+                    return "Class times must be within the configured day (" + dayStart.ToString(@"hh\:mm") + "-" + dayEnd.ToString(@"hh\:mm") + ").";
+                int slotLength;
+                if (!int.TryParse(settings.Get("SlotLength", "60"), out slotLength) || slotLength <= 0) slotLength = 60;
+                if ((candidate.EndTime - candidate.StartTime).TotalMinutes % slotLength != 0)
+                    return "Class duration must be a multiple of the configured " + slotLength + " minute slot length.";
+                string classDays = settings.Get("ClassDays", "Mon-Fri");
+                var allowedDays = classDays == "Mon-Sun" ? new[] { "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN" } :
+                    classDays == "Mon-Sat" ? new[] { "MON", "TUE", "WED", "THU", "FRI", "SAT" } :
+                    new[] { "MON", "TUE", "WED", "THU", "FRI" };
+                string[] tokens = candidate.DayTokens().ToArray();
+                if (tokens.Length == 0 || tokens.Any(day => !allowedDays.Contains(day)))
+                    return "Enter valid class days within the configured " + classDays + " schedule.";
+                return null;
+            }
+
             private void Save_Click(object sender, EventArgs e)
             {
                 if (subject.SelectedItem == null || faculty.SelectedItem == null ||
@@ -290,9 +401,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     MessageBox.Show("End time must be later than start time.", "Add Class", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
+                if (room.Text.Trim().Length > 50)
+                {
+                    MessageBox.Show("Room name must be 50 characters or fewer.", "Add Class", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
                 var selectedSubject = (Subject)subject.SelectedItem;
                 var selectedFaculty = (User)faculty.SelectedItem;
-                Schedule = new Schedule
+                Schedule candidate = new Schedule
                 {
                     SubjectId = selectedSubject.SubjectId,
                     FacultyId = selectedFaculty.UserId,
@@ -302,6 +418,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     EndTime = end.Value.TimeOfDay,
                     Room = room.Text.Trim()
                 };
+                string settingsError = ValidateScheduleSettings(candidate);
+                if (!string.IsNullOrEmpty(settingsError))
+                {
+                    MessageBox.Show(settingsError, "Scheduling Rules", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                Schedule = candidate;
                 DialogResult = DialogResult.OK;
                 Close();
             }

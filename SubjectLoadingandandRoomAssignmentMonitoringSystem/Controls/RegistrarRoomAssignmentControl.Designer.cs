@@ -239,7 +239,6 @@
             this.btnViewRequests.TabIndex = 7;
             this.btnViewRequests.Text = "View Requests";
             this.btnViewRequests.UseVisualStyleBackColor = true;
-            this.btnViewRequests.Click += new System.EventHandler(this.btnViewRequests_Click);
             // 
             // label2
             // 

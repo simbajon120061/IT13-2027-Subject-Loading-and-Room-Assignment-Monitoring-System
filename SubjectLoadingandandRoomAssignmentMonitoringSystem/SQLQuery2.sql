@@ -1,0 +1,1 @@
+﻿UPDATE Users SET Status = 'Active', FailedAttempts = 0 WHERE Username = 'admin';

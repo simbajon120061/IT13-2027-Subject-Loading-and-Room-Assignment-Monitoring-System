@@ -122,13 +122,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 List<Subject> subjects = subjectRepository.Search("", "", "", "");
                 List<Schedule> schedules = scheduleRepository.GetAll();
                 Dictionary<int, Subject> subjectById = subjects.ToDictionary(subject => subject.SubjectId);
+                var loadLimits = new FacultyLoadRepository(DbConnectionFactory.Default);
+                var settings = new SystemSettingsStore(DbConnectionFactory.Default);
+                int defaultMaxUnits;
+                if (!int.TryParse(settings.Get("FullTimeMaxUnits", "24"), out defaultMaxUnits)) defaultMaxUnits = 24;
                 string department = Convert.ToString(comboBox2.SelectedItem);
                 if (string.IsNullOrWhiteSpace(department) || department == "All Departments") department = "";
 
                 reportRows = faculty
                     .Where(user => string.IsNullOrEmpty(department) ||
                                    string.Equals(user.DepartmentName, department, StringComparison.OrdinalIgnoreCase))
-                    .Select(user => CreateReportRow(user, schedules, subjectById))
+                    .Select(user => CreateReportRow(user, schedules, subjectById,
+                        loadLimits.GetMaxUnits(user.UserId, defaultMaxUnits)))
                     .OrderBy(row => row.Faculty)
                     .ToList();
 
@@ -137,7 +142,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 int totalClasses = schedules.Count(schedule => reportRows.Any(row => row.FacultyId == schedule.FacultyId));
                 decimal totalUnits = reportRows.Sum(row => row.UnitValue);
                 double totalHours = reportRows.Sum(row => Convert.ToDouble(row.Hours));
-                int overloads = reportRows.Count(row => row.Status == "Conflict");
+                int overloads = reportRows.Count(row => row.Status == "Conflict" || row.Status == "Overload");
                 lblSummaryTitle.Text = string.IsNullOrEmpty(department)
                     ? "All Departments" : department + " Summary";
                 lblFacultyCount.Text = "Faculty: " + reportRows.Count;
@@ -157,7 +162,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
         }
 
-        private static ReportRow CreateReportRow(User user, List<Schedule> schedules, Dictionary<int, Subject> subjectById)
+        private static ReportRow CreateReportRow(User user, List<Schedule> schedules,
+            Dictionary<int, Subject> subjectById, int maxUnits)
         {
             List<Schedule> facultySchedules = schedules.Where(schedule => schedule.FacultyId == user.UserId).ToList();
             decimal units = facultySchedules.Sum(schedule =>
@@ -175,8 +181,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 UnitValue = units,
                 Units = units.ToString("0.0"),
                 Hours = hours.ToString("0.0"),
-                MaxUnits = "Not set",
-                Status = hasConflict ? "Conflict" : facultySchedules.Count == 0 ? "No Classes" : "Active"
+                MaxUnits = maxUnits.ToString(),
+                Status = hasConflict ? "Conflict" : units > maxUnits ? "Overload" : facultySchedules.Count == 0 ? "No Classes" : "Active"
             };
         }
 
@@ -213,10 +219,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     lblFacultyLoadingReport.Text,
                     lblFacultyLoadingReportResult.Text,
                     "",
-                    "Faculty | Department | Subjects | Units | Hours/week | Status"
+                    "Faculty | Department | Subjects | Units | Hours/week | Max units | Status"
                 };
-                lines.AddRange(reportRows.Select(row => string.Format("{0} | {1} | {2} | {3} | {4} | {5}",
-                    row.Faculty, row.Department, row.Subjects, row.Units, row.Hours, row.Status)));
+                lines.AddRange(reportRows.Select(row => string.Format("{0} | {1} | {2} | {3} | {4} | {5} | {6}",
+                    row.Faculty, row.Department, row.Subjects, row.Units, row.Hours, row.MaxUnits, row.Status)));
                 File.WriteAllBytes(dialog.FileName, CreatePdf(lines));
                 MessageBox.Show("PDF report exported successfully.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
