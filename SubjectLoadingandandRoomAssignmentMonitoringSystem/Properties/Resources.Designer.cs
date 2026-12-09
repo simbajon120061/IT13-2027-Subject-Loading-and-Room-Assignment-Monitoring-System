@@ -59,15 +59,5 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Properties {
                 resourceCulture = value;
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap Gemini_Generated_Image_n2s1d1n2s1d1n2s1 {
-            get {
-                object obj = ResourceManager.GetObject("Gemini_Generated_Image_n2s1d1n2s1d1n2s1", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
     }
 }

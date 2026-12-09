@@ -75,6 +75,9 @@
             // 
             // dgvRequests
             // 
+            this.dgvRequests.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvRequests.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.dgvRequests.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvRequests.Location = new System.Drawing.Point(30, 146);
@@ -87,6 +90,8 @@
             // 
             // pnlRequestForm
             // 
+            this.pnlRequestForm.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlRequestForm.BackColor = System.Drawing.Color.White;
             this.pnlRequestForm.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlRequestForm.Controls.Add(this.label7);

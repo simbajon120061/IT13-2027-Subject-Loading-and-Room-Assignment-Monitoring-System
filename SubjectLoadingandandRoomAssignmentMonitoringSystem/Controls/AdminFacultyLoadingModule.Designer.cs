@@ -79,6 +79,9 @@
             // 
             // DGList
             // 
+            this.DGList.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.DGList.BackgroundColor = System.Drawing.SystemColors.ButtonFace;
             this.DGList.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.DGList.Location = new System.Drawing.Point(30, 177);
@@ -91,6 +94,8 @@
             // 
             // pnlStudentInfo
             // 
+            this.pnlStudentInfo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlStudentInfo.Controls.Add(this.panel7);
             this.pnlStudentInfo.Controls.Add(this.panel6);
             this.pnlStudentInfo.Controls.Add(this.panel5);

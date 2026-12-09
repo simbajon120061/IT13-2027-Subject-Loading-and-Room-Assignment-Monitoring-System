@@ -67,6 +67,8 @@
             // 
             // pnlToolBar
             // 
+            this.pnlToolBar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolBar.BackColor = System.Drawing.Color.White;
             this.pnlToolBar.Controls.Add(this.btnListView);
             this.pnlToolBar.Controls.Add(this.btnWeekView);
@@ -113,6 +115,9 @@
             // 
             // dgvTimetable
             // 
+            this.dgvTimetable.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvTimetable.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvTimetable.Location = new System.Drawing.Point(36, 189);
             this.dgvTimetable.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
@@ -124,6 +129,8 @@
             // 
             // pnlToday
             // 
+            this.pnlToday.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToday.BackColor = System.Drawing.Color.White;
             this.pnlToday.Controls.Add(this.lblTotalLoad);
             this.pnlToday.Controls.Add(this.lblNextClass);

@@ -65,6 +65,8 @@
             // 
             // pnlToolbar
             // 
+            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
             this.pnlToolbar.Controls.Add(this.btnCheckConflicts);
             this.pnlToolbar.Controls.Add(this.btnClear);
@@ -131,6 +133,9 @@
             // 
             // dgvSchedules
             // 
+            this.dgvSchedules.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvSchedules.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvSchedules.Location = new System.Drawing.Point(20, 169);
             this.dgvSchedules.Name = "dgvSchedules";
@@ -141,6 +146,8 @@
             // 
             // pnlAssignRoom
             // 
+            this.pnlAssignRoom.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlAssignRoom.BackColor = System.Drawing.Color.White;
             this.pnlAssignRoom.Controls.Add(this.label2);
             this.pnlAssignRoom.Controls.Add(this.btnViewRequests);

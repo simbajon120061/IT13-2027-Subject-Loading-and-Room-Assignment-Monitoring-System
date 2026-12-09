@@ -60,6 +60,8 @@
             // 
             // pnlToolbar
             // 
+            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
             this.pnlToolbar.Controls.Add(this.btnExportExcel);
             this.pnlToolbar.Controls.Add(this.btnExportPdf);
@@ -129,6 +131,9 @@
             // 
             // dgvReport
             // 
+            this.dgvReport.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvReport.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvReport.Location = new System.Drawing.Point(20, 160);
             this.dgvReport.Name = "dgvReport";
@@ -139,6 +144,8 @@
             // 
             // pnlSummary
             // 
+            this.pnlSummary.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlSummary.BackColor = System.Drawing.Color.White;
             this.pnlSummary.Controls.Add(this.lblOverloads);
             this.pnlSummary.Controls.Add(this.label4);

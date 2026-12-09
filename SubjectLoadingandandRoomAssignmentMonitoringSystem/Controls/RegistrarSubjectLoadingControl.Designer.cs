@@ -68,6 +68,8 @@
             // 
             // pnlToolbar
             // 
+            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
             this.pnlToolbar.Controls.Add(this.btnApproveOverload);
             this.pnlToolbar.Controls.Add(this.btnSetMaxLoad);
@@ -143,6 +145,9 @@
             // 
             // dgvFacultyLoad
             // 
+            this.dgvFacultyLoad.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvFacultyLoad.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvFacultyLoad.Location = new System.Drawing.Point(31, 193);
             this.dgvFacultyLoad.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
@@ -154,6 +159,8 @@
             // 
             // pnlAssign
             // 
+            this.pnlAssign.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlAssign.BackColor = System.Drawing.Color.White;
             this.pnlAssign.Controls.Add(this.btnCancel);
             this.pnlAssign.Controls.Add(this.btnAssignSubject);

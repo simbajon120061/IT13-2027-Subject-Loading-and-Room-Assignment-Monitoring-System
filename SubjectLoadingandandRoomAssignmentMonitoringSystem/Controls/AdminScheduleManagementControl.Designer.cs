@@ -161,6 +161,8 @@
             // 
             // pnlConflictCheck
             // 
+            this.pnlConflictCheck.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlConflictCheck.BackColor = System.Drawing.Color.White;
             this.pnlConflictCheck.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlConflictCheck.Controls.Add(this.btnRerunCheck);
@@ -176,6 +178,8 @@
             // 
             // pnlToolbar
             // 
+            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
             this.pnlToolbar.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlToolbar.Controls.Add(this.cboRoomFilter);
@@ -233,6 +237,9 @@
             // 
             // dataGridView1
             // 
+            this.dataGridView1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridView1.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colCode,

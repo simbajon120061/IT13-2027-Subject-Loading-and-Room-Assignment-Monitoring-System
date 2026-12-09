@@ -58,6 +58,8 @@
             // 
             // pnlToolbar
             // 
+            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
             this.pnlToolbar.Controls.Add(this.btnClear);
             this.pnlToolbar.Controls.Add(this.cboTypeFilter);
@@ -102,6 +104,9 @@
             // 
             // dgvMyRooms
             // 
+            this.dgvMyRooms.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvMyRooms.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvMyRooms.Location = new System.Drawing.Point(16, 167);
             this.dgvMyRooms.Name = "dgvMyRooms";
@@ -112,6 +117,8 @@
             // 
             // pnlRoomDetails
             // 
+            this.pnlRoomDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlRoomDetails.AccessibleRole = System.Windows.Forms.AccessibleRole.WhiteSpace;
             this.pnlRoomDetails.BackColor = System.Drawing.Color.White;
             this.pnlRoomDetails.Controls.Add(this.lblUsage);

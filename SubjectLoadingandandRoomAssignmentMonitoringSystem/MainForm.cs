@@ -17,6 +17,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
         public MainForm()
         {
             InitializeComponent();
+            WindowState = FormWindowState.Maximized;
             Load += MainForm_Load;
             btnLogout.Click += (s, e) => { Session.Clear(); Close(); };
         }
@@ -68,9 +69,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             switch (name)
             {
                 case "Dashboard": page = new DashBoard(); break;
+                case "Faculty Loading": page = new AdminFacultyLoadingModule(); break;
                 case "Faculty Management": page = new AdminFacultyLoadingModule(); break;
                 case "User Management": page = new UserManagementControl(); break;
                 case "Subjects": page = new AdminSubjectsControl(); break;
+                case "Schedules": page = new AdminScheduleManagementControl(); break;
+                case "System Settings": page = new SystemSettings(); break;
                 case "My Schedule": page = new FacultyScheduleControl(); break;
                 case "Room Assignments": page = new FacultyRoomsControl(); break;
                 case "Request Schedule Change": page = new FacultyRequestChangeControl(); break;

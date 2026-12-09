@@ -59,6 +59,8 @@
             this.panel1.BackColor = System.Drawing.SystemColors.ButtonHighlight;
             this.panel1.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.panel1.Controls.Add(this.lblReportType);
+            this.panel1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left)));
             this.panel1.Location = new System.Drawing.Point(27, 80);
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(470, 504);
@@ -93,6 +95,8 @@
             this.panel2.Controls.Add(this.btnGenerateReport);
             this.panel2.Controls.Add(this.comboBox2);
             this.panel2.Controls.Add(this.cmbPerFaculty);
+            this.panel2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.panel2.Location = new System.Drawing.Point(517, 80);
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(958, 73);
@@ -165,6 +169,9 @@
             // 
             // pnlFacultyLoadingReport
             // 
+            this.pnlFacultyLoadingReport.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlFacultyLoadingReport.BackColor = System.Drawing.SystemColors.ButtonHighlight;
             this.pnlFacultyLoadingReport.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlFacultyLoadingReport.Controls.Add(this.lblFacultyLoadingReportResult);
@@ -188,6 +195,9 @@
             // 
             // dataGridView1
             // 
+            this.dataGridView1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridView1.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colFacullty,

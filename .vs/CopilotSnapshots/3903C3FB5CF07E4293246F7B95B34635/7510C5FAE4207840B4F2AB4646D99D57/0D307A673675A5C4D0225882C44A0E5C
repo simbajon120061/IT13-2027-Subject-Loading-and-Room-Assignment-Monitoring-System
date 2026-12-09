@@ -1,0 +1,58 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+
+namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
+{
+    public partial class DashBoard : UserControl
+    {
+        public DashBoard()
+        {
+            InitializeComponent();
+            Resize += DashBoard_Resize;
+            LayoutDashboard();
+        }
+
+        private void DashBoard_Resize(object sender, EventArgs e)
+        {
+            LayoutDashboard();
+        }
+
+        private void LayoutDashboard()
+        {
+            const int margin = 24;
+            const int gap = 16;
+            const int headerHeight = 82;
+            const int notificationWidth = 300;
+
+            int width = Math.Max(ClientSize.Width, 700);
+            int height = Math.Max(ClientSize.Height, 420);
+            int cardWidth = (width - (margin * 2) - (gap * 3)) / 4;
+            int cardHeight = 100;
+
+            lblTitle.Location = new Point(margin, 22);
+            lblTerm.Location = new Point(Math.Max(margin, width - margin - cmbTerm.Width - lblTerm.Width - 8), 25);
+            cmbTerm.Location = new Point(width - margin - cmbTerm.Width, 21);
+
+            panel2.SetBounds(margin, headerHeight, cardWidth, cardHeight);
+            panel3.SetBounds(margin + cardWidth + gap, headerHeight, cardWidth, cardHeight);
+            panel4.SetBounds(margin + ((cardWidth + gap) * 2), headerHeight, cardWidth, cardHeight);
+            panel5.SetBounds(margin + ((cardWidth + gap) * 3), headerHeight, cardWidth, cardHeight);
+
+            int bodyTop = headerHeight + cardHeight + 20;
+            int bodyHeight = Math.Max(160, height - bodyTop - margin);
+            int chartWidth = Math.Max(300, width - (margin * 2) - notificationWidth - gap);
+            int notificationX = margin + chartWidth + gap;
+
+            lblRoomUtilizationThisWeek.Location = new Point(margin + 12, bodyTop + 10);
+            dataGridView1.SetBounds(margin, bodyTop + 42, chartWidth, bodyHeight - 42);
+            panel1.SetBounds(notificationX, bodyTop, notificationWidth, bodyHeight);
+            button1.SetBounds(18, Math.Max(40, bodyHeight - 60), notificationWidth - 36, 40);
+        }
+    }
+}

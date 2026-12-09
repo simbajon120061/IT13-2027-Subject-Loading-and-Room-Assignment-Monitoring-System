@@ -132,7 +132,7 @@
     </Compile>
     <Compile Include="Data\DbConnectionFactory.cs" />
     <Compile Include="Data\DepartmentRepository.cs" />
-    <Compile Include="Data\IRepository.cs" />
+    <Compile Include="Data\IRepository.cs" />`r`n    <Compile Include="Data\SubjectRepository.cs" />
     <Compile Include="Data\UserRepository .cs" />
     <Compile Include="LoginForm.cs">
       <SubType>Form</SubType>
@@ -147,7 +147,7 @@
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Models\Department.cs" />
-    <Compile Include="Models\Enums.cs" />
+    <Compile Include="Models\Enums.cs" />`r`n    <Compile Include="Models\Subject.cs" />
     <Compile Include="Models\User.cs" />
     <Compile Include="Models\UserFactory.cs" />
     <Compile Include="Program.cs" />
@@ -227,7 +227,7 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Resources\Gemini_Generated_Image_n2s1d1n2s1d1n2s1.jpeg" />
+    <Folder Include="Resources\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
