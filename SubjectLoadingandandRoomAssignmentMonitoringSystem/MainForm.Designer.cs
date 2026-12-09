@@ -65,6 +65,7 @@
             // 
             // pnlUser
             // 
+            this.pnlUser.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.pnlUser.Controls.Add(this.btnLogout);
             this.pnlUser.Controls.Add(this.lblUserRole);
             this.pnlUser.Controls.Add(this.lblUserName);
@@ -75,12 +76,17 @@
             // 
             // btnLogout
             // 
-            this.btnLogout.Location = new System.Drawing.Point(27, 75);
+            this.btnLogout.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(47)))), ((int)(((byte)(111)))), ((int)(((byte)(220)))));
+            this.btnLogout.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLogout.FlatAppearance.BorderSize = 0;
+            this.btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLogout.ForeColor = System.Drawing.Color.White;
+            this.btnLogout.Location = new System.Drawing.Point(24, 75);
             this.btnLogout.Name = "btnLogout";
-            this.btnLogout.Size = new System.Drawing.Size(75, 36);
+            this.btnLogout.Size = new System.Drawing.Size(150, 36);
             this.btnLogout.TabIndex = 3;
             this.btnLogout.Text = "Log out";
-            this.btnLogout.UseVisualStyleBackColor = true;
+            this.btnLogout.UseVisualStyleBackColor = false;
             // 
             // lblUserRole
             // 

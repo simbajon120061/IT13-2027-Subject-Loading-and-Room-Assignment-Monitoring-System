@@ -1,0 +1,197 @@
+﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
+{
+    public partial class DashBoard : UserControl
+    {
+        private readonly UserRepository userRepository = new UserRepository(DbConnectionFactory.Default);
+        private readonly SubjectRepository subjectRepository = new SubjectRepository(DbConnectionFactory.Default);
+        private readonly ScheduleRepository scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
+        private bool loading;
+
+        public DashBoard()
+        {
+            InitializeComponent();
+            ConfigureDashboard();
+            Load += DashBoard_Load;
+            Resize += DashBoard_Resize;
+        }
+
+        private void ConfigureDashboard()
+        {
+            BackColor = Color.FromArgb(245, 247, 251);
+            lblTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            lblTitle.ForeColor = Color.FromArgb(24, 39, 61);
+            lblTerm.Font = new Font("Segoe UI", 10F);
+            cmbTerm.Font = new Font("Segoe UI", 10F);
+            cmbTerm.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbTerm.Items.Add("1st Sem 2026-2027");
+            cmbTerm.Items.Add("2nd Sem 2026-2027");
+            cmbTerm.SelectedIndex = 0;
+            cmbTerm.SelectedIndexChanged += (sender, e) => LoadDashboardData();
+
+            ConfigureCard(panel2, lblNumber1, lblDescription1);
+            ConfigureCard(panel3, lblNumber2, lblDescription2);
+            ConfigureCard(panel4, lblNumber3, lblDescription3);
+            ConfigureCard(panel5, lblNumber4, lblDescription4);
+
+            dataGridView1.AutoGenerateColumns = false;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.RowHeadersVisible = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dataGridView1.Columns.Add("Code", "Code");
+            dataGridView1.Columns.Add("Subject", "Subject");
+            dataGridView1.Columns.Add("Section", "Section");
+            dataGridView1.Columns.Add("Faculty", "Faculty");
+            dataGridView1.Columns.Add("Days", "Days");
+            dataGridView1.Columns.Add("Time", "Time");
+            dataGridView1.Columns.Add("Room", "Room");
+            dataGridView1.Columns.Add("Status", "Status");
+
+            panel1.BackColor = Color.White;
+            panel1.BorderStyle = BorderStyle.FixedSingle;
+            lblNotification.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            button1.Text = "Refresh Dashboard";
+            button1.BackColor = Color.FromArgb(47, 111, 220);
+            button1.ForeColor = Color.White;
+            button1.FlatStyle = FlatStyle.Flat;
+            button1.FlatAppearance.BorderSize = 0;
+            button1.Click += (sender, e) => LoadDashboardData();
+        }
+
+        private static void ConfigureCard(Panel card, Label number, Label description)
+        {
+            card.BackColor = Color.White;
+            card.BorderStyle = BorderStyle.FixedSingle;
+            number.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            number.ForeColor = Color.FromArgb(47, 111, 220);
+            description.Font = new Font("Segoe UI", 9.5F);
+            description.ForeColor = Color.FromArgb(75, 85, 99);
+        }
+
+        private void DashBoard_Load(object sender, EventArgs e)
+        {
+            LoadDashboardData();
+        }
+
+        private void LoadDashboardData()
+        {
+            if (loading || !IsHandleCreated) return;
+            try
+            {
+                loading = true;
+                List<User> users = userRepository.GetAll();
+                List<Subject> subjects = subjectRepository.Search("", "", "", "");
+                List<Schedule> schedules = scheduleRepository.GetAll();
+                int conflicts = schedules.Count(schedule => schedule.StatusText == "Conflict");
+                int activeUsers = users.Count(user => user.Status == UserStatus.Active);
+                int facultyCount = users.Count(user => user.GetRole() == UserRole.Faculty);
+                int roomsUsed = schedules.Select(schedule => schedule.Room)
+                    .Where(room => !string.IsNullOrWhiteSpace(room))
+                    .Distinct(StringComparer.OrdinalIgnoreCase).Count();
+
+                lblNumber1.Text = activeUsers.ToString();
+                lblDescription1.Text = "Active user accounts";
+                lblNumber2.Text = subjects.Count.ToString();
+                lblDescription2.Text = "Subjects available";
+                lblNumber3.Text = schedules.Count.ToString();
+                lblDescription3.Text = "Classes scheduled";
+                lblNumber4.Text = conflicts.ToString();
+                lblDescription4.Text = "Open conflicts";
+
+                lblConflict.Text = conflicts == 0 ? "No schedule conflicts" : conflicts + " schedule conflict(s)";
+                lblDescreption1.Text = conflicts == 0 ? "Schedules are clear" : "Review the Schedules page";
+                lblDownload.Text = roomsUsed + " room(s) in use";
+                lblDescreption2.Text = "Based on saved classes";
+                lblRequest.Text = facultyCount + " faculty account(s)";
+                lblDescreption3.Text = "Available for loading";
+                lblAccounts.Text = users.Count(user => user.Status != UserStatus.Active) + " inactive or locked";
+                lblDescreption4.Text = "Review User Management";
+                lblRoomUtilizationThisWeek.Text = "Recent scheduled classes";
+
+                dataGridView1.Rows.Clear();
+                foreach (Schedule schedule in schedules.Take(50))
+                {
+                    dataGridView1.Rows.Add(schedule.SubjectCode, schedule.SubjectTitle, schedule.Section,
+                        schedule.FacultyName, schedule.Days, schedule.TimeText, schedule.Room, schedule.StatusText);
+                }
+                if (dataGridView1.Rows.Count == 0)
+                    dataGridView1.Rows.Add("-", "No classes scheduled", "-", "-", "-", "-", "-", "-");
+            }
+            catch (Exception ex)
+            {
+                lblNumber1.Text = "-";
+                lblNumber2.Text = "-";
+                lblNumber3.Text = "-";
+                lblNumber4.Text = "-";
+                lblConflict.Text = "Dashboard data unavailable";
+                lblDescreption1.Text = ex.Message;
+            }
+            finally
+            {
+                loading = false;
+                LayoutDashboard();
+            }
+        }
+
+        private void DashBoard_Resize(object sender, EventArgs e)
+        {
+            LayoutDashboard();
+        }
+
+        private void LayoutDashboard()
+        {
+            int width = Math.Max(ClientSize.Width, 760);
+            int height = Math.Max(ClientSize.Height, 480);
+            const int margin = 24;
+            const int gap = 16;
+            const int headerHeight = 72;
+            const int cardHeight = 112;
+            int cardWidth = Math.Max(150, (width - (margin * 2) - (gap * 3)) / 4);
+
+            lblTitle.Location = new Point(margin, 18);
+            cmbTerm.Location = new Point(width - margin - cmbTerm.Width, 18);
+            lblTerm.Location = new Point(cmbTerm.Left - lblTerm.Width - 8, 21);
+
+            panel2.SetBounds(margin, headerHeight, cardWidth, cardHeight);
+            panel3.SetBounds(panel2.Right + gap, headerHeight, cardWidth, cardHeight);
+            panel4.SetBounds(panel3.Right + gap, headerHeight, cardWidth, cardHeight);
+            panel5.SetBounds(panel4.Right + gap, headerHeight, Math.Max(150, width - panel4.Right - margin), cardHeight);
+            LayoutCard(panel2, lblNumber1, lblDescription1);
+            LayoutCard(panel3, lblNumber2, lblDescription2);
+            LayoutCard(panel4, lblNumber3, lblDescription3);
+            LayoutCard(panel5, lblNumber4, lblDescription4);
+
+            int bodyTop = headerHeight + cardHeight + gap;
+            int bodyHeight = Math.Max(180, height - bodyTop - margin);
+            int notificationWidth = Math.Min(300, Math.Max(235, width / 4));
+            int gridWidth = Math.Max(300, width - (margin * 2) - notificationWidth - gap);
+            dataGridView1.SetBounds(margin, bodyTop, gridWidth, bodyHeight);
+            panel1.SetBounds(margin + gridWidth + gap, bodyTop, notificationWidth, bodyHeight);
+            lblNotification.Location = new Point(12, 12);
+            lblConflict.Location = new Point(16, 58);
+            lblDescreption1.Location = new Point(16, 82);
+            lblDownload.Location = new Point(16, 126);
+            lblDescreption2.Location = new Point(16, 150);
+            lblRequest.Location = new Point(16, 194);
+            lblDescreption3.Location = new Point(16, 218);
+            lblAccounts.Location = new Point(16, 262);
+            lblDescreption4.Location = new Point(16, 286);
+            button1.SetBounds(16, Math.Max(320, bodyHeight - 54), notificationWidth - 32, 36);
+        }
+
+        private static void LayoutCard(Panel card, Label number, Label description)
+        {
+            number.Location = new Point(16, 20);
+            description.Location = new Point(16, 70);
+        }
+    }
+}

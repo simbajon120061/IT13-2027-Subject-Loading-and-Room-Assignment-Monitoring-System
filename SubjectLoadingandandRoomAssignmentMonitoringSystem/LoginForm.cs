@@ -65,5 +65,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
 
         }
 
+        private void lblQuote1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void cbShowHide_CheckedChanged(object sender, EventArgs e)
+        {
+            txtPassword.UseSystemPasswordChar = !cbShowHide.Checked;
+        }
     }
 }

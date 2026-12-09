@@ -56,23 +56,23 @@
             // 
             // panel1
             // 
-            this.panel1.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.panel1.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
-            this.panel1.Controls.Add(this.lblReportType);
             this.panel1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
-            this.panel1.Location = new System.Drawing.Point(27, 80);
+            this.panel1.BackColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.panel1.Controls.Add(this.lblReportType);
+            this.panel1.Location = new System.Drawing.Point(24, 64);
+            this.panel1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(470, 504);
+            this.panel1.Size = new System.Drawing.Size(418, 495);
             this.panel1.TabIndex = 0;
             // 
             // lblReportType
             // 
             this.lblReportType.AutoSize = true;
             this.lblReportType.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblReportType.Location = new System.Drawing.Point(13, 13);
+            this.lblReportType.Location = new System.Drawing.Point(12, 10);
             this.lblReportType.Name = "lblReportType";
-            this.lblReportType.Size = new System.Drawing.Size(158, 29);
+            this.lblReportType.Size = new System.Drawing.Size(130, 25);
             this.lblReportType.TabIndex = 4;
             this.lblReportType.Text = "Report Type";
             // 
@@ -80,26 +80,26 @@
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTitle.Location = new System.Drawing.Point(20, 20);
+            this.lblTitle.Location = new System.Drawing.Point(18, 16);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(150, 40);
+            this.lblTitle.Size = new System.Drawing.Size(127, 36);
             this.lblTitle.TabIndex = 1;
             this.lblTitle.Text = "Reports";
             // 
             // panel2
             // 
+            this.panel2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.panel2.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.panel2.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.panel2.Controls.Add(this.btnExportExcel);
             this.panel2.Controls.Add(this.btnExportPDF);
             this.panel2.Controls.Add(this.btnGenerateReport);
             this.panel2.Controls.Add(this.comboBox2);
             this.panel2.Controls.Add(this.cmbPerFaculty);
-            this.panel2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.panel2.Location = new System.Drawing.Point(517, 80);
+            this.panel2.Location = new System.Drawing.Point(460, 64);
+            this.panel2.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(958, 73);
+            this.panel2.Size = new System.Drawing.Size(852, 59);
             this.panel2.TabIndex = 1;
             // 
             // btnExportExcel
@@ -109,10 +109,9 @@
             this.btnExportExcel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExportExcel.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnExportExcel.ForeColor = System.Drawing.Color.Black;
-            this.btnExportExcel.Location = new System.Drawing.Point(793, 13);
-            this.btnExportExcel.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnExportExcel.Location = new System.Drawing.Point(705, 10);
             this.btnExportExcel.Name = "btnExportExcel";
-            this.btnExportExcel.Size = new System.Drawing.Size(146, 46);
+            this.btnExportExcel.Size = new System.Drawing.Size(130, 37);
             this.btnExportExcel.TabIndex = 9;
             this.btnExportExcel.Text = "Export Excel";
             this.btnExportExcel.UseVisualStyleBackColor = false;
@@ -124,10 +123,9 @@
             this.btnExportPDF.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExportPDF.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnExportPDF.ForeColor = System.Drawing.Color.Black;
-            this.btnExportPDF.Location = new System.Drawing.Point(628, 13);
-            this.btnExportPDF.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnExportPDF.Location = new System.Drawing.Point(558, 10);
             this.btnExportPDF.Name = "btnExportPDF";
-            this.btnExportPDF.Size = new System.Drawing.Size(149, 46);
+            this.btnExportPDF.Size = new System.Drawing.Size(132, 37);
             this.btnExportPDF.TabIndex = 7;
             this.btnExportPDF.Text = "Export PDF";
             this.btnExportPDF.UseVisualStyleBackColor = false;
@@ -139,10 +137,9 @@
             this.btnGenerateReport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnGenerateReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnGenerateReport.ForeColor = System.Drawing.Color.White;
-            this.btnGenerateReport.Location = new System.Drawing.Point(425, 13);
-            this.btnGenerateReport.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnGenerateReport.Location = new System.Drawing.Point(378, 10);
             this.btnGenerateReport.Name = "btnGenerateReport";
-            this.btnGenerateReport.Size = new System.Drawing.Size(163, 46);
+            this.btnGenerateReport.Size = new System.Drawing.Size(145, 37);
             this.btnGenerateReport.TabIndex = 8;
             this.btnGenerateReport.Text = "Generate";
             this.btnGenerateReport.UseVisualStyleBackColor = false;
@@ -151,9 +148,10 @@
             // 
             this.comboBox2.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.comboBox2.FormattingEnabled = true;
-            this.comboBox2.Location = new System.Drawing.Point(206, 19);
+            this.comboBox2.Location = new System.Drawing.Point(183, 15);
+            this.comboBox2.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.comboBox2.Name = "comboBox2";
-            this.comboBox2.Size = new System.Drawing.Size(199, 34);
+            this.comboBox2.Size = new System.Drawing.Size(177, 30);
             this.comboBox2.TabIndex = 1;
             this.comboBox2.Text = "All Departments";
             // 
@@ -161,9 +159,10 @@
             // 
             this.cmbPerFaculty.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbPerFaculty.FormattingEnabled = true;
-            this.cmbPerFaculty.Location = new System.Drawing.Point(17, 19);
+            this.cmbPerFaculty.Location = new System.Drawing.Point(15, 15);
+            this.cmbPerFaculty.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.cmbPerFaculty.Name = "cmbPerFaculty";
-            this.cmbPerFaculty.Size = new System.Drawing.Size(174, 34);
+            this.cmbPerFaculty.Size = new System.Drawing.Size(155, 30);
             this.cmbPerFaculty.TabIndex = 0;
             this.cmbPerFaculty.Text = "Per Faculty";
             // 
@@ -173,22 +172,22 @@
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlFacultyLoadingReport.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.pnlFacultyLoadingReport.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlFacultyLoadingReport.Controls.Add(this.lblFacultyLoadingReportResult);
             this.pnlFacultyLoadingReport.Controls.Add(this.dataGridView1);
             this.pnlFacultyLoadingReport.Controls.Add(this.lblFacultyLoadingReport);
-            this.pnlFacultyLoadingReport.Location = new System.Drawing.Point(517, 166);
+            this.pnlFacultyLoadingReport.Location = new System.Drawing.Point(460, 133);
+            this.pnlFacultyLoadingReport.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.pnlFacultyLoadingReport.Name = "pnlFacultyLoadingReport";
-            this.pnlFacultyLoadingReport.Size = new System.Drawing.Size(958, 539);
+            this.pnlFacultyLoadingReport.Size = new System.Drawing.Size(852, 432);
             this.pnlFacultyLoadingReport.TabIndex = 1;
             // 
             // lblFacultyLoadingReportResult
             // 
             this.lblFacultyLoadingReportResult.AutoSize = true;
             this.lblFacultyLoadingReportResult.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFacultyLoadingReportResult.Location = new System.Drawing.Point(12, 500);
+            this.lblFacultyLoadingReportResult.Location = new System.Drawing.Point(11, 400);
             this.lblFacultyLoadingReportResult.Name = "lblFacultyLoadingReportResult";
-            this.lblFacultyLoadingReportResult.Size = new System.Drawing.Size(840, 26);
+            this.lblFacultyLoadingReportResult.Size = new System.Drawing.Size(722, 24);
             this.lblFacultyLoadingReportResult.TabIndex = 4;
             this.lblFacultyLoadingReportResult.Text = "Display the number of faculty, overload waiting approval, and data and time gener" +
     "ated";
@@ -207,11 +206,12 @@
             this.colHours,
             this.colMaxUnits,
             this.colStatus});
-            this.dataGridView1.Location = new System.Drawing.Point(3, 54);
+            this.dataGridView1.Location = new System.Drawing.Point(3, 43);
+            this.dataGridView1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.dataGridView1.Name = "dataGridView1";
             this.dataGridView1.RowHeadersWidth = 62;
             this.dataGridView1.RowTemplate.Height = 28;
-            this.dataGridView1.Size = new System.Drawing.Size(952, 432);
+            this.dataGridView1.Size = new System.Drawing.Size(850, 350);
             this.dataGridView1.TabIndex = 3;
             // 
             // colFacullty
@@ -267,22 +267,23 @@
             // 
             this.lblFacultyLoadingReport.AutoSize = true;
             this.lblFacultyLoadingReport.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFacultyLoadingReport.Location = new System.Drawing.Point(12, 11);
+            this.lblFacultyLoadingReport.Location = new System.Drawing.Point(11, 9);
             this.lblFacultyLoadingReport.Name = "lblFacultyLoadingReport";
-            this.lblFacultyLoadingReport.Size = new System.Drawing.Size(283, 29);
+            this.lblFacultyLoadingReport.Size = new System.Drawing.Size(234, 25);
             this.lblFacultyLoadingReport.TabIndex = 2;
             this.lblFacultyLoadingReport.Text = "Faculty Loading Report";
             // 
             // AdminReportsControl
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.pnlFacultyLoadingReport);
             this.Controls.Add(this.panel2);
             this.Controls.Add(this.lblTitle);
             this.Controls.Add(this.panel1);
+            this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Name = "AdminReportsControl";
-            this.Size = new System.Drawing.Size(1518, 746);
+            this.Size = new System.Drawing.Size(1349, 597);
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             this.panel2.ResumeLayout(false);

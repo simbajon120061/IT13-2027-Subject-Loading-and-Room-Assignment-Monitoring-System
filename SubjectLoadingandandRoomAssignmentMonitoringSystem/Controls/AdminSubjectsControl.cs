@@ -66,7 +66,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 Cursor = Cursors.Hand,
                 FlatStyle = FlatStyle.Flat,
                 ForeColor = Color.Firebrick,
-                Size = new Size(100, 46),
+                Size = new Size(100, 37),
                 UseVisualStyleBackColor = false
             };
             btnDelete.FlatAppearance.BorderColor = Color.IndianRed;
@@ -288,10 +288,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             if (pnlToolbar == null || btnDelete == null) return;
             int right = pnlToolbar.ClientSize.Width - 14;
-            btnDeactivate.Location = new Point(right - btnDeactivate.Width, 15);
-            btnDelete.Location = new Point(btnDeactivate.Left - btnDelete.Width - 12, 15);
-            btnAdd.Location = new Point(btnDelete.Left - btnAdd.Width - 12, 15);
-            btnClear.Location = new Point(btnAdd.Left - btnClear.Width - 12, 15);
+            const int gap = 8;
+            const int top = 14;
+            btnDeactivate.Location = new Point(right - btnDeactivate.Width, top);
+            btnDelete.Location = new Point(btnDeactivate.Left - btnDelete.Width - gap, top);
+            btnAdd.Location = new Point(btnDelete.Left - btnAdd.Width - gap, top);
+            btnClear.Location = new Point(btnAdd.Left - btnClear.Width - gap, top);
         }
 
         private void AddColumn(string property, string header, float fillWeight)

@@ -31,46 +31,18 @@
             this.lblCount = new System.Windows.Forms.Label();
             this.lblTitle = new System.Windows.Forms.Label();
             this.pnlAcadTerm = new System.Windows.Forms.Panel();
-            this.pnlFacultyLoadLimits = new System.Windows.Forms.Panel();
-            this.pnlSecurityBackup = new System.Windows.Forms.Panel();
-            this.pnlSchedRules = new System.Windows.Forms.Panel();
-            this.lblPanelTitle = new System.Windows.Forms.Label();
-            this.checkBox1 = new System.Windows.Forms.CheckBox();
-            this.btnBackupNow = new System.Windows.Forms.Button();
-            this.btnResetToDefaults = new System.Windows.Forms.Button();
-            this.btnSaveChanges = new System.Windows.Forms.Button();
-            this.lbl1 = new System.Windows.Forms.Label();
-            this.lblSchedulingRules = new System.Windows.Forms.Label();
-            this.lblFacultyLoadLimits = new System.Windows.Forms.Label();
-            this.label4 = new System.Windows.Forms.Label();
-            this.lblCurrentTerm = new System.Windows.Forms.Label();
-            this.cmbCurrentTerm = new System.Windows.Forms.ComboBox();
-            this.lblStartDate = new System.Windows.Forms.Label();
+            this.dtpEndDate = new System.Windows.Forms.DateTimePicker();
+            this.dtpStartDate = new System.Windows.Forms.DateTimePicker();
             this.lblEndDate = new System.Windows.Forms.Label();
             this.cmbStatus = new System.Windows.Forms.ComboBox();
             this.lblStatus = new System.Windows.Forms.Label();
-            this.dtpStartDate = new System.Windows.Forms.DateTimePicker();
-            this.dtpEndDate = new System.Windows.Forms.DateTimePicker();
-            this.lbl2 = new System.Windows.Forms.Label();
-            this.dtpTimeEnd = new System.Windows.Forms.DateTimePicker();
-            this.dtpTimeStart = new System.Windows.Forms.DateTimePicker();
-            this.lblDayEnds = new System.Windows.Forms.Label();
-            this.lblDayStarts = new System.Windows.Forms.Label();
-            this.cmbClassDays = new System.Windows.Forms.ComboBox();
-            this.lblClassDays = new System.Windows.Forms.Label();
-            this.cmbSlotLength = new System.Windows.Forms.ComboBox();
-            this.lblSlotLength = new System.Windows.Forms.Label();
-            this.checkBox2 = new System.Windows.Forms.CheckBox();
-            this.checkBox3 = new System.Windows.Forms.CheckBox();
-            this.cmbFailedLogins = new System.Windows.Forms.ComboBox();
-            this.lblFailedLogins = new System.Windows.Forms.Label();
-            this.cmbSessionTimout = new System.Windows.Forms.ComboBox();
-            this.lblSessionTimeout = new System.Windows.Forms.Label();
-            this.lblBackupSched = new System.Windows.Forms.Label();
-            this.cmbMinPasswordLength = new System.Windows.Forms.ComboBox();
-            this.lblMinPasswordLength = new System.Windows.Forms.Label();
-            this.lblLastBackDateTime = new System.Windows.Forms.Label();
-            this.lbl4 = new System.Windows.Forms.Label();
+            this.lblStartDate = new System.Windows.Forms.Label();
+            this.cmbCurrentTerm = new System.Windows.Forms.ComboBox();
+            this.lblCurrentTerm = new System.Windows.Forms.Label();
+            this.lbl1 = new System.Windows.Forms.Label();
+            this.lblPanelTitle = new System.Windows.Forms.Label();
+            this.pnlFacultyLoadLimits = new System.Windows.Forms.Panel();
+            this.lbl3 = new System.Windows.Forms.Label();
             this.cmbOverloadApproval = new System.Windows.Forms.ComboBox();
             this.lblOverloadApproval = new System.Windows.Forms.Label();
             this.cmbOverloadCap = new System.Windows.Forms.ComboBox();
@@ -79,9 +51,37 @@
             this.lblPartTimeMax = new System.Windows.Forms.Label();
             this.cmbFullTimeMax = new System.Windows.Forms.ComboBox();
             this.lblFullTimeMax = new System.Windows.Forms.Label();
-            this.label23 = new System.Windows.Forms.Label();
-            this.lbl3 = new System.Windows.Forms.Label();
+            this.lblFacultyLoadLimits = new System.Windows.Forms.Label();
+            this.pnlSecurityBackup = new System.Windows.Forms.Panel();
+            this.lblLastBackDateTime = new System.Windows.Forms.Label();
+            this.lbl4 = new System.Windows.Forms.Label();
             this.cmbBackupSched = new System.Windows.Forms.ComboBox();
+            this.lblBackupSched = new System.Windows.Forms.Label();
+            this.cmbMinPasswordLength = new System.Windows.Forms.ComboBox();
+            this.lblMinPasswordLength = new System.Windows.Forms.Label();
+            this.cmbFailedLogins = new System.Windows.Forms.ComboBox();
+            this.lblFailedLogins = new System.Windows.Forms.Label();
+            this.label4 = new System.Windows.Forms.Label();
+            this.cmbSessionTimout = new System.Windows.Forms.ComboBox();
+            this.btnBackupNow = new System.Windows.Forms.Button();
+            this.lblSessionTimeout = new System.Windows.Forms.Label();
+            this.pnlSchedRules = new System.Windows.Forms.Panel();
+            this.checkBox3 = new System.Windows.Forms.CheckBox();
+            this.checkBox2 = new System.Windows.Forms.CheckBox();
+            this.cmbClassDays = new System.Windows.Forms.ComboBox();
+            this.lblClassDays = new System.Windows.Forms.Label();
+            this.dtpTimeEnd = new System.Windows.Forms.DateTimePicker();
+            this.cmbSlotLength = new System.Windows.Forms.ComboBox();
+            this.dtpTimeStart = new System.Windows.Forms.DateTimePicker();
+            this.lblSlotLength = new System.Windows.Forms.Label();
+            this.lbl2 = new System.Windows.Forms.Label();
+            this.lblDayEnds = new System.Windows.Forms.Label();
+            this.lblSchedulingRules = new System.Windows.Forms.Label();
+            this.lblDayStarts = new System.Windows.Forms.Label();
+            this.checkBox1 = new System.Windows.Forms.CheckBox();
+            this.btnResetToDefaults = new System.Windows.Forms.Button();
+            this.btnSaveChanges = new System.Windows.Forms.Button();
+            this.label23 = new System.Windows.Forms.Label();
             this.pnlAcadTerm.SuspendLayout();
             this.pnlFacultyLoadLimits.SuspendLayout();
             this.pnlSecurityBackup.SuspendLayout();
@@ -92,25 +92,24 @@
             // 
             this.lblCount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblCount.AutoSize = true;
-            this.lblCount.Location = new System.Drawing.Point(1382, 44);
+            this.lblCount.Location = new System.Drawing.Point(1228, 35);
             this.lblCount.Name = "lblCount";
-            this.lblCount.Size = new System.Drawing.Size(0, 20);
+            this.lblCount.Size = new System.Drawing.Size(0, 16);
             this.lblCount.TabIndex = 9;
             // 
             // lblTitle
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTitle.Location = new System.Drawing.Point(33, 24);
+            this.lblTitle.Location = new System.Drawing.Point(29, 19);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(292, 40);
+            this.lblTitle.Size = new System.Drawing.Size(243, 36);
             this.lblTitle.TabIndex = 8;
             this.lblTitle.Text = "System Settings";
             // 
             // pnlAcadTerm
             // 
             this.pnlAcadTerm.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.pnlAcadTerm.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlAcadTerm.Controls.Add(this.dtpEndDate);
             this.pnlAcadTerm.Controls.Add(this.dtpStartDate);
             this.pnlAcadTerm.Controls.Add(this.lblEndDate);
@@ -121,15 +120,112 @@
             this.pnlAcadTerm.Controls.Add(this.lblCurrentTerm);
             this.pnlAcadTerm.Controls.Add(this.lbl1);
             this.pnlAcadTerm.Controls.Add(this.lblPanelTitle);
-            this.pnlAcadTerm.Location = new System.Drawing.Point(40, 89);
+            this.pnlAcadTerm.Location = new System.Drawing.Point(36, 71);
+            this.pnlAcadTerm.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.pnlAcadTerm.Name = "pnlAcadTerm";
-            this.pnlAcadTerm.Size = new System.Drawing.Size(704, 341);
+            this.pnlAcadTerm.Size = new System.Drawing.Size(626, 274);
             this.pnlAcadTerm.TabIndex = 13;
+            // 
+            // dtpEndDate
+            // 
+            this.dtpEndDate.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dtpEndDate.Location = new System.Drawing.Point(317, 175);
+            this.dtpEndDate.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.dtpEndDate.Name = "dtpEndDate";
+            this.dtpEndDate.Size = new System.Drawing.Size(285, 28);
+            this.dtpEndDate.TabIndex = 15;
+            // 
+            // dtpStartDate
+            // 
+            this.dtpStartDate.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dtpStartDate.Location = new System.Drawing.Point(18, 175);
+            this.dtpStartDate.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.dtpStartDate.Name = "dtpStartDate";
+            this.dtpStartDate.Size = new System.Drawing.Size(287, 28);
+            this.dtpStartDate.TabIndex = 14;
+            // 
+            // lblEndDate
+            // 
+            this.lblEndDate.AutoSize = true;
+            this.lblEndDate.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblEndDate.Location = new System.Drawing.Point(313, 151);
+            this.lblEndDate.Name = "lblEndDate";
+            this.lblEndDate.Size = new System.Drawing.Size(88, 24);
+            this.lblEndDate.TabIndex = 13;
+            this.lblEndDate.Text = "End Date";
+            // 
+            // cmbStatus
+            // 
+            this.cmbStatus.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbStatus.FormattingEnabled = true;
+            this.cmbStatus.Location = new System.Drawing.Point(317, 94);
+            this.cmbStatus.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbStatus.Name = "cmbStatus";
+            this.cmbStatus.Size = new System.Drawing.Size(285, 30);
+            this.cmbStatus.TabIndex = 12;
+            // 
+            // lblStatus
+            // 
+            this.lblStatus.AutoSize = true;
+            this.lblStatus.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblStatus.Location = new System.Drawing.Point(313, 70);
+            this.lblStatus.Name = "lblStatus";
+            this.lblStatus.Size = new System.Drawing.Size(60, 24);
+            this.lblStatus.TabIndex = 11;
+            this.lblStatus.Text = "Status";
+            // 
+            // lblStartDate
+            // 
+            this.lblStartDate.AutoSize = true;
+            this.lblStartDate.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblStartDate.Location = new System.Drawing.Point(13, 151);
+            this.lblStartDate.Name = "lblStartDate";
+            this.lblStartDate.Size = new System.Drawing.Size(89, 24);
+            this.lblStartDate.TabIndex = 9;
+            this.lblStartDate.Text = "Start Date";
+            // 
+            // cmbCurrentTerm
+            // 
+            this.cmbCurrentTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbCurrentTerm.FormattingEnabled = true;
+            this.cmbCurrentTerm.Location = new System.Drawing.Point(17, 94);
+            this.cmbCurrentTerm.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbCurrentTerm.Name = "cmbCurrentTerm";
+            this.cmbCurrentTerm.Size = new System.Drawing.Size(288, 30);
+            this.cmbCurrentTerm.TabIndex = 8;
+            // 
+            // lblCurrentTerm
+            // 
+            this.lblCurrentTerm.AutoSize = true;
+            this.lblCurrentTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCurrentTerm.Location = new System.Drawing.Point(12, 70);
+            this.lblCurrentTerm.Name = "lblCurrentTerm";
+            this.lblCurrentTerm.Size = new System.Drawing.Size(122, 24);
+            this.lblCurrentTerm.TabIndex = 5;
+            this.lblCurrentTerm.Text = "Current Term";
+            // 
+            // lbl1
+            // 
+            this.lbl1.AutoSize = true;
+            this.lbl1.Location = new System.Drawing.Point(13, 33);
+            this.lbl1.Name = "lbl1";
+            this.lbl1.Size = new System.Drawing.Size(201, 16);
+            this.lbl1.TabIndex = 4;
+            this.lbl1.Text = "Controls which term users work in";
+            // 
+            // lblPanelTitle
+            // 
+            this.lblPanelTitle.AutoSize = true;
+            this.lblPanelTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPanelTitle.Location = new System.Drawing.Point(12, 10);
+            this.lblPanelTitle.Name = "lblPanelTitle";
+            this.lblPanelTitle.Size = new System.Drawing.Size(163, 25);
+            this.lblPanelTitle.TabIndex = 0;
+            this.lblPanelTitle.Text = "Academic Term";
             // 
             // pnlFacultyLoadLimits
             // 
             this.pnlFacultyLoadLimits.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.pnlFacultyLoadLimits.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlFacultyLoadLimits.Controls.Add(this.lbl3);
             this.pnlFacultyLoadLimits.Controls.Add(this.cmbOverloadApproval);
             this.pnlFacultyLoadLimits.Controls.Add(this.lblOverloadApproval);
@@ -140,15 +236,114 @@
             this.pnlFacultyLoadLimits.Controls.Add(this.cmbFullTimeMax);
             this.pnlFacultyLoadLimits.Controls.Add(this.lblFullTimeMax);
             this.pnlFacultyLoadLimits.Controls.Add(this.lblFacultyLoadLimits);
-            this.pnlFacultyLoadLimits.Location = new System.Drawing.Point(40, 446);
+            this.pnlFacultyLoadLimits.Location = new System.Drawing.Point(36, 357);
+            this.pnlFacultyLoadLimits.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.pnlFacultyLoadLimits.Name = "pnlFacultyLoadLimits";
-            this.pnlFacultyLoadLimits.Size = new System.Drawing.Size(704, 348);
+            this.pnlFacultyLoadLimits.Size = new System.Drawing.Size(626, 279);
             this.pnlFacultyLoadLimits.TabIndex = 14;
+            // 
+            // lbl3
+            // 
+            this.lbl3.AutoSize = true;
+            this.lbl3.Location = new System.Drawing.Point(14, 36);
+            this.lbl3.Name = "lbl3";
+            this.lbl3.Size = new System.Drawing.Size(137, 16);
+            this.lbl3.TabIndex = 32;
+            this.lbl3.Text = "Default units per week";
+            // 
+            // cmbOverloadApproval
+            // 
+            this.cmbOverloadApproval.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbOverloadApproval.FormattingEnabled = true;
+            this.cmbOverloadApproval.Location = new System.Drawing.Point(319, 190);
+            this.cmbOverloadApproval.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbOverloadApproval.Name = "cmbOverloadApproval";
+            this.cmbOverloadApproval.Size = new System.Drawing.Size(285, 30);
+            this.cmbOverloadApproval.TabIndex = 31;
+            // 
+            // lblOverloadApproval
+            // 
+            this.lblOverloadApproval.AutoSize = true;
+            this.lblOverloadApproval.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblOverloadApproval.Location = new System.Drawing.Point(315, 166);
+            this.lblOverloadApproval.Name = "lblOverloadApproval";
+            this.lblOverloadApproval.Size = new System.Drawing.Size(167, 24);
+            this.lblOverloadApproval.TabIndex = 30;
+            this.lblOverloadApproval.Text = "Overload Approval";
+            // 
+            // cmbOverloadCap
+            // 
+            this.cmbOverloadCap.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbOverloadCap.FormattingEnabled = true;
+            this.cmbOverloadCap.Location = new System.Drawing.Point(19, 190);
+            this.cmbOverloadCap.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbOverloadCap.Name = "cmbOverloadCap";
+            this.cmbOverloadCap.Size = new System.Drawing.Size(288, 30);
+            this.cmbOverloadCap.TabIndex = 29;
+            // 
+            // lblOverloadCap
+            // 
+            this.lblOverloadCap.AutoSize = true;
+            this.lblOverloadCap.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblOverloadCap.Location = new System.Drawing.Point(14, 166);
+            this.lblOverloadCap.Name = "lblOverloadCap";
+            this.lblOverloadCap.Size = new System.Drawing.Size(172, 24);
+            this.lblOverloadCap.TabIndex = 28;
+            this.lblOverloadCap.Text = "Overload Cap Units";
+            // 
+            // cmbPartTimeMax
+            // 
+            this.cmbPartTimeMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbPartTimeMax.FormattingEnabled = true;
+            this.cmbPartTimeMax.Location = new System.Drawing.Point(318, 106);
+            this.cmbPartTimeMax.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbPartTimeMax.Name = "cmbPartTimeMax";
+            this.cmbPartTimeMax.Size = new System.Drawing.Size(285, 30);
+            this.cmbPartTimeMax.TabIndex = 27;
+            // 
+            // lblPartTimeMax
+            // 
+            this.lblPartTimeMax.AutoSize = true;
+            this.lblPartTimeMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPartTimeMax.Location = new System.Drawing.Point(314, 82);
+            this.lblPartTimeMax.Name = "lblPartTimeMax";
+            this.lblPartTimeMax.Size = new System.Drawing.Size(178, 24);
+            this.lblPartTimeMax.TabIndex = 26;
+            this.lblPartTimeMax.Text = "Part-Time Max Units";
+            // 
+            // cmbFullTimeMax
+            // 
+            this.cmbFullTimeMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbFullTimeMax.FormattingEnabled = true;
+            this.cmbFullTimeMax.Location = new System.Drawing.Point(18, 106);
+            this.cmbFullTimeMax.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbFullTimeMax.Name = "cmbFullTimeMax";
+            this.cmbFullTimeMax.Size = new System.Drawing.Size(288, 30);
+            this.cmbFullTimeMax.TabIndex = 25;
+            // 
+            // lblFullTimeMax
+            // 
+            this.lblFullTimeMax.AutoSize = true;
+            this.lblFullTimeMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFullTimeMax.Location = new System.Drawing.Point(13, 82);
+            this.lblFullTimeMax.Name = "lblFullTimeMax";
+            this.lblFullTimeMax.Size = new System.Drawing.Size(177, 24);
+            this.lblFullTimeMax.TabIndex = 24;
+            this.lblFullTimeMax.Text = "Full-Time Max Units";
+            // 
+            // lblFacultyLoadLimits
+            // 
+            this.lblFacultyLoadLimits.AutoSize = true;
+            this.lblFacultyLoadLimits.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFacultyLoadLimits.Location = new System.Drawing.Point(12, 13);
+            this.lblFacultyLoadLimits.Name = "lblFacultyLoadLimits";
+            this.lblFacultyLoadLimits.Size = new System.Drawing.Size(198, 25);
+            this.lblFacultyLoadLimits.TabIndex = 6;
+            this.lblFacultyLoadLimits.Text = "Faculty Load Limits";
             // 
             // pnlSecurityBackup
             // 
             this.pnlSecurityBackup.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.pnlSecurityBackup.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlSecurityBackup.Controls.Add(this.lblLastBackDateTime);
             this.pnlSecurityBackup.Controls.Add(this.lbl4);
             this.pnlSecurityBackup.Controls.Add(this.cmbBackupSched);
@@ -161,15 +356,134 @@
             this.pnlSecurityBackup.Controls.Add(this.cmbSessionTimout);
             this.pnlSecurityBackup.Controls.Add(this.btnBackupNow);
             this.pnlSecurityBackup.Controls.Add(this.lblSessionTimeout);
-            this.pnlSecurityBackup.Location = new System.Drawing.Point(761, 446);
+            this.pnlSecurityBackup.Location = new System.Drawing.Point(676, 357);
+            this.pnlSecurityBackup.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.pnlSecurityBackup.Name = "pnlSecurityBackup";
-            this.pnlSecurityBackup.Size = new System.Drawing.Size(704, 348);
+            this.pnlSecurityBackup.Size = new System.Drawing.Size(626, 279);
             this.pnlSecurityBackup.TabIndex = 16;
+            // 
+            // lblLastBackDateTime
+            // 
+            this.lblLastBackDateTime.AutoSize = true;
+            this.lblLastBackDateTime.Location = new System.Drawing.Point(13, 242);
+            this.lblLastBackDateTime.Name = "lblLastBackDateTime";
+            this.lblLastBackDateTime.Size = new System.Drawing.Size(132, 16);
+            this.lblLastBackDateTime.TabIndex = 22;
+            this.lblLastBackDateTime.Text = "Last Back: Date, time";
+            // 
+            // lbl4
+            // 
+            this.lbl4.AutoSize = true;
+            this.lbl4.Location = new System.Drawing.Point(13, 36);
+            this.lbl4.Name = "lbl4";
+            this.lbl4.Size = new System.Drawing.Size(184, 16);
+            this.lbl4.TabIndex = 23;
+            this.lbl4.Text = "Sessions, password and data";
+            // 
+            // cmbBackupSched
+            // 
+            this.cmbBackupSched.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbBackupSched.FormattingEnabled = true;
+            this.cmbBackupSched.Location = new System.Drawing.Point(317, 190);
+            this.cmbBackupSched.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbBackupSched.Name = "cmbBackupSched";
+            this.cmbBackupSched.Size = new System.Drawing.Size(285, 30);
+            this.cmbBackupSched.TabIndex = 23;
+            // 
+            // lblBackupSched
+            // 
+            this.lblBackupSched.AutoSize = true;
+            this.lblBackupSched.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBackupSched.Location = new System.Drawing.Point(313, 166);
+            this.lblBackupSched.Name = "lblBackupSched";
+            this.lblBackupSched.Size = new System.Drawing.Size(159, 24);
+            this.lblBackupSched.TabIndex = 22;
+            this.lblBackupSched.Text = "Backup Schedule";
+            // 
+            // cmbMinPasswordLength
+            // 
+            this.cmbMinPasswordLength.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbMinPasswordLength.FormattingEnabled = true;
+            this.cmbMinPasswordLength.Location = new System.Drawing.Point(17, 190);
+            this.cmbMinPasswordLength.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbMinPasswordLength.Name = "cmbMinPasswordLength";
+            this.cmbMinPasswordLength.Size = new System.Drawing.Size(288, 30);
+            this.cmbMinPasswordLength.TabIndex = 21;
+            // 
+            // lblMinPasswordLength
+            // 
+            this.lblMinPasswordLength.AutoSize = true;
+            this.lblMinPasswordLength.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMinPasswordLength.Location = new System.Drawing.Point(12, 166);
+            this.lblMinPasswordLength.Name = "lblMinPasswordLength";
+            this.lblMinPasswordLength.Size = new System.Drawing.Size(238, 24);
+            this.lblMinPasswordLength.TabIndex = 20;
+            this.lblMinPasswordLength.Text = "Minimum Password Length";
+            // 
+            // cmbFailedLogins
+            // 
+            this.cmbFailedLogins.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbFailedLogins.FormattingEnabled = true;
+            this.cmbFailedLogins.Location = new System.Drawing.Point(316, 106);
+            this.cmbFailedLogins.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbFailedLogins.Name = "cmbFailedLogins";
+            this.cmbFailedLogins.Size = new System.Drawing.Size(285, 30);
+            this.cmbFailedLogins.TabIndex = 19;
+            // 
+            // lblFailedLogins
+            // 
+            this.lblFailedLogins.AutoSize = true;
+            this.lblFailedLogins.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFailedLogins.Location = new System.Drawing.Point(312, 82);
+            this.lblFailedLogins.Name = "lblFailedLogins";
+            this.lblFailedLogins.Size = new System.Drawing.Size(228, 24);
+            this.lblFailedLogins.TabIndex = 18;
+            this.lblFailedLogins.Text = "Failed Logins Before Lock";
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label4.Location = new System.Drawing.Point(12, 13);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(163, 25);
+            this.label4.TabIndex = 7;
+            this.label4.Text = "Academic Term";
+            // 
+            // cmbSessionTimout
+            // 
+            this.cmbSessionTimout.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbSessionTimout.FormattingEnabled = true;
+            this.cmbSessionTimout.Location = new System.Drawing.Point(16, 106);
+            this.cmbSessionTimout.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbSessionTimout.Name = "cmbSessionTimout";
+            this.cmbSessionTimout.Size = new System.Drawing.Size(288, 30);
+            this.cmbSessionTimout.TabIndex = 17;
+            // 
+            // btnBackupNow
+            // 
+            this.btnBackupNow.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnBackupNow.Location = new System.Drawing.Point(436, 233);
+            this.btnBackupNow.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnBackupNow.Name = "btnBackupNow";
+            this.btnBackupNow.Size = new System.Drawing.Size(168, 31);
+            this.btnBackupNow.TabIndex = 4;
+            this.btnBackupNow.Text = "Back Up Now";
+            this.btnBackupNow.UseVisualStyleBackColor = true;
+            // 
+            // lblSessionTimeout
+            // 
+            this.lblSessionTimeout.AutoSize = true;
+            this.lblSessionTimeout.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSessionTimeout.Location = new System.Drawing.Point(12, 82);
+            this.lblSessionTimeout.Name = "lblSessionTimeout";
+            this.lblSessionTimeout.Size = new System.Drawing.Size(151, 24);
+            this.lblSessionTimeout.TabIndex = 16;
+            this.lblSessionTimeout.Text = "Session Timeout";
             // 
             // pnlSchedRules
             // 
             this.pnlSchedRules.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.pnlSchedRules.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlSchedRules.Controls.Add(this.checkBox3);
             this.pnlSchedRules.Controls.Add(this.checkBox2);
             this.pnlSchedRules.Controls.Add(this.cmbClassDays);
@@ -183,47 +497,150 @@
             this.pnlSchedRules.Controls.Add(this.lblSchedulingRules);
             this.pnlSchedRules.Controls.Add(this.lblDayStarts);
             this.pnlSchedRules.Controls.Add(this.checkBox1);
-            this.pnlSchedRules.Location = new System.Drawing.Point(761, 89);
+            this.pnlSchedRules.Location = new System.Drawing.Point(676, 71);
+            this.pnlSchedRules.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.pnlSchedRules.Name = "pnlSchedRules";
-            this.pnlSchedRules.Size = new System.Drawing.Size(704, 341);
+            this.pnlSchedRules.Size = new System.Drawing.Size(626, 274);
             this.pnlSchedRules.TabIndex = 15;
             // 
-            // lblPanelTitle
+            // checkBox3
             // 
-            this.lblPanelTitle.AutoSize = true;
-            this.lblPanelTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPanelTitle.Location = new System.Drawing.Point(14, 12);
-            this.lblPanelTitle.Name = "lblPanelTitle";
-            this.lblPanelTitle.Size = new System.Drawing.Size(196, 29);
-            this.lblPanelTitle.TabIndex = 0;
-            this.lblPanelTitle.Text = "Academic Term";
+            this.checkBox3.AutoSize = true;
+            this.checkBox3.Location = new System.Drawing.Point(436, 221);
+            this.checkBox3.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.checkBox3.Name = "checkBox3";
+            this.checkBox3.Size = new System.Drawing.Size(155, 20);
+            this.checkBox3.TabIndex = 21;
+            this.checkBox3.Text = "Block faculty conflicts";
+            this.checkBox3.UseVisualStyleBackColor = true;
+            // 
+            // checkBox2
+            // 
+            this.checkBox2.AutoSize = true;
+            this.checkBox2.Location = new System.Drawing.Point(216, 221);
+            this.checkBox2.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.checkBox2.Name = "checkBox2";
+            this.checkBox2.Size = new System.Drawing.Size(160, 20);
+            this.checkBox2.TabIndex = 20;
+            this.checkBox2.Text = "Block section conflicts";
+            this.checkBox2.UseVisualStyleBackColor = true;
+            // 
+            // cmbClassDays
+            // 
+            this.cmbClassDays.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbClassDays.FormattingEnabled = true;
+            this.cmbClassDays.Location = new System.Drawing.Point(316, 174);
+            this.cmbClassDays.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbClassDays.Name = "cmbClassDays";
+            this.cmbClassDays.Size = new System.Drawing.Size(285, 30);
+            this.cmbClassDays.TabIndex = 19;
+            // 
+            // lblClassDays
+            // 
+            this.lblClassDays.AutoSize = true;
+            this.lblClassDays.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblClassDays.Location = new System.Drawing.Point(312, 150);
+            this.lblClassDays.Name = "lblClassDays";
+            this.lblClassDays.Size = new System.Drawing.Size(101, 24);
+            this.lblClassDays.TabIndex = 18;
+            this.lblClassDays.Text = "Class Days";
+            // 
+            // dtpTimeEnd
+            // 
+            this.dtpTimeEnd.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dtpTimeEnd.Location = new System.Drawing.Point(316, 95);
+            this.dtpTimeEnd.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.dtpTimeEnd.Name = "dtpTimeEnd";
+            this.dtpTimeEnd.Size = new System.Drawing.Size(285, 28);
+            this.dtpTimeEnd.TabIndex = 19;
+            // 
+            // cmbSlotLength
+            // 
+            this.cmbSlotLength.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbSlotLength.FormattingEnabled = true;
+            this.cmbSlotLength.Location = new System.Drawing.Point(16, 174);
+            this.cmbSlotLength.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.cmbSlotLength.Name = "cmbSlotLength";
+            this.cmbSlotLength.Size = new System.Drawing.Size(288, 30);
+            this.cmbSlotLength.TabIndex = 17;
+            // 
+            // dtpTimeStart
+            // 
+            this.dtpTimeStart.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dtpTimeStart.Location = new System.Drawing.Point(16, 95);
+            this.dtpTimeStart.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.dtpTimeStart.Name = "dtpTimeStart";
+            this.dtpTimeStart.Size = new System.Drawing.Size(287, 28);
+            this.dtpTimeStart.TabIndex = 18;
+            this.dtpTimeStart.Value = new System.DateTime(2026, 12, 8, 20, 46, 30, 0);
+            // 
+            // lblSlotLength
+            // 
+            this.lblSlotLength.AutoSize = true;
+            this.lblSlotLength.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSlotLength.Location = new System.Drawing.Point(12, 150);
+            this.lblSlotLength.Name = "lblSlotLength";
+            this.lblSlotLength.Size = new System.Drawing.Size(104, 24);
+            this.lblSlotLength.TabIndex = 16;
+            this.lblSlotLength.Text = "Slot Length";
+            // 
+            // lbl2
+            // 
+            this.lbl2.AutoSize = true;
+            this.lbl2.Location = new System.Drawing.Point(12, 33);
+            this.lbl2.Name = "lbl2";
+            this.lbl2.Size = new System.Drawing.Size(201, 16);
+            this.lbl2.TabIndex = 16;
+            this.lbl2.Text = "Apply when a class is scheduled";
+            // 
+            // lblDayEnds
+            // 
+            this.lblDayEnds.AutoSize = true;
+            this.lblDayEnds.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDayEnds.Location = new System.Drawing.Point(311, 71);
+            this.lblDayEnds.Name = "lblDayEnds";
+            this.lblDayEnds.Size = new System.Drawing.Size(91, 24);
+            this.lblDayEnds.TabIndex = 17;
+            this.lblDayEnds.Text = "Day Ends";
+            // 
+            // lblSchedulingRules
+            // 
+            this.lblSchedulingRules.AutoSize = true;
+            this.lblSchedulingRules.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSchedulingRules.Location = new System.Drawing.Point(12, 10);
+            this.lblSchedulingRules.Name = "lblSchedulingRules";
+            this.lblSchedulingRules.Size = new System.Drawing.Size(180, 25);
+            this.lblSchedulingRules.TabIndex = 5;
+            this.lblSchedulingRules.Text = "Scheduling Rules";
+            // 
+            // lblDayStarts
+            // 
+            this.lblDayStarts.AutoSize = true;
+            this.lblDayStarts.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDayStarts.Location = new System.Drawing.Point(12, 71);
+            this.lblDayStarts.Name = "lblDayStarts";
+            this.lblDayStarts.Size = new System.Drawing.Size(92, 24);
+            this.lblDayStarts.TabIndex = 16;
+            this.lblDayStarts.Text = "Day Starts";
             // 
             // checkBox1
             // 
             this.checkBox1.AutoSize = true;
-            this.checkBox1.Location = new System.Drawing.Point(18, 276);
+            this.checkBox1.Location = new System.Drawing.Point(16, 221);
+            this.checkBox1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.checkBox1.Name = "checkBox1";
-            this.checkBox1.Size = new System.Drawing.Size(176, 24);
+            this.checkBox1.Size = new System.Drawing.Size(148, 20);
             this.checkBox1.TabIndex = 3;
             this.checkBox1.Text = "Block room conflicts";
             this.checkBox1.UseVisualStyleBackColor = true;
             // 
-            // btnBackupNow
-            // 
-            this.btnBackupNow.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnBackupNow.Location = new System.Drawing.Point(490, 291);
-            this.btnBackupNow.Name = "btnBackupNow";
-            this.btnBackupNow.Size = new System.Drawing.Size(189, 39);
-            this.btnBackupNow.TabIndex = 4;
-            this.btnBackupNow.Text = "Back Up Now";
-            this.btnBackupNow.UseVisualStyleBackColor = true;
-            // 
             // btnResetToDefaults
             // 
             this.btnResetToDefaults.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnResetToDefaults.Location = new System.Drawing.Point(1005, 865);
+            this.btnResetToDefaults.Location = new System.Drawing.Point(893, 692);
+            this.btnResetToDefaults.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnResetToDefaults.Name = "btnResetToDefaults";
-            this.btnResetToDefaults.Size = new System.Drawing.Size(228, 41);
+            this.btnResetToDefaults.Size = new System.Drawing.Size(203, 33);
             this.btnResetToDefaults.TabIndex = 5;
             this.btnResetToDefaults.Text = "Reset to Defaults";
             this.btnResetToDefaults.UseVisualStyleBackColor = true;
@@ -233,421 +650,26 @@
             this.btnSaveChanges.BackColor = System.Drawing.Color.RoyalBlue;
             this.btnSaveChanges.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSaveChanges.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.btnSaveChanges.Location = new System.Drawing.Point(1248, 865);
+            this.btnSaveChanges.Location = new System.Drawing.Point(1109, 692);
+            this.btnSaveChanges.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnSaveChanges.Name = "btnSaveChanges";
-            this.btnSaveChanges.Size = new System.Drawing.Size(217, 41);
+            this.btnSaveChanges.Size = new System.Drawing.Size(193, 33);
             this.btnSaveChanges.TabIndex = 6;
             this.btnSaveChanges.Text = "Save Changes";
             this.btnSaveChanges.UseVisualStyleBackColor = false;
             // 
-            // lbl1
-            // 
-            this.lbl1.AutoSize = true;
-            this.lbl1.Location = new System.Drawing.Point(15, 41);
-            this.lbl1.Name = "lbl1";
-            this.lbl1.Size = new System.Drawing.Size(244, 20);
-            this.lbl1.TabIndex = 4;
-            this.lbl1.Text = "Controls which term users work in";
-            // 
-            // lblSchedulingRules
-            // 
-            this.lblSchedulingRules.AutoSize = true;
-            this.lblSchedulingRules.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblSchedulingRules.Location = new System.Drawing.Point(13, 12);
-            this.lblSchedulingRules.Name = "lblSchedulingRules";
-            this.lblSchedulingRules.Size = new System.Drawing.Size(218, 29);
-            this.lblSchedulingRules.TabIndex = 5;
-            this.lblSchedulingRules.Text = "Scheduling Rules";
-            // 
-            // lblFacultyLoadLimits
-            // 
-            this.lblFacultyLoadLimits.AutoSize = true;
-            this.lblFacultyLoadLimits.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFacultyLoadLimits.Location = new System.Drawing.Point(14, 16);
-            this.lblFacultyLoadLimits.Name = "lblFacultyLoadLimits";
-            this.lblFacultyLoadLimits.Size = new System.Drawing.Size(237, 29);
-            this.lblFacultyLoadLimits.TabIndex = 6;
-            this.lblFacultyLoadLimits.Text = "Faculty Load Limits";
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(14, 16);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(196, 29);
-            this.label4.TabIndex = 7;
-            this.label4.Text = "Academic Term";
-            // 
-            // lblCurrentTerm
-            // 
-            this.lblCurrentTerm.AutoSize = true;
-            this.lblCurrentTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCurrentTerm.Location = new System.Drawing.Point(14, 88);
-            this.lblCurrentTerm.Name = "lblCurrentTerm";
-            this.lblCurrentTerm.Size = new System.Drawing.Size(140, 26);
-            this.lblCurrentTerm.TabIndex = 5;
-            this.lblCurrentTerm.Text = "Current Term";
-            // 
-            // cmbCurrentTerm
-            // 
-            this.cmbCurrentTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbCurrentTerm.FormattingEnabled = true;
-            this.cmbCurrentTerm.Location = new System.Drawing.Point(19, 117);
-            this.cmbCurrentTerm.Name = "cmbCurrentTerm";
-            this.cmbCurrentTerm.Size = new System.Drawing.Size(323, 34);
-            this.cmbCurrentTerm.TabIndex = 8;
-            // 
-            // lblStartDate
-            // 
-            this.lblStartDate.AutoSize = true;
-            this.lblStartDate.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStartDate.Location = new System.Drawing.Point(15, 189);
-            this.lblStartDate.Name = "lblStartDate";
-            this.lblStartDate.Size = new System.Drawing.Size(110, 26);
-            this.lblStartDate.TabIndex = 9;
-            this.lblStartDate.Text = "Start Date";
-            // 
-            // lblEndDate
-            // 
-            this.lblEndDate.AutoSize = true;
-            this.lblEndDate.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblEndDate.Location = new System.Drawing.Point(352, 189);
-            this.lblEndDate.Name = "lblEndDate";
-            this.lblEndDate.Size = new System.Drawing.Size(103, 26);
-            this.lblEndDate.TabIndex = 13;
-            this.lblEndDate.Text = "End Date";
-            // 
-            // cmbStatus
-            // 
-            this.cmbStatus.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbStatus.FormattingEnabled = true;
-            this.cmbStatus.Location = new System.Drawing.Point(357, 117);
-            this.cmbStatus.Name = "cmbStatus";
-            this.cmbStatus.Size = new System.Drawing.Size(320, 34);
-            this.cmbStatus.TabIndex = 12;
-            // 
-            // lblStatus
-            // 
-            this.lblStatus.AutoSize = true;
-            this.lblStatus.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStatus.Location = new System.Drawing.Point(352, 88);
-            this.lblStatus.Name = "lblStatus";
-            this.lblStatus.Size = new System.Drawing.Size(74, 26);
-            this.lblStatus.TabIndex = 11;
-            this.lblStatus.Text = "Status";
-            // 
-            // dtpStartDate
-            // 
-            this.dtpStartDate.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.dtpStartDate.Location = new System.Drawing.Point(20, 219);
-            this.dtpStartDate.Name = "dtpStartDate";
-            this.dtpStartDate.Size = new System.Drawing.Size(322, 32);
-            this.dtpStartDate.TabIndex = 14;
-            // 
-            // dtpEndDate
-            // 
-            this.dtpEndDate.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.dtpEndDate.Location = new System.Drawing.Point(357, 219);
-            this.dtpEndDate.Name = "dtpEndDate";
-            this.dtpEndDate.Size = new System.Drawing.Size(320, 32);
-            this.dtpEndDate.TabIndex = 15;
-            // 
-            // lbl2
-            // 
-            this.lbl2.AutoSize = true;
-            this.lbl2.Location = new System.Drawing.Point(14, 41);
-            this.lbl2.Name = "lbl2";
-            this.lbl2.Size = new System.Drawing.Size(235, 20);
-            this.lbl2.TabIndex = 16;
-            this.lbl2.Text = "Apply when a class is scheduled";
-            // 
-            // dtpTimeEnd
-            // 
-            this.dtpTimeEnd.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.dtpTimeEnd.Location = new System.Drawing.Point(355, 119);
-            this.dtpTimeEnd.Name = "dtpTimeEnd";
-            this.dtpTimeEnd.Size = new System.Drawing.Size(320, 32);
-            this.dtpTimeEnd.TabIndex = 19;
-            // 
-            // dtpTimeStart
-            // 
-            this.dtpTimeStart.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.dtpTimeStart.Location = new System.Drawing.Point(18, 119);
-            this.dtpTimeStart.Name = "dtpTimeStart";
-            this.dtpTimeStart.Size = new System.Drawing.Size(322, 32);
-            this.dtpTimeStart.TabIndex = 18;
-            this.dtpTimeStart.Value = new System.DateTime(2026, 12, 8, 20, 46, 30, 0);
-            // 
-            // lblDayEnds
-            // 
-            this.lblDayEnds.AutoSize = true;
-            this.lblDayEnds.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDayEnds.Location = new System.Drawing.Point(350, 89);
-            this.lblDayEnds.Name = "lblDayEnds";
-            this.lblDayEnds.Size = new System.Drawing.Size(107, 26);
-            this.lblDayEnds.TabIndex = 17;
-            this.lblDayEnds.Text = "Day Ends";
-            // 
-            // lblDayStarts
-            // 
-            this.lblDayStarts.AutoSize = true;
-            this.lblDayStarts.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDayStarts.Location = new System.Drawing.Point(13, 89);
-            this.lblDayStarts.Name = "lblDayStarts";
-            this.lblDayStarts.Size = new System.Drawing.Size(114, 26);
-            this.lblDayStarts.TabIndex = 16;
-            this.lblDayStarts.Text = "Day Starts";
-            // 
-            // cmbClassDays
-            // 
-            this.cmbClassDays.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbClassDays.FormattingEnabled = true;
-            this.cmbClassDays.Location = new System.Drawing.Point(356, 217);
-            this.cmbClassDays.Name = "cmbClassDays";
-            this.cmbClassDays.Size = new System.Drawing.Size(320, 34);
-            this.cmbClassDays.TabIndex = 19;
-            // 
-            // lblClassDays
-            // 
-            this.lblClassDays.AutoSize = true;
-            this.lblClassDays.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblClassDays.Location = new System.Drawing.Point(351, 188);
-            this.lblClassDays.Name = "lblClassDays";
-            this.lblClassDays.Size = new System.Drawing.Size(123, 26);
-            this.lblClassDays.TabIndex = 18;
-            this.lblClassDays.Text = "Class Days";
-            // 
-            // cmbSlotLength
-            // 
-            this.cmbSlotLength.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbSlotLength.FormattingEnabled = true;
-            this.cmbSlotLength.Location = new System.Drawing.Point(18, 217);
-            this.cmbSlotLength.Name = "cmbSlotLength";
-            this.cmbSlotLength.Size = new System.Drawing.Size(323, 34);
-            this.cmbSlotLength.TabIndex = 17;
-            // 
-            // lblSlotLength
-            // 
-            this.lblSlotLength.AutoSize = true;
-            this.lblSlotLength.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblSlotLength.Location = new System.Drawing.Point(13, 188);
-            this.lblSlotLength.Name = "lblSlotLength";
-            this.lblSlotLength.Size = new System.Drawing.Size(122, 26);
-            this.lblSlotLength.TabIndex = 16;
-            this.lblSlotLength.Text = "Slot Length";
-            // 
-            // checkBox2
-            // 
-            this.checkBox2.AutoSize = true;
-            this.checkBox2.Location = new System.Drawing.Point(243, 276);
-            this.checkBox2.Name = "checkBox2";
-            this.checkBox2.Size = new System.Drawing.Size(191, 24);
-            this.checkBox2.TabIndex = 20;
-            this.checkBox2.Text = "Block section conflicts";
-            this.checkBox2.UseVisualStyleBackColor = true;
-            // 
-            // checkBox3
-            // 
-            this.checkBox3.AutoSize = true;
-            this.checkBox3.Location = new System.Drawing.Point(490, 276);
-            this.checkBox3.Name = "checkBox3";
-            this.checkBox3.Size = new System.Drawing.Size(186, 24);
-            this.checkBox3.TabIndex = 21;
-            this.checkBox3.Text = "Block faculty conflicts";
-            this.checkBox3.UseVisualStyleBackColor = true;
-            // 
-            // cmbFailedLogins
-            // 
-            this.cmbFailedLogins.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbFailedLogins.FormattingEnabled = true;
-            this.cmbFailedLogins.Location = new System.Drawing.Point(356, 132);
-            this.cmbFailedLogins.Name = "cmbFailedLogins";
-            this.cmbFailedLogins.Size = new System.Drawing.Size(320, 34);
-            this.cmbFailedLogins.TabIndex = 19;
-            // 
-            // lblFailedLogins
-            // 
-            this.lblFailedLogins.AutoSize = true;
-            this.lblFailedLogins.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFailedLogins.Location = new System.Drawing.Point(351, 103);
-            this.lblFailedLogins.Name = "lblFailedLogins";
-            this.lblFailedLogins.Size = new System.Drawing.Size(263, 26);
-            this.lblFailedLogins.TabIndex = 18;
-            this.lblFailedLogins.Text = "Failed Logins Before Lock";
-            // 
-            // cmbSessionTimout
-            // 
-            this.cmbSessionTimout.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbSessionTimout.FormattingEnabled = true;
-            this.cmbSessionTimout.Location = new System.Drawing.Point(18, 132);
-            this.cmbSessionTimout.Name = "cmbSessionTimout";
-            this.cmbSessionTimout.Size = new System.Drawing.Size(323, 34);
-            this.cmbSessionTimout.TabIndex = 17;
-            // 
-            // lblSessionTimeout
-            // 
-            this.lblSessionTimeout.AutoSize = true;
-            this.lblSessionTimeout.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblSessionTimeout.Location = new System.Drawing.Point(13, 103);
-            this.lblSessionTimeout.Name = "lblSessionTimeout";
-            this.lblSessionTimeout.Size = new System.Drawing.Size(174, 26);
-            this.lblSessionTimeout.TabIndex = 16;
-            this.lblSessionTimeout.Text = "Session Timeout";
-            // 
-            // lblBackupSched
-            // 
-            this.lblBackupSched.AutoSize = true;
-            this.lblBackupSched.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBackupSched.Location = new System.Drawing.Point(352, 208);
-            this.lblBackupSched.Name = "lblBackupSched";
-            this.lblBackupSched.Size = new System.Drawing.Size(182, 26);
-            this.lblBackupSched.TabIndex = 22;
-            this.lblBackupSched.Text = "Backup Schedule";
-            // 
-            // cmbMinPasswordLength
-            // 
-            this.cmbMinPasswordLength.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbMinPasswordLength.FormattingEnabled = true;
-            this.cmbMinPasswordLength.Location = new System.Drawing.Point(19, 237);
-            this.cmbMinPasswordLength.Name = "cmbMinPasswordLength";
-            this.cmbMinPasswordLength.Size = new System.Drawing.Size(323, 34);
-            this.cmbMinPasswordLength.TabIndex = 21;
-            // 
-            // lblMinPasswordLength
-            // 
-            this.lblMinPasswordLength.AutoSize = true;
-            this.lblMinPasswordLength.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblMinPasswordLength.Location = new System.Drawing.Point(14, 208);
-            this.lblMinPasswordLength.Name = "lblMinPasswordLength";
-            this.lblMinPasswordLength.Size = new System.Drawing.Size(276, 26);
-            this.lblMinPasswordLength.TabIndex = 20;
-            this.lblMinPasswordLength.Text = "Minimum Password Length";
-            // 
-            // lblLastBackDateTime
-            // 
-            this.lblLastBackDateTime.AutoSize = true;
-            this.lblLastBackDateTime.Location = new System.Drawing.Point(15, 302);
-            this.lblLastBackDateTime.Name = "lblLastBackDateTime";
-            this.lblLastBackDateTime.Size = new System.Drawing.Size(161, 20);
-            this.lblLastBackDateTime.TabIndex = 22;
-            this.lblLastBackDateTime.Text = "Last Back: Date, time";
-            // 
-            // lbl4
-            // 
-            this.lbl4.AutoSize = true;
-            this.lbl4.Location = new System.Drawing.Point(15, 45);
-            this.lbl4.Name = "lbl4";
-            this.lbl4.Size = new System.Drawing.Size(217, 20);
-            this.lbl4.TabIndex = 23;
-            this.lbl4.Text = "Sessions, password and data";
-            // 
-            // cmbOverloadApproval
-            // 
-            this.cmbOverloadApproval.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbOverloadApproval.FormattingEnabled = true;
-            this.cmbOverloadApproval.Location = new System.Drawing.Point(359, 237);
-            this.cmbOverloadApproval.Name = "cmbOverloadApproval";
-            this.cmbOverloadApproval.Size = new System.Drawing.Size(320, 34);
-            this.cmbOverloadApproval.TabIndex = 31;
-            // 
-            // lblOverloadApproval
-            // 
-            this.lblOverloadApproval.AutoSize = true;
-            this.lblOverloadApproval.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblOverloadApproval.Location = new System.Drawing.Point(354, 208);
-            this.lblOverloadApproval.Name = "lblOverloadApproval";
-            this.lblOverloadApproval.Size = new System.Drawing.Size(192, 26);
-            this.lblOverloadApproval.TabIndex = 30;
-            this.lblOverloadApproval.Text = "Overload Approval";
-            // 
-            // cmbOverloadCap
-            // 
-            this.cmbOverloadCap.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbOverloadCap.FormattingEnabled = true;
-            this.cmbOverloadCap.Location = new System.Drawing.Point(21, 237);
-            this.cmbOverloadCap.Name = "cmbOverloadCap";
-            this.cmbOverloadCap.Size = new System.Drawing.Size(323, 34);
-            this.cmbOverloadCap.TabIndex = 29;
-            // 
-            // lblOverloadCap
-            // 
-            this.lblOverloadCap.AutoSize = true;
-            this.lblOverloadCap.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblOverloadCap.Location = new System.Drawing.Point(16, 208);
-            this.lblOverloadCap.Name = "lblOverloadCap";
-            this.lblOverloadCap.Size = new System.Drawing.Size(202, 26);
-            this.lblOverloadCap.TabIndex = 28;
-            this.lblOverloadCap.Text = "Overload Cap Units";
-            // 
-            // cmbPartTimeMax
-            // 
-            this.cmbPartTimeMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbPartTimeMax.FormattingEnabled = true;
-            this.cmbPartTimeMax.Location = new System.Drawing.Point(358, 132);
-            this.cmbPartTimeMax.Name = "cmbPartTimeMax";
-            this.cmbPartTimeMax.Size = new System.Drawing.Size(320, 34);
-            this.cmbPartTimeMax.TabIndex = 27;
-            // 
-            // lblPartTimeMax
-            // 
-            this.lblPartTimeMax.AutoSize = true;
-            this.lblPartTimeMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPartTimeMax.Location = new System.Drawing.Point(353, 103);
-            this.lblPartTimeMax.Name = "lblPartTimeMax";
-            this.lblPartTimeMax.Size = new System.Drawing.Size(210, 26);
-            this.lblPartTimeMax.TabIndex = 26;
-            this.lblPartTimeMax.Text = "Part-Time Max Units";
-            // 
-            // cmbFullTimeMax
-            // 
-            this.cmbFullTimeMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbFullTimeMax.FormattingEnabled = true;
-            this.cmbFullTimeMax.Location = new System.Drawing.Point(20, 132);
-            this.cmbFullTimeMax.Name = "cmbFullTimeMax";
-            this.cmbFullTimeMax.Size = new System.Drawing.Size(323, 34);
-            this.cmbFullTimeMax.TabIndex = 25;
-            // 
-            // lblFullTimeMax
-            // 
-            this.lblFullTimeMax.AutoSize = true;
-            this.lblFullTimeMax.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFullTimeMax.Location = new System.Drawing.Point(15, 103);
-            this.lblFullTimeMax.Name = "lblFullTimeMax";
-            this.lblFullTimeMax.Size = new System.Drawing.Size(205, 26);
-            this.lblFullTimeMax.TabIndex = 24;
-            this.lblFullTimeMax.Text = "Full-Time Max Units";
-            // 
             // label23
             // 
             this.label23.AutoSize = true;
-            this.label23.Location = new System.Drawing.Point(36, 877);
+            this.label23.Location = new System.Drawing.Point(32, 702);
             this.label23.Name = "label23";
-            this.label23.Size = new System.Drawing.Size(280, 20);
+            this.label23.Size = new System.Drawing.Size(237, 16);
             this.label23.TabIndex = 24;
             this.label23.Text = "Changes apply to all users after saving";
             // 
-            // lbl3
-            // 
-            this.lbl3.AutoSize = true;
-            this.lbl3.Location = new System.Drawing.Point(16, 45);
-            this.lbl3.Name = "lbl3";
-            this.lbl3.Size = new System.Drawing.Size(167, 20);
-            this.lbl3.TabIndex = 32;
-            this.lbl3.Text = "Default units per week";
-            // 
-            // cmbBackupSched
-            // 
-            this.cmbBackupSched.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbBackupSched.FormattingEnabled = true;
-            this.cmbBackupSched.Location = new System.Drawing.Point(357, 237);
-            this.cmbBackupSched.Name = "cmbBackupSched";
-            this.cmbBackupSched.Size = new System.Drawing.Size(320, 34);
-            this.cmbBackupSched.TabIndex = 23;
-            // 
             // SystemSettings
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.label23);
             this.Controls.Add(this.btnResetToDefaults);
@@ -658,8 +680,9 @@
             this.Controls.Add(this.pnlAcadTerm);
             this.Controls.Add(this.lblCount);
             this.Controls.Add(this.lblTitle);
+            this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Name = "SystemSettings";
-            this.Size = new System.Drawing.Size(1535, 966);
+            this.Size = new System.Drawing.Size(1364, 773);
             this.pnlAcadTerm.ResumeLayout(false);
             this.pnlAcadTerm.PerformLayout();
             this.pnlFacultyLoadLimits.ResumeLayout(false);

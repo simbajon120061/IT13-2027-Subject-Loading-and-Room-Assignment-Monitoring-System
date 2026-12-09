@@ -71,9 +71,9 @@
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTitle.Location = new System.Drawing.Point(23, 28);
+            this.lblTitle.Location = new System.Drawing.Point(20, 22);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(421, 40);
+            this.lblTitle.Size = new System.Drawing.Size(356, 36);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Faculty Loading Module";
             // 
@@ -84,18 +84,18 @@
             | System.Windows.Forms.AnchorStyles.Right)));
             this.DGList.BackgroundColor = System.Drawing.SystemColors.ButtonFace;
             this.DGList.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.DGList.Location = new System.Drawing.Point(30, 177);
-            this.DGList.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.DGList.Location = new System.Drawing.Point(27, 148);
             this.DGList.Name = "DGList";
             this.DGList.RowHeadersWidth = 51;
             this.DGList.RowTemplate.Height = 24;
-            this.DGList.Size = new System.Drawing.Size(903, 684);
+            this.DGList.Size = new System.Drawing.Size(1038, 547);
             this.DGList.TabIndex = 2;
             // 
             // pnlStudentInfo
             // 
             this.pnlStudentInfo.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlStudentInfo.BackColor = System.Drawing.Color.White;
             this.pnlStudentInfo.Controls.Add(this.panel7);
             this.pnlStudentInfo.Controls.Add(this.panel6);
             this.pnlStudentInfo.Controls.Add(this.panel5);
@@ -105,28 +105,26 @@
             this.pnlStudentInfo.Controls.Add(this.lblName);
             this.pnlStudentInfo.Controls.Add(this.btnReject);
             this.pnlStudentInfo.Controls.Add(this.btnApprove);
-            this.pnlStudentInfo.Location = new System.Drawing.Point(949, 177);
-            this.pnlStudentInfo.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.pnlStudentInfo.Location = new System.Drawing.Point(1079, 149);
             this.pnlStudentInfo.Name = "pnlStudentInfo";
-            this.pnlStudentInfo.Size = new System.Drawing.Size(409, 684);
+            this.pnlStudentInfo.Size = new System.Drawing.Size(364, 547);
             this.pnlStudentInfo.TabIndex = 3;
             // 
             // panel7
             // 
             this.panel7.Controls.Add(this.lblResponse);
             this.panel7.Controls.Add(this.lblTotalUnits);
-            this.panel7.Location = new System.Drawing.Point(21, 530);
-            this.panel7.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.panel7.Location = new System.Drawing.Point(19, 424);
             this.panel7.Name = "panel7";
-            this.panel7.Size = new System.Drawing.Size(370, 73);
+            this.panel7.Size = new System.Drawing.Size(329, 58);
             this.panel7.TabIndex = 9;
             // 
             // lblResponse
             // 
             this.lblResponse.AutoSize = true;
-            this.lblResponse.Location = new System.Drawing.Point(3, 40);
+            this.lblResponse.Location = new System.Drawing.Point(3, 32);
             this.lblResponse.Name = "lblResponse";
-            this.lblResponse.Size = new System.Drawing.Size(56, 20);
+            this.lblResponse.Size = new System.Drawing.Size(44, 16);
             this.lblResponse.TabIndex = 1;
             this.lblResponse.Text = "Status";
             // 
@@ -135,7 +133,7 @@
             this.lblTotalUnits.AutoSize = true;
             this.lblTotalUnits.Location = new System.Drawing.Point(4, 0);
             this.lblTotalUnits.Name = "lblTotalUnits";
-            this.lblTotalUnits.Size = new System.Drawing.Size(46, 20);
+            this.lblTotalUnits.Size = new System.Drawing.Size(37, 16);
             this.lblTotalUnits.TabIndex = 0;
             this.lblTotalUnits.Text = "Units";
             // 
@@ -143,27 +141,26 @@
             // 
             this.panel6.Controls.Add(this.lblSchedule4);
             this.panel6.Controls.Add(this.lblSubject4);
-            this.panel6.Location = new System.Drawing.Point(21, 428);
-            this.panel6.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.panel6.Location = new System.Drawing.Point(19, 342);
             this.panel6.Name = "panel6";
-            this.panel6.Size = new System.Drawing.Size(370, 85);
+            this.panel6.Size = new System.Drawing.Size(329, 68);
             this.panel6.TabIndex = 9;
             // 
             // lblSchedule4
             // 
             this.lblSchedule4.AutoSize = true;
-            this.lblSchedule4.Location = new System.Drawing.Point(4, 51);
+            this.lblSchedule4.Location = new System.Drawing.Point(4, 41);
             this.lblSchedule4.Name = "lblSchedule4";
-            this.lblSchedule4.Size = new System.Drawing.Size(76, 20);
+            this.lblSchedule4.Size = new System.Drawing.Size(64, 16);
             this.lblSchedule4.TabIndex = 1;
             this.lblSchedule4.Text = "Schedule";
             // 
             // lblSubject4
             // 
             this.lblSubject4.AutoSize = true;
-            this.lblSubject4.Location = new System.Drawing.Point(4, 5);
+            this.lblSubject4.Location = new System.Drawing.Point(4, 4);
             this.lblSubject4.Name = "lblSubject4";
-            this.lblSubject4.Size = new System.Drawing.Size(63, 20);
+            this.lblSubject4.Size = new System.Drawing.Size(52, 16);
             this.lblSubject4.TabIndex = 0;
             this.lblSubject4.Text = "Subject";
             // 
@@ -171,27 +168,26 @@
             // 
             this.panel5.Controls.Add(this.lblSchedule3);
             this.panel5.Controls.Add(this.lblSubject3);
-            this.panel5.Location = new System.Drawing.Point(21, 325);
-            this.panel5.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.panel5.Location = new System.Drawing.Point(19, 260);
             this.panel5.Name = "panel5";
-            this.panel5.Size = new System.Drawing.Size(370, 85);
+            this.panel5.Size = new System.Drawing.Size(329, 68);
             this.panel5.TabIndex = 9;
             // 
             // lblSchedule3
             // 
             this.lblSchedule3.AutoSize = true;
-            this.lblSchedule3.Location = new System.Drawing.Point(4, 51);
+            this.lblSchedule3.Location = new System.Drawing.Point(4, 41);
             this.lblSchedule3.Name = "lblSchedule3";
-            this.lblSchedule3.Size = new System.Drawing.Size(76, 20);
+            this.lblSchedule3.Size = new System.Drawing.Size(64, 16);
             this.lblSchedule3.TabIndex = 1;
             this.lblSchedule3.Text = "Schedule";
             // 
             // lblSubject3
             // 
             this.lblSubject3.AutoSize = true;
-            this.lblSubject3.Location = new System.Drawing.Point(4, 5);
+            this.lblSubject3.Location = new System.Drawing.Point(4, 4);
             this.lblSubject3.Name = "lblSubject3";
-            this.lblSubject3.Size = new System.Drawing.Size(63, 20);
+            this.lblSubject3.Size = new System.Drawing.Size(52, 16);
             this.lblSubject3.TabIndex = 0;
             this.lblSubject3.Text = "Subject";
             // 
@@ -199,27 +195,26 @@
             // 
             this.panel4.Controls.Add(this.lblSchedule2);
             this.panel4.Controls.Add(this.lblSubject2);
-            this.panel4.Location = new System.Drawing.Point(21, 218);
-            this.panel4.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.panel4.Location = new System.Drawing.Point(19, 174);
             this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(370, 85);
+            this.panel4.Size = new System.Drawing.Size(329, 68);
             this.panel4.TabIndex = 9;
             // 
             // lblSchedule2
             // 
             this.lblSchedule2.AutoSize = true;
-            this.lblSchedule2.Location = new System.Drawing.Point(4, 51);
+            this.lblSchedule2.Location = new System.Drawing.Point(4, 41);
             this.lblSchedule2.Name = "lblSchedule2";
-            this.lblSchedule2.Size = new System.Drawing.Size(76, 20);
+            this.lblSchedule2.Size = new System.Drawing.Size(64, 16);
             this.lblSchedule2.TabIndex = 1;
             this.lblSchedule2.Text = "Schedule";
             // 
             // lblSubject2
             // 
             this.lblSubject2.AutoSize = true;
-            this.lblSubject2.Location = new System.Drawing.Point(4, 5);
+            this.lblSubject2.Location = new System.Drawing.Point(4, 4);
             this.lblSubject2.Name = "lblSubject2";
-            this.lblSubject2.Size = new System.Drawing.Size(63, 20);
+            this.lblSubject2.Size = new System.Drawing.Size(52, 16);
             this.lblSubject2.TabIndex = 0;
             this.lblSubject2.Text = "Subject";
             // 
@@ -227,36 +222,35 @@
             // 
             this.panel3.Controls.Add(this.lblSchedule1);
             this.panel3.Controls.Add(this.lblSubject1);
-            this.panel3.Location = new System.Drawing.Point(21, 108);
-            this.panel3.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.panel3.Location = new System.Drawing.Point(19, 86);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(370, 85);
+            this.panel3.Size = new System.Drawing.Size(329, 68);
             this.panel3.TabIndex = 8;
             // 
             // lblSchedule1
             // 
             this.lblSchedule1.AutoSize = true;
-            this.lblSchedule1.Location = new System.Drawing.Point(4, 51);
+            this.lblSchedule1.Location = new System.Drawing.Point(4, 41);
             this.lblSchedule1.Name = "lblSchedule1";
-            this.lblSchedule1.Size = new System.Drawing.Size(76, 20);
+            this.lblSchedule1.Size = new System.Drawing.Size(64, 16);
             this.lblSchedule1.TabIndex = 1;
             this.lblSchedule1.Text = "Schedule";
             // 
             // lblSubject1
             // 
             this.lblSubject1.AutoSize = true;
-            this.lblSubject1.Location = new System.Drawing.Point(4, 5);
+            this.lblSubject1.Location = new System.Drawing.Point(4, 4);
             this.lblSubject1.Name = "lblSubject1";
-            this.lblSubject1.Size = new System.Drawing.Size(63, 20);
+            this.lblSubject1.Size = new System.Drawing.Size(52, 16);
             this.lblSubject1.TabIndex = 0;
             this.lblSubject1.Text = "Subject";
             // 
             // lblSubject
             // 
             this.lblSubject.AutoSize = true;
-            this.lblSubject.Location = new System.Drawing.Point(21, 64);
+            this.lblSubject.Location = new System.Drawing.Point(19, 51);
             this.lblSubject.Name = "lblSubject";
-            this.lblSubject.Size = new System.Drawing.Size(63, 20);
+            this.lblSubject.Size = new System.Drawing.Size(52, 16);
             this.lblSubject.TabIndex = 7;
             this.lblSubject.Text = "Subject";
             // 
@@ -264,18 +258,17 @@
             // 
             this.lblName.AutoSize = true;
             this.lblName.Font = new System.Drawing.Font("Arial Rounded MT Bold", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblName.Location = new System.Drawing.Point(21, 25);
+            this.lblName.Location = new System.Drawing.Point(19, 20);
             this.lblName.Name = "lblName";
-            this.lblName.Size = new System.Drawing.Size(74, 26);
+            this.lblName.Size = new System.Drawing.Size(62, 21);
             this.lblName.TabIndex = 6;
             this.lblName.Text = "Name";
             // 
             // btnReject
             // 
-            this.btnReject.Location = new System.Drawing.Point(209, 611);
-            this.btnReject.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnReject.Location = new System.Drawing.Point(186, 489);
             this.btnReject.Name = "btnReject";
-            this.btnReject.Size = new System.Drawing.Size(182, 56);
+            this.btnReject.Size = new System.Drawing.Size(162, 45);
             this.btnReject.TabIndex = 5;
             this.btnReject.Text = "Reject";
             this.btnReject.UseVisualStyleBackColor = true;
@@ -283,35 +276,33 @@
             // btnApprove
             // 
             this.btnApprove.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.btnApprove.Location = new System.Drawing.Point(21, 611);
-            this.btnApprove.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnApprove.Location = new System.Drawing.Point(19, 489);
             this.btnApprove.Name = "btnApprove";
-            this.btnApprove.Size = new System.Drawing.Size(165, 56);
+            this.btnApprove.Size = new System.Drawing.Size(147, 45);
             this.btnApprove.TabIndex = 4;
             this.btnApprove.Text = "Approve";
             this.btnApprove.UseVisualStyleBackColor = false;
             // 
             // pnlMenu
             // 
+            this.pnlMenu.BackColor = System.Drawing.Color.White;
             this.pnlMenu.Controls.Add(this.btnSetMaxLoad);
             this.pnlMenu.Controls.Add(this.btnAssign);
             this.pnlMenu.Controls.Add(this.btnClear);
             this.pnlMenu.Controls.Add(this.cmbStatus);
             this.pnlMenu.Controls.Add(this.cmbDeparament);
             this.pnlMenu.Controls.Add(this.txtSearch);
-            this.pnlMenu.Location = new System.Drawing.Point(30, 87);
-            this.pnlMenu.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.pnlMenu.Location = new System.Drawing.Point(27, 70);
             this.pnlMenu.Name = "pnlMenu";
-            this.pnlMenu.Size = new System.Drawing.Size(1328, 72);
+            this.pnlMenu.Size = new System.Drawing.Size(1675, 67);
             this.pnlMenu.TabIndex = 8;
             // 
             // btnSetMaxLoad
             // 
             this.btnSetMaxLoad.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSetMaxLoad.Location = new System.Drawing.Point(1123, 13);
-            this.btnSetMaxLoad.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnSetMaxLoad.Location = new System.Drawing.Point(1417, 14);
             this.btnSetMaxLoad.Name = "btnSetMaxLoad";
-            this.btnSetMaxLoad.Size = new System.Drawing.Size(187, 45);
+            this.btnSetMaxLoad.Size = new System.Drawing.Size(166, 36);
             this.btnSetMaxLoad.TabIndex = 6;
             this.btnSetMaxLoad.Text = "Set Max Load";
             this.btnSetMaxLoad.UseVisualStyleBackColor = true;
@@ -321,10 +312,9 @@
             this.btnAssign.BackColor = System.Drawing.Color.RoyalBlue;
             this.btnAssign.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAssign.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
-            this.btnAssign.Location = new System.Drawing.Point(928, 13);
-            this.btnAssign.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnAssign.Location = new System.Drawing.Point(1249, 15);
             this.btnAssign.Name = "btnAssign";
-            this.btnAssign.Size = new System.Drawing.Size(177, 45);
+            this.btnAssign.Size = new System.Drawing.Size(157, 36);
             this.btnAssign.TabIndex = 5;
             this.btnAssign.Text = "+ Assign Load";
             this.btnAssign.UseVisualStyleBackColor = false;
@@ -332,10 +322,9 @@
             // btnClear
             // 
             this.btnClear.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnClear.Location = new System.Drawing.Point(768, 11);
-            this.btnClear.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnClear.Location = new System.Drawing.Point(1135, 15);
             this.btnClear.Name = "btnClear";
-            this.btnClear.Size = new System.Drawing.Size(112, 45);
+            this.btnClear.Size = new System.Drawing.Size(100, 36);
             this.btnClear.TabIndex = 4;
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
@@ -344,42 +333,38 @@
             // 
             this.cmbStatus.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbStatus.FormattingEnabled = true;
-            this.cmbStatus.Location = new System.Drawing.Point(563, 17);
-            this.cmbStatus.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.cmbStatus.Location = new System.Drawing.Point(532, 14);
             this.cmbStatus.Name = "cmbStatus";
-            this.cmbStatus.Size = new System.Drawing.Size(188, 34);
+            this.cmbStatus.Size = new System.Drawing.Size(168, 30);
             this.cmbStatus.TabIndex = 3;
             // 
             // cmbDeparament
             // 
             this.cmbDeparament.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbDeparament.FormattingEnabled = true;
-            this.cmbDeparament.Location = new System.Drawing.Point(369, 17);
-            this.cmbDeparament.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.cmbDeparament.Location = new System.Drawing.Point(351, 14);
             this.cmbDeparament.Name = "cmbDeparament";
-            this.cmbDeparament.Size = new System.Drawing.Size(188, 34);
+            this.cmbDeparament.Size = new System.Drawing.Size(168, 30);
             this.cmbDeparament.TabIndex = 2;
             // 
             // txtSearch
             // 
             this.txtSearch.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtSearch.Location = new System.Drawing.Point(21, 17);
-            this.txtSearch.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.txtSearch.Location = new System.Drawing.Point(19, 14);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(342, 32);
+            this.txtSearch.Size = new System.Drawing.Size(304, 28);
             this.txtSearch.TabIndex = 0;
             // 
             // AdminFacultyLoadingModule
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.pnlMenu);
             this.Controls.Add(this.pnlStudentInfo);
             this.Controls.Add(this.DGList);
             this.Controls.Add(this.lblTitle);
-            this.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.Name = "AdminFacultyLoadingModule";
-            this.Size = new System.Drawing.Size(1397, 910);
+            this.Size = new System.Drawing.Size(1477, 728);
             ((System.ComponentModel.ISupportInitialize)(this.DGList)).EndInit();
             this.pnlStudentInfo.ResumeLayout(false);
             this.pnlStudentInfo.PerformLayout();

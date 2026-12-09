@@ -59,10 +59,9 @@
             // 
             // btnRerunCheck
             // 
-            this.btnRerunCheck.Location = new System.Drawing.Point(200, 574);
-            this.btnRerunCheck.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnRerunCheck.Location = new System.Drawing.Point(178, 459);
             this.btnRerunCheck.Name = "btnRerunCheck";
-            this.btnRerunCheck.Size = new System.Drawing.Size(165, 48);
+            this.btnRerunCheck.Size = new System.Drawing.Size(147, 38);
             this.btnRerunCheck.TabIndex = 17;
             this.btnRerunCheck.Text = "Re-run Check";
             this.btnRerunCheck.UseVisualStyleBackColor = true;
@@ -71,10 +70,9 @@
             // 
             this.btnResolve.BackColor = System.Drawing.Color.RoyalBlue;
             this.btnResolve.ForeColor = System.Drawing.Color.White;
-            this.btnResolve.Location = new System.Drawing.Point(29, 574);
-            this.btnResolve.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnResolve.Location = new System.Drawing.Point(26, 459);
             this.btnResolve.Name = "btnResolve";
-            this.btnResolve.Size = new System.Drawing.Size(164, 48);
+            this.btnResolve.Size = new System.Drawing.Size(146, 38);
             this.btnResolve.TabIndex = 16;
             this.btnResolve.Text = "Resolve";
             this.btnResolve.UseVisualStyleBackColor = false;
@@ -82,9 +80,9 @@
             // lblFormId
             // 
             this.lblFormId.AutoSize = true;
-            this.lblFormId.Location = new System.Drawing.Point(24, 61);
+            this.lblFormId.Location = new System.Drawing.Point(21, 49);
             this.lblFormId.Name = "lblFormId";
-            this.lblFormId.Size = new System.Drawing.Size(163, 22);
+            this.lblFormId.Size = new System.Drawing.Size(137, 18);
             this.lblFormId.TabIndex = 1;
             this.lblFormId.Text = "Number of conflicts";
             // 
@@ -92,9 +90,9 @@
             // 
             this.lblFormTitle.AutoSize = true;
             this.lblFormTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFormTitle.Location = new System.Drawing.Point(25, 18);
+            this.lblFormTitle.Location = new System.Drawing.Point(22, 14);
             this.lblFormTitle.Name = "lblFormTitle";
-            this.lblFormTitle.Size = new System.Drawing.Size(181, 29);
+            this.lblFormTitle.Size = new System.Drawing.Size(153, 25);
             this.lblFormTitle.TabIndex = 0;
             this.lblFormTitle.Text = "Conflict Check";
             // 
@@ -102,10 +100,9 @@
             // 
             this.txtSearch.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtSearch.ForeColor = System.Drawing.Color.Black;
-            this.txtSearch.Location = new System.Drawing.Point(16, 22);
-            this.txtSearch.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.txtSearch.Location = new System.Drawing.Point(14, 18);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(354, 32);
+            this.txtSearch.Size = new System.Drawing.Size(315, 28);
             this.txtSearch.TabIndex = 3;
             // 
             // btnPublish
@@ -114,10 +111,9 @@
             this.btnPublish.FlatAppearance.BorderColor = System.Drawing.Color.Silver;
             this.btnPublish.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPublish.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPublish.Location = new System.Drawing.Point(1288, 16);
-            this.btnPublish.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnPublish.Location = new System.Drawing.Point(1393, 13);
             this.btnPublish.Name = "btnPublish";
-            this.btnPublish.Size = new System.Drawing.Size(182, 46);
+            this.btnPublish.Size = new System.Drawing.Size(162, 37);
             this.btnPublish.TabIndex = 9;
             this.btnPublish.Text = "Publish";
             this.btnPublish.UseVisualStyleBackColor = false;
@@ -125,10 +121,9 @@
             // cboSelectionFilter
             // 
             this.cboSelectionFilter.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cboSelectionFilter.Location = new System.Drawing.Point(376, 22);
-            this.cboSelectionFilter.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.cboSelectionFilter.Location = new System.Drawing.Point(386, 16);
             this.cboSelectionFilter.Name = "cboSelectionFilter";
-            this.cboSelectionFilter.Size = new System.Drawing.Size(175, 34);
+            this.cboSelectionFilter.Size = new System.Drawing.Size(156, 30);
             this.cboSelectionFilter.TabIndex = 4;
             this.cboSelectionFilter.Text = "All selections";
             // 
@@ -136,10 +131,9 @@
             // 
             this.cboFacultyFilter.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboFacultyFilter.FormattingEnabled = true;
-            this.cboFacultyFilter.Location = new System.Drawing.Point(557, 22);
-            this.cboFacultyFilter.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.cboFacultyFilter.Location = new System.Drawing.Point(554, 16);
             this.cboFacultyFilter.Name = "cboFacultyFilter";
-            this.cboFacultyFilter.Size = new System.Drawing.Size(165, 34);
+            this.cboFacultyFilter.Size = new System.Drawing.Size(147, 30);
             this.cboFacultyFilter.TabIndex = 5;
             this.cboFacultyFilter.Text = "All faculty";
             // 
@@ -151,10 +145,9 @@
             this.btnAddClass.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAddClass.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAddClass.ForeColor = System.Drawing.Color.White;
-            this.btnAddClass.Location = new System.Drawing.Point(1100, 16);
-            this.btnAddClass.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.btnAddClass.Location = new System.Drawing.Point(1230, 13);
             this.btnAddClass.Name = "btnAddClass";
-            this.btnAddClass.Size = new System.Drawing.Size(172, 46);
+            this.btnAddClass.Size = new System.Drawing.Size(153, 37);
             this.btnAddClass.TabIndex = 7;
             this.btnAddClass.Text = "+ Add Class";
             this.btnAddClass.UseVisualStyleBackColor = false;
@@ -164,16 +157,14 @@
             this.pnlConflictCheck.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlConflictCheck.BackColor = System.Drawing.Color.White;
-            this.pnlConflictCheck.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlConflictCheck.Controls.Add(this.btnRerunCheck);
             this.pnlConflictCheck.Controls.Add(this.btnResolve);
             this.pnlConflictCheck.Controls.Add(this.lblFormId);
             this.pnlConflictCheck.Controls.Add(this.lblFormTitle);
             this.pnlConflictCheck.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.pnlConflictCheck.Location = new System.Drawing.Point(1015, 181);
-            this.pnlConflictCheck.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.pnlConflictCheck.Location = new System.Drawing.Point(1155, 145);
             this.pnlConflictCheck.Name = "pnlConflictCheck";
-            this.pnlConflictCheck.Size = new System.Drawing.Size(507, 651);
+            this.pnlConflictCheck.Size = new System.Drawing.Size(451, 522);
             this.pnlConflictCheck.TabIndex = 12;
             // 
             // pnlToolbar
@@ -181,7 +172,6 @@
             this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
-            this.pnlToolbar.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlToolbar.Controls.Add(this.cboRoomFilter);
             this.pnlToolbar.Controls.Add(this.cboStatusFilter);
             this.pnlToolbar.Controls.Add(this.txtSearch);
@@ -189,19 +179,17 @@
             this.pnlToolbar.Controls.Add(this.cboSelectionFilter);
             this.pnlToolbar.Controls.Add(this.cboFacultyFilter);
             this.pnlToolbar.Controls.Add(this.btnAddClass);
-            this.pnlToolbar.Location = new System.Drawing.Point(33, 83);
-            this.pnlToolbar.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.pnlToolbar.Location = new System.Drawing.Point(29, 66);
             this.pnlToolbar.Name = "pnlToolbar";
-            this.pnlToolbar.Size = new System.Drawing.Size(1489, 76);
+            this.pnlToolbar.Size = new System.Drawing.Size(1577, 62);
             this.pnlToolbar.TabIndex = 10;
             // 
             // cboRoomFilter
             // 
             this.cboRoomFilter.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cboRoomFilter.Location = new System.Drawing.Point(728, 22);
-            this.cboRoomFilter.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.cboRoomFilter.Location = new System.Drawing.Point(716, 16);
             this.cboRoomFilter.Name = "cboRoomFilter";
-            this.cboRoomFilter.Size = new System.Drawing.Size(175, 34);
+            this.cboRoomFilter.Size = new System.Drawing.Size(156, 30);
             this.cboRoomFilter.TabIndex = 10;
             this.cboRoomFilter.Text = "All rooms";
             // 
@@ -209,10 +197,9 @@
             // 
             this.cboStatusFilter.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboStatusFilter.FormattingEnabled = true;
-            this.cboStatusFilter.Location = new System.Drawing.Point(909, 22);
-            this.cboStatusFilter.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.cboStatusFilter.Location = new System.Drawing.Point(888, 16);
             this.cboStatusFilter.Name = "cboStatusFilter";
-            this.cboStatusFilter.Size = new System.Drawing.Size(173, 34);
+            this.cboStatusFilter.Size = new System.Drawing.Size(154, 30);
             this.cboStatusFilter.TabIndex = 11;
             this.cboStatusFilter.Text = "All statuses";
             // 
@@ -220,18 +207,18 @@
             // 
             this.lblCount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblCount.AutoSize = true;
-            this.lblCount.Location = new System.Drawing.Point(1284, 49);
+            this.lblCount.Location = new System.Drawing.Point(1394, 39);
             this.lblCount.Name = "lblCount";
-            this.lblCount.Size = new System.Drawing.Size(0, 20);
+            this.lblCount.Size = new System.Drawing.Size(0, 16);
             this.lblCount.TabIndex = 9;
             // 
             // lblTitle
             // 
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTitle.Location = new System.Drawing.Point(26, 29);
+            this.lblTitle.Location = new System.Drawing.Point(23, 23);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(194, 40);
+            this.lblTitle.Size = new System.Drawing.Size(164, 36);
             this.lblTitle.TabIndex = 8;
             this.lblTitle.Text = "Schedules";
             // 
@@ -250,11 +237,12 @@
             this.colTime,
             this.colRoom,
             this.colStatus});
-            this.dataGridView1.Location = new System.Drawing.Point(33, 181);
+            this.dataGridView1.Location = new System.Drawing.Point(29, 145);
+            this.dataGridView1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.dataGridView1.Name = "dataGridView1";
             this.dataGridView1.RowHeadersWidth = 62;
             this.dataGridView1.RowTemplate.Height = 28;
-            this.dataGridView1.Size = new System.Drawing.Size(962, 622);
+            this.dataGridView1.Size = new System.Drawing.Size(1108, 498);
             this.dataGridView1.TabIndex = 13;
             // 
             // colCode
@@ -315,15 +303,16 @@
             // 
             // AdminScheduleManagementControl
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.dataGridView1);
             this.Controls.Add(this.pnlConflictCheck);
             this.Controls.Add(this.pnlToolbar);
             this.Controls.Add(this.lblCount);
             this.Controls.Add(this.lblTitle);
+            this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Name = "AdminScheduleManagementControl";
-            this.Size = new System.Drawing.Size(1568, 914);
+            this.Size = new System.Drawing.Size(1647, 731);
             this.pnlConflictCheck.ResumeLayout(false);
             this.pnlConflictCheck.PerformLayout();
             this.pnlToolbar.ResumeLayout(false);

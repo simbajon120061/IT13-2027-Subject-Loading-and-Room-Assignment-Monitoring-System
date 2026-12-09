@@ -1,0 +1,290 @@
+﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+
+namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
+{
+    public partial class AdminReportsControl : UserControl
+    {
+        private readonly UserRepository userRepository = new UserRepository(DbConnectionFactory.Default);
+        private readonly SubjectRepository subjectRepository = new SubjectRepository(DbConnectionFactory.Default);
+        private readonly ScheduleRepository scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
+        private List<ReportRow> reportRows = new List<ReportRow>();
+        private bool loading;
+        private Label lblSummaryTitle;
+        private Label lblFacultyCount;
+        private Label lblTotalUnits;
+        private Label lblWeekHours;
+        private Label lblOverloads;
+
+        public AdminReportsControl()
+        {
+            InitializeComponent();
+            ConfigureControls();
+            Load += AdminReportsControl_Load;
+        }
+
+        private void ConfigureControls()
+        {
+            lblReportType.Text = "Report Summary";
+            CreateSummaryLabels();
+            cmbPerFaculty.Items.Add("Per Faculty");
+            cmbPerFaculty.SelectedIndex = 0;
+            cmbPerFaculty.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox2.DropDownStyle = ComboBoxStyle.DropDownList;
+            btnGenerateReport.Click += (sender, e) => LoadReport();
+            btnExportExcel.Click += (sender, e) => ExportExcel();
+            btnExportPDF.Click += (sender, e) => ExportPdf();
+            comboBox2.SelectedIndexChanged += (sender, e) =>
+            {
+                if (!loading && IsHandleCreated) LoadReport();
+            };
+
+            dataGridView1.AutoGenerateColumns = false;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.RowHeadersVisible = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            colFacullty.DataPropertyName = "Faculty";
+            colDepartment.DataPropertyName = "Department";
+            colSubjects.DataPropertyName = "Subjects";
+            colUnits.DataPropertyName = "Units";
+            colHours.DataPropertyName = "Hours";
+            colMaxUnits.DataPropertyName = "MaxUnits";
+            colStatus.DataPropertyName = "Status";
+        }
+
+        private void CreateSummaryLabels()
+        {
+            lblSummaryTitle = CreateSummaryLabel("Faculty Loading Summary", true, 52);
+            lblFacultyCount = CreateSummaryLabel("Faculty: 0", false, 105);
+            lblTotalUnits = CreateSummaryLabel("Total Units: 0.0", false, 145);
+            lblWeekHours = CreateSummaryLabel("Week Hours: 0.0", false, 185);
+            lblOverloads = CreateSummaryLabel("Overloads: 0", false, 225);
+        }
+
+        private Label CreateSummaryLabel(string text, bool title, int top)
+        {
+            var label = new Label
+            {
+                AutoSize = true,
+                Text = text,
+                Location = new System.Drawing.Point(20, top),
+                Font = new System.Drawing.Font("Microsoft Sans Serif", title ? 12F : 10F,
+                    title ? System.Drawing.FontStyle.Bold : System.Drawing.FontStyle.Regular)
+            };
+            panel1.Controls.Add(label);
+            return label;
+        }
+
+        private void AdminReportsControl_Load(object sender, EventArgs e)
+        {
+            try
+            {
+                loading = true;
+                List<User> faculty = userRepository.Search("", UserRole.Faculty, null);
+                comboBox2.Items.Clear();
+                comboBox2.Items.Add("All Departments");
+                foreach (string department in faculty.Select(user => user.DepartmentName)
+                    .Where(department => !string.IsNullOrWhiteSpace(department))
+                    .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(department => department))
+                    comboBox2.Items.Add(department);
+                comboBox2.SelectedIndex = 0;
+                loading = false;
+                LoadReport();
+            }
+            catch (Exception ex)
+            {
+                loading = false;
+                ShowReportError(ex);
+            }
+        }
+
+        private void LoadReport()
+        {
+            try
+            {
+                List<User> faculty = userRepository.Search("", UserRole.Faculty, null);
+                List<Subject> subjects = subjectRepository.Search("", "", "", "");
+                List<Schedule> schedules = scheduleRepository.GetAll();
+                Dictionary<int, Subject> subjectById = subjects.ToDictionary(subject => subject.SubjectId);
+                string department = Convert.ToString(comboBox2.SelectedItem);
+                if (string.IsNullOrWhiteSpace(department) || department == "All Departments") department = "";
+
+                reportRows = faculty
+                    .Where(user => string.IsNullOrEmpty(department) ||
+                                   string.Equals(user.DepartmentName, department, StringComparison.OrdinalIgnoreCase))
+                    .Select(user => CreateReportRow(user, schedules, subjectById))
+                    .OrderBy(row => row.Faculty)
+                    .ToList();
+
+                dataGridView1.DataSource = null;
+                dataGridView1.DataSource = reportRows;
+                int totalClasses = schedules.Count(schedule => reportRows.Any(row => row.FacultyId == schedule.FacultyId));
+                decimal totalUnits = reportRows.Sum(row => row.UnitValue);
+                double totalHours = reportRows.Sum(row => Convert.ToDouble(row.Hours));
+                int overloads = reportRows.Count(row => row.Status == "Conflict");
+                lblSummaryTitle.Text = string.IsNullOrEmpty(department)
+                    ? "All Departments" : department + " Summary";
+                lblFacultyCount.Text = "Faculty: " + reportRows.Count;
+                lblTotalUnits.Text = "Total Units: " + totalUnits.ToString("0.0");
+                lblWeekHours.Text = "Week Hours: " + totalHours.ToString("0.0");
+                lblOverloads.Text = "Overloads: " + overloads;
+                lblFacultyLoadingReport.Text = "Faculty Loading Report" +
+                    (string.IsNullOrEmpty(department) ? " - All Departments" : " - " + department);
+                lblFacultyLoadingReportResult.Text = string.Format(
+                    "Generated {0:G} | Faculty: {1} | Classes: {2} | Total units: {3:0.0} | Filter: {4}",
+                    DateTime.Now, reportRows.Count, totalClasses, totalUnits,
+                    string.IsNullOrEmpty(department) ? "All Departments" : department);
+            }
+            catch (Exception ex)
+            {
+                ShowReportError(ex);
+            }
+        }
+
+        private static ReportRow CreateReportRow(User user, List<Schedule> schedules, Dictionary<int, Subject> subjectById)
+        {
+            List<Schedule> facultySchedules = schedules.Where(schedule => schedule.FacultyId == user.UserId).ToList();
+            decimal units = facultySchedules.Sum(schedule =>
+                subjectById.ContainsKey(schedule.SubjectId) ? subjectById[schedule.SubjectId].Units : 0);
+            double hours = facultySchedules.Sum(schedule =>
+                Math.Max(0, (schedule.EndTime - schedule.StartTime).TotalHours) *
+                Math.Max(1, schedule.DayTokens().Count()));
+            bool hasConflict = facultySchedules.Any(schedule => schedule.StatusText == "Conflict");
+            return new ReportRow
+            {
+                FacultyId = user.UserId,
+                Faculty = user.FullName,
+                Department = string.IsNullOrWhiteSpace(user.DepartmentName) ? "Unassigned" : user.DepartmentName,
+                Subjects = facultySchedules.Select(schedule => schedule.SubjectId).Distinct().Count(),
+                UnitValue = units,
+                Units = units.ToString("0.0"),
+                Hours = hours.ToString("0.0"),
+                MaxUnits = "Not set",
+                Status = hasConflict ? "Conflict" : facultySchedules.Count == 0 ? "No Classes" : "Active"
+            };
+        }
+
+        private void ExportExcel()
+        {
+            if (!EnsureRowsForExport()) return;
+            using (var dialog = new SaveFileDialog { Filter = "Excel Workbook (*.xls)|*.xls", FileName = "FacultyLoadingReport.xls" })
+            {
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                var html = new StringBuilder();
+                html.Append("<html><head><meta charset='utf-8'></head><body>");
+                html.Append("<h2>").Append(HtmlEncode(lblFacultyLoadingReport.Text)).Append("</h2>");
+                html.Append("<p>").Append(HtmlEncode(lblFacultyLoadingReportResult.Text)).Append("</p>");
+                html.Append("<table border='1'><tr><th>Faculty</th><th>Department</th><th>Subjects</th><th>Units</th><th>Hours/week</th><th>Max Units</th><th>Status</th></tr>");
+                foreach (ReportRow row in reportRows)
+                    html.Append("<tr><td>").Append(HtmlEncode(row.Faculty)).Append("</td><td>")
+                        .Append(HtmlEncode(row.Department)).Append("</td><td>").Append(row.Subjects)
+                        .Append("</td><td>").Append(row.Units).Append("</td><td>").Append(row.Hours)
+                        .Append("</td><td>").Append(row.MaxUnits).Append("</td><td>").Append(row.Status).Append("</td></tr>");
+                html.Append("</table></body></html>");
+                File.WriteAllText(dialog.FileName, html.ToString(), Encoding.UTF8);
+                MessageBox.Show("Excel report exported successfully.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void ExportPdf()
+        {
+            if (!EnsureRowsForExport()) return;
+            using (var dialog = new SaveFileDialog { Filter = "PDF document (*.pdf)|*.pdf", FileName = "FacultyLoadingReport.pdf" })
+            {
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                List<string> lines = new List<string>
+                {
+                    lblFacultyLoadingReport.Text,
+                    lblFacultyLoadingReportResult.Text,
+                    "",
+                    "Faculty | Department | Subjects | Units | Hours/week | Status"
+                };
+                lines.AddRange(reportRows.Select(row => string.Format("{0} | {1} | {2} | {3} | {4} | {5}",
+                    row.Faculty, row.Department, row.Subjects, row.Units, row.Hours, row.Status)));
+                File.WriteAllBytes(dialog.FileName, CreatePdf(lines));
+                MessageBox.Show("PDF report exported successfully.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private bool EnsureRowsForExport()
+        {
+            if (reportRows.Count > 0) return true;
+            MessageBox.Show("Generate a report before exporting.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return false;
+        }
+
+        private static string HtmlEncode(string value)
+        {
+            return (value ?? "").Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;")
+                .Replace("\"", "&quot;");
+        }
+
+        private static byte[] CreatePdf(List<string> lines)
+        {
+            var content = new StringBuilder("BT /F1 11 Tf 40 760 Td ");
+            int line = 0;
+            foreach (string value in lines.Take(48))
+            {
+                if (line > 0) content.Append("0 -15 Td ");
+                content.Append("(").Append(EscapePdf(value)).Append(") Tj ");
+                line++;
+            }
+            content.Append("ET");
+            string stream = content.ToString();
+            string[] objects =
+            {
+                "<< /Type /Catalog /Pages 2 0 R >>",
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+                "<< /Length " + Encoding.ASCII.GetByteCount(stream) + " >>\nstream\n" + stream + "\nendstream"
+            };
+            var pdf = new StringBuilder("%PDF-1.4\n");
+            var offsets = new List<int> { 0 };
+            foreach (string obj in objects)
+            {
+                offsets.Add(Encoding.ASCII.GetByteCount(pdf.ToString()));
+                pdf.Append(offsets.Count - 1).Append(" 0 obj\n").Append(obj).Append("\nendobj\n");
+            }
+            int xref = Encoding.ASCII.GetByteCount(pdf.ToString());
+            pdf.Append("xref\n0 6\n0000000000 65535 f \n");
+            for (int i = 1; i < offsets.Count; i++) pdf.Append(offsets[i].ToString("D10")).Append(" 00000 n \n");
+            pdf.Append("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n").Append(xref).Append("\n%%EOF");
+            return Encoding.ASCII.GetBytes(pdf.ToString());
+        }
+
+        private static string EscapePdf(string value)
+        {
+            return new string((value ?? "").Where(character => character >= 32 && character <= 126).ToArray())
+                .Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
+        }
+
+        private void ShowReportError(Exception ex)
+        {
+            lblFacultyLoadingReportResult.Text = "Unable to generate report: " + ex.Message;
+            dataGridView1.DataSource = null;
+            reportRows.Clear();
+        }
+
+        private sealed class ReportRow
+        {
+            public int FacultyId { get; set; }
+            public string Faculty { get; set; }
+            public string Department { get; set; }
+            public int Subjects { get; set; }
+            public decimal UnitValue { get; set; }
+            public string Units { get; set; }
+            public string Hours { get; set; }
+            public string MaxUnits { get; set; }
+            public string Status { get; set; }
+        }
+    }
+}

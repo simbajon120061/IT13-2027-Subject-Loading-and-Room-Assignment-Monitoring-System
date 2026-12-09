@@ -80,7 +80,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 case "Request Schedule Change": page = new FacultyRequestChangeControl(); break;
                 case "Subject Loading": page = new RegistrarSubjectLoadingControl(); break;
                 case "Room Assignment": page = new RegistrarRoomAssignmentControl(); break;
-                case "Reports": page = new RegistrarReportsControl(); break;
+                case "Reports": page = new AdminReportsControl(); break;
                 default: page = new PlaceholderControl(name); break;   // replace as each module is built
             }
             page.Dock = DockStyle.Fill;
