@@ -17,6 +17,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }
         public string Room { get; set; }
+        public int ExpectedEnrollment { get; set; }
         public string Status { get; set; }
 
         public string DisplayId { get { return "CLS-" + ScheduleId.ToString("000"); } }
@@ -34,6 +35,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         {
             if (other == null || EndTime <= other.StartTime || StartTime >= other.EndTime) return false;
             return DayTokens().Intersect(other.DayTokens(), StringComparer.OrdinalIgnoreCase).Any();
+        }
+
+        public TimeSlot GetTimeSlot()
+        {
+            return new TimeSlot { Days = Days, StartTime = StartTime, EndTime = EndTime };
         }
     }
 
