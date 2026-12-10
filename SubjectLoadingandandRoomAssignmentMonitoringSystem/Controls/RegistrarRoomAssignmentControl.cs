@@ -35,6 +35,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnAssignRoom.Click += (sender, e) => AssignRoom();
             btnViewRequests.Click += btnViewRequests_Click;
             Load += (sender, e) => LoadData();
+            Load += (sender, e) => LayoutPage();
+            SizeChanged += (sender, e) => LayoutPage();
         }
 
         private void ConfigureControls()
@@ -69,6 +71,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboRoom.DisplayMember = "Name";
             btnAssignRoom.Enabled = false;
             lblPendingRequests.Text = "Pending requests: 0";
+            StyleControls();
         }
 
         private static void AddColumn(DataGridView grid, string property, string header, float weight)
@@ -248,6 +251,157 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             using (var dialog = new RequestReviewDialog(requestRepository, scheduleRepository))
                 dialog.ShowDialog(FindForm());
             LoadData();
+        }
+
+        private static void StyleGrid(DataGridView g, int rowHeight)
+        {
+            g.BackgroundColor = Color.White;
+            g.BorderStyle = BorderStyle.FixedSingle;
+            g.GridColor = Color.FromArgb(229, 231, 235);
+            g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            g.EnableHeadersVisualStyles = false;
+            g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            g.ColumnHeadersHeight = rowHeight - 2;
+            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+
+            g.RowTemplate.Height = rowHeight;
+            g.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            g.DefaultCellStyle.BackColor = Color.White;
+            g.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            g.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            g.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+        }
+
+        private void StyleControls()
+        {
+            StyleGrid(dgvSchedules, 44);
+            StyleGrid(dgvAvailableRooms, 36);
+
+            // Status colors: green = Published, red = Conflict, gray = Draft
+            dgvSchedules.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value == null) return;
+                if (dgvSchedules.Columns[e.ColumnIndex].HeaderText != "Status") return;
+                string status = Convert.ToString(e.Value);
+                Color c = status == "Published" ? Color.FromArgb(22, 163, 74)
+                        : status == "Conflict" ? Color.FromArgb(220, 38, 38)
+                        : Color.FromArgb(107, 114, 128);
+                e.CellStyle.ForeColor = c;
+                e.CellStyle.SelectionForeColor = c;
+                e.CellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+            };
+
+            foreach (ComboBox c in new[] { cboSectionFilter, cboFacultyFilter, cboDayFilter, cboRoom })
+                c.Font = new Font("Segoe UI", 9.5F);
+            chkUnassignedOnly.Font = new Font("Segoe UI", 9.5F);
+
+            foreach (Button b in new[] { btnClear, btnCheckConflicts, btnAssignRoom, btnViewRequests })
+            {
+                b.AutoSize = false;
+                b.Size = new Size(b == btnCheckConflicts || b == btnViewRequests ? 120 : 100, 32);
+                b.Font = new Font("Segoe UI", 9F);
+                b.Cursor = Cursors.Hand;
+            }
+
+            lblSelectedClass.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            lblSelectedClass.ForeColor = Color.FromArgb(24, 39, 61);
+            lblSelectedSlot.Font = new Font("Segoe UI", 9F);
+            lblSelectedSlot.ForeColor = Color.FromArgb(107, 114, 128);
+            lblPendingRequests.Font = new Font("Segoe UI Semibold", 9.5F);
+            lblPendingRequests.ForeColor = Color.FromArgb(24, 39, 61);
+        }
+
+        private void LayoutPage()
+        {
+            const int rightMargin = 24;
+
+            // ---- Toolbar: filters on the left, buttons on the right ----
+            Control bar = btnClear.Parent;
+            if (bar != null)
+            {
+                if (bar.Parent == this) bar.Width = ClientSize.Width - bar.Left - rightMargin;
+
+                cboSectionFilter.Width = 150;
+                cboFacultyFilter.Width = 170;
+                cboDayFilter.Width = 120;
+                int x = 16;
+                foreach (Control c in new Control[] { cboSectionFilter, cboFacultyFilter, cboDayFilter, chkUnassignedOnly })
+                {
+                    c.Location = new Point(x, (bar.ClientSize.Height - c.Height) / 2);
+                    x = c.Right + 10;
+                }
+
+                int top = (bar.ClientSize.Height - btnCheckConflicts.Height) / 2;
+                btnCheckConflicts.Location = new Point(bar.ClientSize.Width - 14 - btnCheckConflicts.Width, top);
+                btnClear.Location = new Point(btnCheckConflicts.Left - 8 - btnClear.Width, top);
+                btnCheckConflicts.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                btnClear.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            }
+
+            // ---- Right panel: leave a gap to the window edge ----
+            Control panel = lblSelectedClass.Parent;
+            if (panel == null) return;
+            if (panel.Parent == this && dgvSchedules.Parent == this)
+            {
+                const int panelWidth = 340;
+                int height = Math.Max(300, ClientSize.Height - panel.Top - 16);
+                panel.SetBounds(ClientSize.Width - rightMargin - panelWidth, panel.Top, panelWidth, height);
+                dgvSchedules.SetBounds(dgvSchedules.Left, dgvSchedules.Top,
+                    panel.Left - 16 - dgvSchedules.Left, height);
+            }
+
+            // ---- Panel content: 20px padding on both sides ----
+            const int px = 20;
+            int width = Math.Max(150, panel.ClientSize.Width - px * 2);
+            int y = 16;
+
+            lblSelectedClass.AutoSize = false;
+            lblSelectedClass.SetBounds(px, y, width, 28);
+            y = lblSelectedClass.Bottom + 2;
+
+            lblSelectedSlot.AutoSize = false;
+            lblSelectedSlot.SetBounds(px, y, width, 40);        // wraps to 2 lines
+            y = lblSelectedSlot.Bottom + 12;
+
+            Label roomsCaption = panel.Controls.OfType<Label>().FirstOrDefault(l => l.Text.StartsWith("Available rooms"));
+            if (roomsCaption != null)
+            {
+                roomsCaption.AutoSize = true;
+                roomsCaption.Font = new Font("Segoe UI Semibold", 9.5F);
+                roomsCaption.ForeColor = Color.FromArgb(24, 39, 61);
+                roomsCaption.Location = new Point(px, y);
+                y = roomsCaption.Bottom + 6;
+            }
+            dgvAvailableRooms.SetBounds(px, y, width, 150);
+            y = dgvAvailableRooms.Bottom + 16;
+
+            Label assignCaption = panel.Controls.OfType<Label>().FirstOrDefault(l => l.Text == "Assign Room");
+            if (assignCaption != null)
+            {
+                assignCaption.AutoSize = true;
+                assignCaption.Font = new Font("Segoe UI Semibold", 9.5F);
+                assignCaption.ForeColor = Color.FromArgb(24, 39, 61);
+                assignCaption.Location = new Point(px, y);
+                y = assignCaption.Bottom + 6;
+            }
+            cboRoom.SetBounds(px, y, width, cboRoom.Height);
+            y = cboRoom.Bottom + 16;
+
+            btnAssignRoom.Location = new Point(px, y);
+            btnViewRequests.Location = new Point(btnAssignRoom.Right + 8, y);
+            y = btnAssignRoom.Bottom + 16;
+
+            lblPendingRequests.AutoSize = true;
+            lblPendingRequests.Location = new Point(px, y);
         }
 
         private sealed class AvailableRoomRow

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using System.Runtime.InteropServices;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -30,6 +31,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnAssignSubject.Click += (sender, e) => AssignLoad();
             btnSetMaxLoad.Click += (sender, e) => SetMaxLoad();
             Load += (sender, e) => LoadData();
+            Load += (sender, e) => LayoutPage();
+            SizeChanged += (sender, e) => LayoutPage();
+            dgvFacultyLoad.SelectionChanged += (sender, e) => SyncFaculty();
         }
 
         private void ConfigureControls()
@@ -55,6 +59,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblFormSubtitle.Text = "Creates a class assignment using Admin subjects, rooms, rules, and load limits.";
             lblLoadResult.Text = "Only active subjects and faculty can be scheduled.";
             btnApproveOverload.Visible = false;
+
+            StyleGrid();
+            StyleControls();
+            SetHint(txtSearch, "Search faculty or class...");
         }
 
         private void AddColumn(string property, string header, float weight)
@@ -185,6 +193,160 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             BindRows();
         }
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+
+        private static void SetHint(TextBox box, string text)
+        {
+            if (box.IsHandleCreated) SendMessage(box.Handle, 0x1501, 1, text);
+            else box.HandleCreated += (s, e) => SendMessage(box.Handle, 0x1501, 1, text);
+        }
+
+        private void StyleGrid()
+        {
+            DataGridView g = dgvFacultyLoad;
+            g.BackgroundColor = Color.White;
+            g.BorderStyle = BorderStyle.FixedSingle;
+            g.GridColor = Color.FromArgb(229, 231, 235);
+            g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            g.EnableHeadersVisualStyles = false;
+            g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            g.ColumnHeadersHeight = 42;
+            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+
+            g.RowTemplate.Height = 44;
+            g.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            g.DefaultCellStyle.BackColor = Color.White;
+            g.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            g.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            g.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+
+            // Status colors: green = Within limit, red = Overload/Conflict, gray = No classes
+            g.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value == null) return;
+                if (g.Columns[e.ColumnIndex].HeaderText != "Status") return;
+                string status = Convert.ToString(e.Value);
+                Color c = status == "Within limit" ? Color.FromArgb(22, 163, 74)
+                        : (status == "Overload" || status == "Conflict") ? Color.FromArgb(220, 38, 38)
+                        : Color.FromArgb(107, 114, 128);
+                e.CellStyle.ForeColor = c;
+                e.CellStyle.SelectionForeColor = c;
+                e.CellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+            };
+        }
+
+        private void StyleControls()
+        {
+            // Same font for the search box and both filters
+            foreach (Control c in new Control[] { txtSearch, cboDepartmentFilter, cboStatusFilter, cboFaculty })
+                c.Font = new Font("Segoe UI", 9.5F);
+
+            // Same size for every button
+            foreach (Button b in new[] { btnClear, btnSetMaxLoad, btnAssignSubject })
+            {
+                b.AutoSize = false;
+                b.Size = new Size(100, 32);
+                b.Font = new Font("Segoe UI", 9F);
+                b.Cursor = Cursors.Hand;
+            }
+
+            lblFormTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            lblFormTitle.ForeColor = Color.FromArgb(24, 39, 61);
+            lblFormSubtitle.Font = new Font("Segoe UI", 9F);
+            lblFormSubtitle.ForeColor = Color.FromArgb(107, 114, 128);
+            lblLoadResult.Font = new Font("Segoe UI", 9F);
+            lblLoadResult.ForeColor = Color.FromArgb(107, 114, 128);
+        }
+
+        private void LayoutPage()
+        {
+            // ---- Toolbar ----
+            Control bar = btnClear.Parent;
+            if (bar != null)
+            {
+                txtSearch.Width = 260;
+                cboDepartmentFilter.Width = 150;
+                cboStatusFilter.Width = 140;
+
+                int x = 16;
+                foreach (Control c in new Control[] { txtSearch, cboDepartmentFilter, cboStatusFilter })
+                {
+                    c.Location = new Point(x, (bar.ClientSize.Height - c.Height) / 2);
+                    x = c.Right + 10;
+                }
+
+                int top = (bar.ClientSize.Height - btnSetMaxLoad.Height) / 2;
+                btnSetMaxLoad.Location = new Point(bar.ClientSize.Width - 14 - btnSetMaxLoad.Width, top);
+                btnClear.Location = new Point(btnSetMaxLoad.Left - 8 - btnClear.Width, top);
+                btnSetMaxLoad.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                btnClear.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            }
+
+            // ---- Assign panel ----
+            Control host = lblFormTitle.Parent;
+            if (host == null) return;
+            const int px = 20;
+            int width = Math.Max(150, host.ClientSize.Width - px * 2);
+
+            // Captions of the hidden Subject / Section / Units controls
+            foreach (Label l in host.Controls.OfType<Label>())
+                if (l.Text == "Subject" || l.Text == "Section" || l.Text == "Units") l.Visible = false;
+
+            int y = 16;
+            lblFormTitle.AutoSize = false;
+            lblFormTitle.SetBounds(px, y, width, 30);
+            y = lblFormTitle.Bottom + 2;
+
+            lblFormSubtitle.Text = "Assign a class using Admin subjects, rooms and load rules.";
+            lblFormSubtitle.AutoSize = false;
+            lblFormSubtitle.SetBounds(px, y, width, 40);       // wraps onto 2 lines if needed
+            y = lblFormSubtitle.Bottom + 14;
+
+            Label facultyCaption = host.Controls.OfType<Label>().FirstOrDefault(l => l.Text == "Faculty");
+            if (facultyCaption != null)
+            {
+                facultyCaption.AutoSize = true;
+                facultyCaption.Font = new Font("Segoe UI", 9F);
+                facultyCaption.ForeColor = Color.FromArgb(107, 114, 128);
+                facultyCaption.Location = new Point(px, y);
+                y = facultyCaption.Bottom + 4;
+            }
+            cboFaculty.SetBounds(px, y, width, cboFaculty.Height);
+            y = cboFaculty.Bottom + 14;
+
+            lblLoadResult.AutoSize = false;
+            lblLoadResult.SetBounds(px, y, width, 36);
+            y = lblLoadResult.Bottom + 12;
+
+            btnAssignSubject.Location = new Point(px, y);
+            Button cancel = host.Controls.OfType<Button>().FirstOrDefault(b => b.Text == "Cancel");
+            if (cancel != null)
+            {
+                cancel.AutoSize = false;
+                cancel.Size = new Size(100, 32);
+                cancel.Font = new Font("Segoe UI", 9F);
+                cancel.Location = new Point(btnAssignSubject.Right + 8, y);
+            }
+        }
+
+        private void SyncFaculty()
+        {
+            var row = dgvFacultyLoad.CurrentRow == null ? null : dgvFacultyLoad.CurrentRow.DataBoundItem as FacultyLoadRow;
+            var list = cboFaculty.DataSource as List<User>;
+            if (row == null || list == null) return;
+            User match = list.FirstOrDefault(u => u.UserId == row.User.UserId);
+            if (match != null) cboFaculty.SelectedItem = match;
+        }
         private sealed class FacultyLoadRow
         {
             public User User { get; private set; }

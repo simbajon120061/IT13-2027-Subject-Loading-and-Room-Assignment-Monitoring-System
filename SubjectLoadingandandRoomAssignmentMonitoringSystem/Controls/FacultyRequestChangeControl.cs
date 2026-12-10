@@ -22,11 +22,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             InitializeComponent();
             ConfigureControls();
+            StyleControls();
             btnSubmit.Click += btnSubmit_Click;
             btnCancel.Click += (sender, e) => ClearForm();
             cboClass.SelectedIndexChanged += (sender, e) => LoadSelectedSchedule();
             cboChangeType.SelectedIndexChanged += (sender, e) => UpdateChangeInputs();
             Load += FacultyRequestChangeControl_Load;
+            Load += (sender, e) => LayoutPage();
+            SizeChanged += (sender, e) => LayoutPage();
         }
 
         public void SelectSchedule(int scheduleId)
@@ -219,6 +222,173 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             txtReason.Clear();
             if (cboClass.Items.Count > 0) cboClass.SelectedIndex = 0;
             if (cboChangeType.Items.Count > 0) cboChangeType.SelectedIndex = 0;
+        }
+
+        private void StyleControls()
+        {
+            DataGridView g = dgvRequests;
+            g.BackgroundColor = Color.White;
+            g.BorderStyle = BorderStyle.FixedSingle;
+            g.GridColor = Color.FromArgb(229, 231, 235);
+            g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            g.EnableHeadersVisualStyles = false;
+            g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            g.ColumnHeadersHeight = 42;
+            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+
+            g.RowTemplate.Height = 44;
+            g.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            g.DefaultCellStyle.BackColor = Color.White;
+            g.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            g.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            g.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+
+            // Status colors: green = Approved, red = Rejected, amber = Pending
+            g.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value == null) return;
+                if (g.Columns[e.ColumnIndex].HeaderText != "Status") return;
+                string status = Convert.ToString(e.Value);
+                Color c = status == "Approved" ? Color.FromArgb(22, 163, 74)
+                        : status == "Rejected" ? Color.FromArgb(220, 38, 38)
+                        : Color.FromArgb(217, 119, 6);
+                e.CellStyle.ForeColor = c;
+                e.CellStyle.SelectionForeColor = c;
+                e.CellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+            };
+
+            foreach (Control c in new Control[] { cboClass, cboChangeType, cboPreferredRoom,
+        cboPreferredDay, dtpStartTime, dtpEndTime, txtReason })
+                c.Font = new Font("Segoe UI", 9.5F);
+
+            // Submit = main action (blue), Cancel = plain
+            btnSubmit.AutoSize = false;
+            btnSubmit.Size = new Size(130, 34);
+            btnSubmit.Text = "Submit Request";
+            btnSubmit.Font = new Font("Segoe UI", 9.5F);
+            btnSubmit.FlatStyle = FlatStyle.Flat;
+            btnSubmit.BackColor = Color.FromArgb(47, 111, 220);
+            btnSubmit.ForeColor = Color.White;
+            btnSubmit.FlatAppearance.BorderSize = 0;
+            btnSubmit.Cursor = Cursors.Hand;
+
+            btnCancel.AutoSize = false;
+            btnCancel.Size = new Size(100, 34);
+            btnCancel.Font = new Font("Segoe UI", 9.5F);
+            btnCancel.Cursor = Cursors.Hand;
+
+            lblSubtitle.Font = new Font("Segoe UI", 9.5F);
+            lblSubtitle.ForeColor = Color.FromArgb(107, 114, 128);
+        }
+
+        private void LayoutPage()
+        {
+            const int rightMargin = 24;
+            Control panel = btnSubmit.Parent;
+            if (panel == null) return;
+
+            // ---- Move the form panel in from the window edge; the grid shrinks to match ----
+            if (panel.Parent == this && dgvRequests.Parent == this)
+            {
+                const int panelWidth = 380;
+                int height = Math.Max(300, ClientSize.Height - panel.Top - 16);
+                panel.SetBounds(ClientSize.Width - rightMargin - panelWidth, panel.Top, panelWidth, height);
+                dgvRequests.SetBounds(dgvRequests.Left, dgvRequests.Top,
+                    panel.Left - 16 - dgvRequests.Left, height);
+            }
+
+            // ---- Panel content ----
+            const int px = 20;
+            const int gap = 10;
+            int width = Math.Max(240, panel.ClientSize.Width - px * 2);
+            int half = (width - gap) / 2;
+            int third = (width - gap * 2) / 3;
+
+            Func<string, Label> cap = text =>
+                panel.Controls.OfType<Label>().FirstOrDefault(l => l.Text.StartsWith(text, StringComparison.OrdinalIgnoreCase));
+
+            Action<Label> styleCap = l =>
+            {
+                if (l == null) return;
+                l.AutoSize = true;
+                l.Font = new Font("Segoe UI", 9F);
+                l.ForeColor = Color.FromArgb(107, 114, 128);
+            };
+
+            int y = 16;
+
+            Label title = cap("New request");
+            if (title != null)
+            {
+                title.AutoSize = false;
+                title.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+                title.ForeColor = Color.FromArgb(24, 39, 61);
+                title.SetBounds(px, y, width, 28);
+                y = title.Bottom + 2;
+            }
+            Label note = cap("Fields marked");
+            if (note != null)
+            {
+                note.AutoSize = false;
+                note.Font = new Font("Segoe UI", 9F);
+                note.ForeColor = Color.FromArgb(107, 114, 128);
+                note.SetBounds(px, y, width, 22);
+                y = note.Bottom + 14;
+            }
+
+            // Class (full width)
+            Label lc = cap("Class");
+            styleCap(lc);
+            if (lc != null) { lc.Location = new Point(px, y); y = lc.Bottom + 4; }
+            cboClass.SetBounds(px, y, width, cboClass.Height);
+            y = cboClass.Bottom + 14;
+
+            // Change type | Preferred room
+            Label lt = cap("Change type");
+            Label lr = cap("Preferred room");
+            styleCap(lt); styleCap(lr);
+            if (lt != null) lt.Location = new Point(px, y);
+            if (lr != null) lr.Location = new Point(px + half + gap, y);
+            y = (lt != null ? lt.Bottom : y) + 4;
+            cboChangeType.SetBounds(px, y, half, cboChangeType.Height);
+            cboPreferredRoom.SetBounds(px + half + gap, y, half, cboPreferredRoom.Height);
+            y = cboChangeType.Bottom + 14;
+
+            // Preferred day | Start | End
+            Label ld = cap("Preferred Day");
+            Label ls = cap("Start");
+            Label le = cap("End");
+            styleCap(ld); styleCap(ls); styleCap(le);
+            int x2 = px + third + gap;
+            int x3 = px + (third + gap) * 2;
+            if (ld != null) ld.Location = new Point(px, y);
+            if (ls != null) ls.Location = new Point(x2, y);
+            if (le != null) le.Location = new Point(x3, y);
+            y = (ld != null ? ld.Bottom : y) + 4;
+            cboPreferredDay.SetBounds(px, y, third, cboPreferredDay.Height);
+            dtpStartTime.SetBounds(x2, y, third, dtpStartTime.Height);
+            dtpEndTime.SetBounds(x3, y, third, dtpEndTime.Height);
+            y = cboPreferredDay.Bottom + 14;
+
+            // Reason (full width, taller)
+            Label lreason = cap("Reason");
+            styleCap(lreason);
+            if (lreason != null) { lreason.Location = new Point(px, y); y = lreason.Bottom + 4; }
+            txtReason.SetBounds(px, y, width, 110);
+            y = txtReason.Bottom + 18;
+
+            // Buttons
+            btnSubmit.Location = new Point(px, y);
+            btnCancel.Location = new Point(btnSubmit.Right + 8, y);
         }
 
         private sealed class ClassChoice
