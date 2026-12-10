@@ -5,6 +5,7 @@
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{F55854DC-3DE5-4FEC-B30B-BD5889EBD757}</ProjectGuid>
+    <ProjectTypeGuids>{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
     <OutputType>WinExe</OutputType>
     <RootNamespace>SubjectLoadingandandRoomAssignmentMonitoringSystem</RootNamespace>
     <AssemblyName>SubjectLoadingandandRoomAssignmentMonitoringSystem</AssemblyName>
