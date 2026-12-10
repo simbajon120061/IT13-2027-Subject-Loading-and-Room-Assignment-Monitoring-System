@@ -592,9 +592,41 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 CREATE TABLE dbo.FacultyLoadLimits
                 (
                     FacultyId INT NOT NULL PRIMARY KEY,
-                    MaxUnits INT NOT NULL
-                )", connection))
+                    MaxUnits INT NOT NULL,
+                    OverloadApproved BIT NOT NULL DEFAULT 0,
+                    CONSTRAINT FK_FacultyLoadLimits_Users FOREIGN KEY (FacultyId) REFERENCES dbo.Users(UserId)
+                )
+                IF COL_LENGTH('dbo.FacultyLoadLimits', 'OverloadApproved') IS NULL
+                    ALTER TABLE dbo.FacultyLoadLimits ADD OverloadApproved BIT NOT NULL CONSTRAINT DF_FacultyLoadLimits_OverloadApproved DEFAULT 0;", connection))
             {
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
+        public bool IsOverloadApproved(int facultyId)
+        {
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand("SELECT OverloadApproved FROM dbo.FacultyLoadLimits WHERE FacultyId = @id", connection))
+            {
+                command.Parameters.AddWithValue("@id", facultyId);
+                connection.Open();
+                object value = command.ExecuteScalar();
+                return value != null && value != DBNull.Value && Convert.ToBoolean(value);
+            }
+        }
+
+        public void SetOverloadApproval(int facultyId, bool approved)
+        {
+            if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.FacultyLoadLimits WHERE FacultyId = @id)
+                UPDATE dbo.FacultyLoadLimits SET OverloadApproved = @approved WHERE FacultyId = @id
+                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved)
+                VALUES (@id, 24, @approved)", connection))
+            {
+                command.Parameters.AddWithValue("@id", facultyId);
+                command.Parameters.AddWithValue("@approved", approved);
                 connection.Open();
                 command.ExecuteNonQuery();
             }
