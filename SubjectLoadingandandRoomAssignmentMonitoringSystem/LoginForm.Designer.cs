@@ -49,7 +49,7 @@
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTitle.ForeColor = System.Drawing.Color.Black;
-            this.lblTitle.Location = new System.Drawing.Point(577, 113);
+            this.lblTitle.Location = new System.Drawing.Point(575, 113);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(171, 25);
             this.lblTitle.TabIndex = 0;
@@ -58,7 +58,7 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(513, 143);
+            this.label2.Location = new System.Drawing.Point(510, 143);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(308, 16);
             this.label2.TabIndex = 1;
@@ -141,22 +141,22 @@
             // lblQuote2
             // 
             this.lblQuote2.AutoSize = true;
-            this.lblQuote2.Font = new System.Drawing.Font("MS Reference Sans Serif", 22.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblQuote2.Font = new System.Drawing.Font("MS Reference Sans Serif", 19.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblQuote2.ForeColor = System.Drawing.SystemColors.ButtonFace;
             this.lblQuote2.Location = new System.Drawing.Point(40, 239);
             this.lblQuote2.Name = "lblQuote2";
-            this.lblQuote2.Size = new System.Drawing.Size(355, 46);
+            this.lblQuote2.Size = new System.Drawing.Size(331, 42);
             this.lblQuote2.TabIndex = 1;
             this.lblQuote2.Text = "Room Scheduling";
             // 
             // lblQuote1
             // 
             this.lblQuote1.AutoSize = true;
-            this.lblQuote1.Font = new System.Drawing.Font("MS Reference Sans Serif", 22.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblQuote1.Font = new System.Drawing.Font("MS Reference Sans Serif", 19.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblQuote1.ForeColor = System.Drawing.SystemColors.ButtonFace;
             this.lblQuote1.Location = new System.Drawing.Point(34, 196);
             this.lblQuote1.Name = "lblQuote1";
-            this.lblQuote1.Size = new System.Drawing.Size(378, 46);
+            this.lblQuote1.Size = new System.Drawing.Size(350, 42);
             this.lblQuote1.TabIndex = 0;
             this.lblQuote1.Text = "Smart Class Room";
             this.lblQuote1.Click += new System.EventHandler(this.lblQuote1_Click);
