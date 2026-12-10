@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
+using System.Drawing;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -66,6 +67,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             colHours.DataPropertyName = "Hours";
             colMaxUnits.DataPropertyName = "MaxUnits";
             colStatus.DataPropertyName = "Status";
+
+            StyleGrid();
+            SizeChanged += (s, e) => LayoutReport();
         }
 
         private void CreateSummaryLabels()
@@ -155,6 +159,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     "Generated {0:G} | Faculty: {1} | Classes: {2} | Total units: {3:0.0} | Filter: {4}",
                     DateTime.Now, reportRows.Count, totalClasses, totalUnits,
                     string.IsNullOrEmpty(department) ? "All Departments" : department);
+
+                LayoutReport();
             }
             catch (Exception ex)
             {
@@ -279,6 +285,76 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             return new string((value ?? "").Where(character => character >= 32 && character <= 126).ToArray())
                 .Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
+        }
+
+        private void StyleGrid()
+        {
+            DataGridView g = dataGridView1;
+            g.BackgroundColor = Color.White;
+            g.BorderStyle = BorderStyle.FixedSingle;
+            g.GridColor = Color.FromArgb(229, 231, 235);
+            g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            g.EnableHeadersVisualStyles = false;
+            g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            g.ColumnHeadersHeight = 42;
+            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+
+            g.RowTemplate.Height = 44;
+            g.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            g.DefaultCellStyle.BackColor = Color.White;
+            g.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            g.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            g.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+
+            // Status colors: green = Active, red = Conflict/Overload, gray = No Classes
+            g.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex != colStatus.Index || e.Value == null) return;
+                string status = Convert.ToString(e.Value);
+                Color c = status == "Active" ? Color.FromArgb(22, 163, 74)
+                        : (status == "Conflict" || status == "Overload") ? Color.FromArgb(220, 38, 38)
+                        : Color.FromArgb(107, 114, 128);
+                e.CellStyle.ForeColor = c;
+                e.CellStyle.SelectionForeColor = c;
+                e.CellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+            };
+
+            foreach (Button b in new[] { btnGenerateReport, btnExportPDF, btnExportExcel })
+            {
+                b.AutoSize = false;
+                b.Size = new Size(100, 32);
+                b.Font = new Font("Segoe UI", 9F);
+                b.Cursor = Cursors.Hand;
+            }
+
+            lblFacultyLoadingReportResult.AutoSize = true;
+            lblFacultyLoadingReportResult.BackColor = Color.Transparent;
+            lblFacultyLoadingReportResult.Font = new Font("Segoe UI", 9F);
+            lblFacultyLoadingReportResult.ForeColor = Color.FromArgb(107, 114, 128);
+        }
+
+        private void LayoutReport()
+        {
+            Control host = dataGridView1.Parent;
+            if (host == null) return;
+
+            const int bottomSpace = 44;   // room under the grid for the "Generated" text
+            dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+            dataGridView1.Height = Math.Max(120, host.ClientSize.Height - dataGridView1.Top - bottomSpace);
+
+            lblFacultyLoadingReportResult.Location = new Point(dataGridView1.Left,
+                dataGridView1.Bottom + 12);
+            lblFacultyLoadingReportResult.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            lblFacultyLoadingReportResult.BringToFront();
         }
 
         private void ShowReportError(Exception ex)

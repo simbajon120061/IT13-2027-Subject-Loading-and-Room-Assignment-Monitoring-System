@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             this.lblTitle = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
+            this.lblTerm = new System.Windows.Forms.Label();
             this.cboTerm = new System.Windows.Forms.ComboBox();
             this.cboDepartmentFilter = new System.Windows.Forms.ComboBox();
             this.pnlToolbar = new System.Windows.Forms.Panel();
@@ -81,15 +81,15 @@
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Subjects";
             // 
-            // label2
+            // lblTerm
             // 
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(985, 24);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(60, 24);
-            this.label2.TabIndex = 1;
-            this.label2.Text = "Term:";
+            this.lblTerm.AutoSize = true;
+            this.lblTerm.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTerm.Location = new System.Drawing.Point(985, 24);
+            this.lblTerm.Name = "lblTerm";
+            this.lblTerm.Size = new System.Drawing.Size(60, 24);
+            this.lblTerm.TabIndex = 1;
+            this.lblTerm.Text = "Term:";
             // 
             // cboTerm
             // 
@@ -467,7 +467,7 @@
             this.Controls.Add(this.dgvSubjects);
             this.Controls.Add(this.pnlToolbar);
             this.Controls.Add(this.cboTerm);
-            this.Controls.Add(this.label2);
+            this.Controls.Add(this.lblTerm);
             this.Controls.Add(this.lblTitle);
             this.Name = "AdminSubjectsControl";
             this.Size = new System.Drawing.Size(1299, 684);
@@ -487,7 +487,7 @@
         #endregion
 
         private System.Windows.Forms.Label lblTitle;
-        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label lblTerm;
         private System.Windows.Forms.ComboBox cboTerm;
         private System.Windows.Forms.ComboBox cboDepartmentFilter;
         private System.Windows.Forms.Panel pnlToolbar;

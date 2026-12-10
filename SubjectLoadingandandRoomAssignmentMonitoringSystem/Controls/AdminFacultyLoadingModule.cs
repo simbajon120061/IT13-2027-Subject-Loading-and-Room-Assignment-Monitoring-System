@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using System.Runtime.InteropServices;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -22,12 +23,146 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private List<Department> departments = new List<Department>();
         private bool loading;
 
+        private readonly Panel pnlLoadTrack = new Panel();
+        private readonly Panel pnlLoadFill = new Panel();
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+
         public AdminFacultyLoadingModule()
         {
             InitializeComponent();
             ConfigureControls();
             WireEvents();
             Load += AdminFacultyLoadingModule_Load;
+            SizeChanged += (s, e) => LayoutToolbar();
+        }
+
+        private void LayoutToolbar()
+        {
+            Control bar = btnClear.Parent;          // the white toolbar panel
+            Control details = lblName.Parent;       // the white details panel on the right
+            if (bar == null || bar == this || details == null) return;
+
+            // Stretch the toolbar so its right edge lines up with the details panel
+            if (details.Parent == bar.Parent)
+                bar.Width = details.Right - bar.Left;
+            bar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+            // Put the buttons in the right corner, vertically centered
+            const int padding = 14;
+            const int gap = 8;
+            int top = (bar.ClientSize.Height - btnClear.Height) / 2;
+            btnSetMaxLoad.Location = new Point(bar.ClientSize.Width - padding - btnSetMaxLoad.Width, top);
+            btnAssign.Location = new Point(btnSetMaxLoad.Left - gap - btnAssign.Width, top);
+            btnClear.Location = new Point(btnAssign.Left - gap - btnClear.Width, top);
+
+            btnSetMaxLoad.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnAssign.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnClear.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        }
+
+        private static void SetHint(TextBox box, string text)
+        {
+            if (box.IsHandleCreated) SendMessage(box.Handle, 0x1501, 1, text);
+            else box.HandleCreated += (s, e) => SendMessage(box.Handle, 0x1501, 1, text);
+        }
+
+        private void StyleGrid()
+        {
+            DGList.BackgroundColor = Color.White;
+            DGList.BorderStyle = BorderStyle.FixedSingle;
+            DGList.GridColor = Color.FromArgb(229, 231, 235);
+            DGList.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            DGList.EnableHeadersVisualStyles = false;
+            DGList.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            DGList.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            DGList.ColumnHeadersHeight = 42;
+            DGList.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            DGList.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            DGList.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            DGList.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            DGList.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            DGList.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+
+            DGList.RowTemplate.Height = 44;
+            DGList.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            DGList.DefaultCellStyle.BackColor = Color.White;
+            DGList.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            DGList.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            DGList.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            DGList.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            DGList.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+        }
+
+        private void StyleToolbarButtons()
+        {
+            Button[] buttons = { btnClear, btnAssign, btnSetMaxLoad };
+            int right = btnSetMaxLoad.Right;
+            int top = btnClear.Top;
+            foreach (Button b in buttons)
+            {
+                b.AutoSize = false;
+                b.Size = new Size(100, 32);
+                b.Font = new Font("Segoe UI", 9F);
+                b.Top = top;
+            }
+            btnSetMaxLoad.Left = right - btnSetMaxLoad.Width;
+            btnAssign.Left = btnSetMaxLoad.Left - 8 - btnAssign.Width;
+            btnClear.Left = btnAssign.Left - 8 - btnClear.Width;
+        }
+
+        private void StyleDetailsPanel()
+        {
+            // Name + subtitle
+            lblName.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            lblName.ForeColor = Color.FromArgb(24, 39, 61);
+            lblName.AutoSize = false;
+            lblName.AutoEllipsis = true;
+            lblName.Width = Math.Max(150, lblName.Parent.ClientSize.Width - lblName.Left * 2);
+            lblName.Height = 28;
+            lblSubject.Font = new Font("Segoe UI", 9F);
+            lblSubject.ForeColor = Color.FromArgb(107, 114, 128);
+            lblSubject.AutoSize = false;
+            lblSubject.AutoEllipsis = true;
+            lblSubject.Width = lblName.Width;
+
+            // Captions (gray, small) and values (dark, semibold)
+            foreach (Label caption in new[] { lblSubject1, lblSubject2, lblSubject3, lblSubject4 })
+            {
+                caption.Font = new Font("Segoe UI", 8.5F);
+                caption.ForeColor = Color.FromArgb(107, 114, 128);
+            }
+            foreach (Label value in new[] { lblSchedule1, lblSchedule2, lblSchedule3, lblSchedule4 })
+            {
+                value.Font = new Font("Segoe UI Semibold", 11F);
+                value.ForeColor = Color.FromArgb(24, 39, 61);
+            }
+
+            // Load text + progress bar
+            lblTotalUnits.Font = new Font("Segoe UI Semibold", 10F);
+            lblTotalUnits.ForeColor = Color.FromArgb(24, 39, 61);
+            lblResponse.Font = new Font("Segoe UI", 8.5F);
+            lblResponse.ForeColor = Color.FromArgb(107, 114, 128);
+
+            pnlLoadTrack.BackColor = Color.FromArgb(229, 231, 235);
+            pnlLoadTrack.Height = 8;
+            pnlLoadFill.Dock = DockStyle.Left;
+            pnlLoadFill.Width = 0;
+            pnlLoadTrack.Controls.Add(pnlLoadFill);
+            lblTotalUnits.Parent.Controls.Add(pnlLoadTrack);
+        }
+
+        private void UpdateLoadBar(int current, int max)
+        {
+            LayoutDetails();
+            double ratio = max <= 0 ? 0 : Math.Min(1.0, (double)current / max);
+            pnlLoadFill.Width = (int)(pnlLoadTrack.Width * ratio);
+            pnlLoadFill.BackColor = current > max ? Color.FromArgb(220, 38, 38)
+                : ratio >= 0.9 ? Color.FromArgb(245, 158, 11)
+                : Color.FromArgb(47, 111, 220);
+            pnlLoadTrack.Visible = true;
         }
 
         private void ConfigureControls()
@@ -56,6 +191,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblSubject.Text = "Faculty account details";
             lblTotalUnits.Text = "Select faculty to view assigned load";
             lblResponse.Text = "Use the filters to find faculty";
+            StyleGrid();
+            StyleToolbarButtons();
+            StyleDetailsPanel();
+            SetHint(txtSearch, "Search name, username or email...");
+
+            LayoutDetails();
+            lblName.Parent.SizeChanged += (s, e) => LayoutDetails();
         }
 
         private void WireEvents()
@@ -69,6 +211,59 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             DGList.SelectionChanged += DGList_SelectionChanged;
         }
 
+        private void LayoutDetails()
+        {
+            Control host = lblName.Parent;
+            if (host == null) return;
+
+            Control[] all =
+            {
+                lblSubject1, lblSubject2, lblSubject3, lblSubject4,
+                lblSchedule1, lblSchedule2, lblSchedule3, lblSchedule4,
+                lblTotalUnits, lblResponse
+            };
+            foreach (Control c in all)
+            {
+                if (c.Parent != host) host.Controls.Add(c);
+                c.Visible = true;
+                c.BringToFront();
+            }
+
+            const int x = 20;
+            int width = Math.Max(150, host.ClientSize.Width - x * 2);
+            int y = 16;
+
+            // Name and subtitle
+            lblName.AutoSize = false;
+            lblName.SetBounds(x, y, width, 28);
+            y = lblName.Bottom + 2;
+
+            lblSubject.AutoSize = false;
+            lblSubject.SetBounds(x, y, width, 22);
+            y = lblSubject.Bottom + 18;
+
+            // Caption + value pairs, evenly spaced
+            Label[] captions = { lblSubject1, lblSubject2, lblSubject3, lblSubject4 };
+            Label[] values = { lblSchedule1, lblSchedule2, lblSchedule3, lblSchedule4 };
+            for (int i = 0; i < captions.Length; i++)
+            {
+                captions[i].AutoSize = true;
+                captions[i].Location = new Point(x, y);
+                values[i].AutoSize = true;
+                values[i].Location = new Point(x, captions[i].Bottom + 2);
+                y = values[i].Bottom + 14;
+            }
+
+            // Load text and bar
+            lblTotalUnits.AutoSize = true;
+            lblTotalUnits.Location = new Point(x, y + 6);
+            pnlLoadTrack.SetBounds(x, lblTotalUnits.Bottom + 8, width, 8);
+
+            // "1 faculty found" goes to the bottom of the panel
+            lblResponse.AutoSize = true;
+            lblResponse.Location = new Point(x, host.ClientSize.Height - lblResponse.Height - 16);
+        }
+
         private void AdminFacultyLoadingModule_Load(object sender, EventArgs e)
         {
             try
@@ -77,6 +272,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 LoadDepartments();
                 loading = false;
                 LoadFaculty();
+                LayoutToolbar();
+                LayoutDetails();
+                ShowSelectedFaculty(DGList.CurrentRow == null ? null : DGList.CurrentRow.DataBoundItem as User);
             }
             catch (Exception ex)
             {
@@ -153,15 +351,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             if (user == null)
             {
                 lblName.Text = "No faculty selected";
+                lblSubject.Text = "Faculty account details";
                 lblSubject1.Text = "Department";
                 lblSchedule1.Text = "-";
-                lblSubject2.Text = "Email";
+                lblSubject2.Text = "Assigned classes";
                 lblSchedule2.Text = "-";
-                lblSubject3.Text = "Username";
+                lblSubject3.Text = "Weekly hours";
                 lblSchedule3.Text = "-";
                 lblSubject4.Text = "Status";
                 lblSchedule4.Text = "-";
+                lblSchedule4.BackColor = Color.Transparent;
+                lblSchedule4.ForeColor = Color.FromArgb(24, 39, 61);
                 lblTotalUnits.Text = "Select faculty to view assigned load";
+                pnlLoadTrack.Visible = false;
                 return;
             }
 
@@ -175,8 +377,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             int defaultMax;
             if (!int.TryParse(settings.Get("FullTimeMaxUnits", "24"), out defaultMax)) defaultMax = 24;
             int maxUnits = facultyLoadRepository.GetMaxUnits(user.UserId, defaultMax);
-            lblTotalUnits.Text = "Assigned load: " + currentUnits + " / " + maxUnits + " units";
+
             lblName.Text = user.FullName;
+            lblSubject.Text = user.Username + "  |  " + user.Email;
             lblSubject1.Text = "Department";
             lblSchedule1.Text = string.IsNullOrEmpty(user.DepartmentName) ? "Unassigned" : user.DepartmentName;
             lblSubject2.Text = "Assigned classes";
@@ -186,7 +389,30 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 Math.Max(0, (schedule.EndTime - schedule.StartTime).TotalHours) * Math.Max(1, schedule.DayTokens().Count()));
             lblSchedule3.Text = weeklyHours.ToString("0.0") + " hrs";
             lblSubject4.Text = "Status";
+
+            // Status badge
             lblSchedule4.Text = user.Status.ToString();
+            lblSchedule4.AutoSize = true;
+            lblSchedule4.Padding = new Padding(8, 2, 8, 2);
+            lblSchedule4.Font = new Font("Segoe UI Semibold", 9.5F);
+            if (user.Status == UserStatus.Active)
+            {
+                lblSchedule4.BackColor = Color.FromArgb(220, 252, 231);
+                lblSchedule4.ForeColor = Color.FromArgb(22, 101, 52);
+            }
+            else if (user.Status == UserStatus.Locked)
+            {
+                lblSchedule4.BackColor = Color.FromArgb(254, 226, 226);
+                lblSchedule4.ForeColor = Color.FromArgb(153, 27, 27);
+            }
+            else
+            {
+                lblSchedule4.BackColor = Color.FromArgb(229, 231, 235);
+                lblSchedule4.ForeColor = Color.FromArgb(75, 85, 99);
+            }
+
+            lblTotalUnits.Text = "Assigned load: " + currentUnits + " / " + maxUnits + " units";
+            UpdateLoadBar(currentUnits, maxUnits);
         }
 
         private void btnAssign_Click(object sender, EventArgs e)

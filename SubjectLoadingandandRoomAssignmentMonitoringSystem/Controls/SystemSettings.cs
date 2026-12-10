@@ -18,6 +18,27 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             InitializeComponent();
             AutoScroll = true;
+            lblNote = FindLabel(this, l => l.Text.StartsWith("Changes apply"));
+            if (lblNote != null)
+            {
+                lblNote.Parent.Controls.Remove(lblNote);
+                Controls.Add(lblNote);
+                lblNote.AutoSize = true;
+                lblNote.BackColor = Color.Transparent;
+                lblNote.ForeColor = Color.FromArgb(107, 114, 128);
+                lblNote.Font = new Font("Segoe UI", 9F);
+            }
+
+            // The bottom-right card had the same title as the first card
+            Label dupTitle = FindLabel(pnlSecurityBackup, l => l.Text == "Academic Term");
+            if (dupTitle != null) dupTitle.Text = "Security & Data";
+
+            foreach (Button b in new[] { btnResetToDefaults, btnSaveChanges })
+            {
+                b.AutoSize = false;
+                b.Size = new Size(120, 34);
+                b.Font = new Font("Segoe UI", 9F);
+            }
             Resize += SystemSettings_Resize;
             LayoutSettings();
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
@@ -232,6 +253,27 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             LayoutSettings();
         }
 
+        private Label lblNote;
+
+        private static Label FindLabel(Control root, Func<Label, bool> match)
+        {
+            foreach (Control c in root.Controls)
+            {
+                Label l = c as Label;
+                if (l != null && match(l)) return l;
+                Label inner = FindLabel(c, match);
+                if (inner != null) return inner;
+            }
+            return null;
+        }
+
+        private static int FitHeight(Panel panel)
+        {
+            int bottom = 0;
+            foreach (Control c in panel.Controls) bottom = Math.Max(bottom, c.Bottom);
+            return bottom + 24;
+        }
+
         private void LayoutSettings()
         {
             const int margin = 24;
@@ -241,13 +283,24 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             int panelWidth = Math.Max(360, (width - (margin * 2) - gap) / 2);
             int rightColumn = margin + panelWidth + gap;
             lblTitle.Location = new Point(margin, 20);
-            pnlAcadTerm.SetBounds(margin, top, panelWidth, 341);
-            pnlSchedRules.SetBounds(rightColumn, top, panelWidth, 341);
-            pnlFacultyLoadLimits.SetBounds(margin, top + 341 + gap, panelWidth, 348);
-            pnlSecurityBackup.SetBounds(rightColumn, top + 341 + gap, panelWidth, 348);
-            int buttonsTop = top + 341 + gap + 348 + gap;
-            btnResetToDefaults.Location = new Point(Math.Max(margin, width - margin - btnResetToDefaults.Width - btnSaveChanges.Width - gap), buttonsTop);
+
+            // Each card is as tall as its content; cards in the same row match
+            int row1 = Math.Max(FitHeight(pnlAcadTerm), FitHeight(pnlSchedRules));
+            int row2 = Math.Max(FitHeight(pnlFacultyLoadLimits), FitHeight(pnlSecurityBackup));
+
+            pnlAcadTerm.SetBounds(margin, top, panelWidth, row1);
+            pnlSchedRules.SetBounds(rightColumn, top, panelWidth, row1);
+            int row2Top = top + row1 + gap;
+            pnlFacultyLoadLimits.SetBounds(margin, row2Top, panelWidth, row2);
+            pnlSecurityBackup.SetBounds(rightColumn, row2Top, panelWidth, row2);
+
+            // Note on the left, buttons on the right, both under the cards
+            int buttonsTop = row2Top + row2 + gap;
             btnSaveChanges.Location = new Point(width - margin - btnSaveChanges.Width, buttonsTop);
+            btnResetToDefaults.Location = new Point(btnSaveChanges.Left - gap - btnResetToDefaults.Width, buttonsTop);
+            if (lblNote != null)
+                lblNote.Location = new Point(margin, buttonsTop + (btnSaveChanges.Height - lblNote.Height) / 2);
+
             AutoScrollMinSize = new Size(width, buttonsTop + btnSaveChanges.Height + margin);
         }
     }

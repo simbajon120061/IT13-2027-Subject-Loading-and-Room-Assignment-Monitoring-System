@@ -49,7 +49,7 @@
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTitle.ForeColor = System.Drawing.Color.Black;
-            this.lblTitle.Location = new System.Drawing.Point(546, 113);
+            this.lblTitle.Location = new System.Drawing.Point(577, 113);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(171, 25);
             this.lblTitle.TabIndex = 0;
@@ -58,7 +58,7 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(473, 142);
+            this.label2.Location = new System.Drawing.Point(513, 143);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(308, 16);
             this.label2.TabIndex = 1;
@@ -68,7 +68,7 @@
             // 
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(475, 194);
+            this.label3.Location = new System.Drawing.Point(468, 194);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(77, 18);
             this.label3.TabIndex = 2;
@@ -78,7 +78,7 @@
             // 
             this.label4.AutoSize = true;
             this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(478, 256);
+            this.label4.Location = new System.Drawing.Point(469, 256);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(75, 18);
             this.label4.TabIndex = 3;
@@ -86,14 +86,14 @@
             // 
             // txtUsername
             // 
-            this.txtUsername.Location = new System.Drawing.Point(477, 218);
+            this.txtUsername.Location = new System.Drawing.Point(465, 218);
             this.txtUsername.Name = "txtUsername";
-            this.txtUsername.Size = new System.Drawing.Size(293, 22);
+            this.txtUsername.Size = new System.Drawing.Size(395, 22);
             this.txtUsername.TabIndex = 4;
             // 
             // txtPassword
             // 
-            this.txtPassword.Location = new System.Drawing.Point(478, 281);
+            this.txtPassword.Location = new System.Drawing.Point(467, 281);
             this.txtPassword.Name = "txtPassword";
             this.txtPassword.Size = new System.Drawing.Size(287, 22);
             this.txtPassword.TabIndex = 5;
@@ -102,9 +102,9 @@
             // 
             this.btnLogin.BackColor = System.Drawing.Color.RoyalBlue;
             this.btnLogin.ForeColor = System.Drawing.Color.White;
-            this.btnLogin.Location = new System.Drawing.Point(471, 334);
+            this.btnLogin.Location = new System.Drawing.Point(476, 351);
             this.btnLogin.Name = "btnLogin";
-            this.btnLogin.Size = new System.Drawing.Size(184, 34);
+            this.btnLogin.Size = new System.Drawing.Size(223, 36);
             this.btnLogin.TabIndex = 6;
             this.btnLogin.Text = "Sign in";
             this.btnLogin.UseVisualStyleBackColor = false;
@@ -113,9 +113,9 @@
             // btnExit
             // 
             this.btnExit.BackColor = System.Drawing.Color.White;
-            this.btnExit.Location = new System.Drawing.Point(663, 334);
+            this.btnExit.Location = new System.Drawing.Point(715, 351);
             this.btnExit.Name = "btnExit";
-            this.btnExit.Size = new System.Drawing.Size(99, 34);
+            this.btnExit.Size = new System.Drawing.Size(130, 36);
             this.btnExit.TabIndex = 7;
             this.btnExit.Text = "Exit";
             this.btnExit.UseVisualStyleBackColor = false;
@@ -141,22 +141,22 @@
             // lblQuote2
             // 
             this.lblQuote2.AutoSize = true;
-            this.lblQuote2.Font = new System.Drawing.Font("Arial Rounded MT Bold", 22.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblQuote2.Font = new System.Drawing.Font("MS Reference Sans Serif", 22.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblQuote2.ForeColor = System.Drawing.SystemColors.ButtonFace;
             this.lblQuote2.Location = new System.Drawing.Point(40, 239);
             this.lblQuote2.Name = "lblQuote2";
-            this.lblQuote2.Size = new System.Drawing.Size(333, 43);
+            this.lblQuote2.Size = new System.Drawing.Size(355, 46);
             this.lblQuote2.TabIndex = 1;
             this.lblQuote2.Text = "Room Scheduling";
             // 
             // lblQuote1
             // 
             this.lblQuote1.AutoSize = true;
-            this.lblQuote1.Font = new System.Drawing.Font("Arial Rounded MT Bold", 22.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblQuote1.Font = new System.Drawing.Font("MS Reference Sans Serif", 22.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblQuote1.ForeColor = System.Drawing.SystemColors.ButtonFace;
             this.lblQuote1.Location = new System.Drawing.Point(34, 196);
             this.lblQuote1.Name = "lblQuote1";
-            this.lblQuote1.Size = new System.Drawing.Size(349, 43);
+            this.lblQuote1.Size = new System.Drawing.Size(378, 46);
             this.lblQuote1.TabIndex = 0;
             this.lblQuote1.Text = "Smart Class Room";
             this.lblQuote1.Click += new System.EventHandler(this.lblQuote1_Click);
@@ -164,7 +164,7 @@
             // cbShowHide
             // 
             this.cbShowHide.AutoSize = true;
-            this.cbShowHide.Location = new System.Drawing.Point(777, 283);
+            this.cbShowHide.Location = new System.Drawing.Point(763, 283);
             this.cbShowHide.Name = "cbShowHide";
             this.cbShowHide.Size = new System.Drawing.Size(95, 20);
             this.cbShowHide.TabIndex = 10;

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using System.Runtime.InteropServices;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -21,6 +22,123 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private List<Subject> subjects = new List<Subject>();
         private List<User> faculty = new List<User>();
         private bool loading;
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+
+        private static void SetHint(TextBox box, string text)
+        {
+            if (box.IsHandleCreated) SendMessage(box.Handle, 0x1501, 1, text);
+            else box.HandleCreated += (s, e) => SendMessage(box.Handle, 0x1501, 1, text);
+        }
+
+        private void StyleGrid()
+        {
+            DataGridView g = dataGridView1;
+            g.BackgroundColor = Color.White;
+            g.BorderStyle = BorderStyle.FixedSingle;
+            g.GridColor = Color.FromArgb(229, 231, 235);
+            g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            g.EnableHeadersVisualStyles = false;
+            g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            g.ColumnHeadersHeight = 42;
+            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+
+            g.RowTemplate.Height = 44;
+            g.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            g.DefaultCellStyle.BackColor = Color.White;
+            g.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            g.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            g.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+
+            // Color the Status text: green = Published, red = Conflict, gray = Draft
+            g.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex != colStatus.Index || e.Value == null) return;
+                string status = Convert.ToString(e.Value);
+                Color c = status == "Published" ? Color.FromArgb(22, 163, 74)
+                        : status == "Conflict" ? Color.FromArgb(220, 38, 38)
+                        : Color.FromArgb(107, 114, 128);
+                e.CellStyle.ForeColor = c;
+                e.CellStyle.SelectionForeColor = c;
+                e.CellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+            };
+        }
+
+        private void StyleButtons()
+        {
+            foreach (Button b in new[] { btnAddClass, btnPublish, btnRerunCheck, btnResolve })
+            {
+                b.AutoSize = false;
+                b.Size = new Size(100, 32);
+                b.Font = new Font("Segoe UI", 9F);
+                b.Cursor = Cursors.Hand;
+            }
+            // Remove: red text, white background, red border
+            btnResolve.BackColor = Color.White;
+            btnResolve.ForeColor = Color.Firebrick;
+            btnResolve.FlatStyle = FlatStyle.Flat;
+            btnResolve.FlatAppearance.BorderSize = 1;
+            btnResolve.FlatAppearance.BorderColor = Color.IndianRed;
+            btnResolve.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
+
+            lblCount.Font = new Font("Segoe UI", 10F);
+            lblCount.ForeColor = Color.FromArgb(107, 114, 128);
+            lblFormTitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            lblFormId.Font = new Font("Segoe UI", 9.5F);
+            lblFormId.ForeColor = Color.FromArgb(107, 114, 128);
+        }
+
+        private void LayoutPage()
+        {
+            const int margin = 24;
+
+            // "0 classes" in the top-right corner
+            Control header = lblCount.Parent;
+            if (header != null)
+            {
+                lblCount.AutoSize = false;
+                lblCount.TextAlign = ContentAlignment.MiddleRight;
+                lblCount.Size = new Size(160, 24);
+                lblCount.Location = new Point(header.ClientSize.Width - margin - lblCount.Width, 30);
+                lblCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                lblCount.BringToFront();
+            }
+
+            // Add Class and Publish in the right corner of the toolbar
+            Control bar = btnAddClass.Parent;
+            if (bar != null)
+            {
+                int top = (bar.ClientSize.Height - btnAddClass.Height) / 2;
+                btnPublish.Location = new Point(bar.ClientSize.Width - 14 - btnPublish.Width, top);
+                btnAddClass.Location = new Point(btnPublish.Left - 8 - btnAddClass.Width, top);
+                btnPublish.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                btnAddClass.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            }
+
+            // Conflict panel: title, text, then the two buttons side by side
+            Control panel = lblFormTitle.Parent;
+            if (panel != null)
+            {
+                const int x = 20;
+                lblFormTitle.AutoSize = true;
+                lblFormTitle.Location = new Point(x, 16);
+                lblFormId.AutoSize = false;
+                lblFormId.SetBounds(x, lblFormTitle.Bottom + 6, Math.Max(150, panel.ClientSize.Width - x * 2), 40);
+                int y = lblFormId.Bottom + 16;
+                btnResolve.Location = new Point(x, y);
+                btnRerunCheck.Location = new Point(btnResolve.Right + 8, y);
+            }
+        }
 
         public AdminScheduleManagementControl()
         {
@@ -50,6 +168,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             colRoom.DataPropertyName = "Room";
             colStatus.DataPropertyName = "StatusText";
             btnResolve.Text = "Remove Selected";
+
+            StyleGrid();
+            StyleButtons();
+            SetHint(txtSearch, "Search code, subject or section...");
+            SizeChanged += (s, e) => LayoutPage();
         }
 
         private void WireEvents()
@@ -119,6 +242,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             dataGridView1.DataSource = null;
             dataGridView1.DataSource = schedules;
             lblCount.Text = schedules.Count + (schedules.Count == 1 ? " class" : " classes");
+            LayoutPage();
             UpdateConflictPanel();
         }
 
@@ -230,6 +354,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblFormId.Text = conflicts + (conflicts == 1 ? " conflict" : " conflicts") +
                 " for " + selected.SubjectCode + " / " + selected.Section;
             lblFormTitle.Text = conflicts == 0 ? "Conflict Check: Clear" : "Conflict Check: Needs Attention";
+            lblFormTitle.ForeColor = conflicts == 0 ? Color.FromArgb(22, 163, 74) : Color.FromArgb(220, 38, 38);
         }
 
         private Schedule SelectedSchedule()

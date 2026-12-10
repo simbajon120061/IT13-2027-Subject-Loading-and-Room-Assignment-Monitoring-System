@@ -6,6 +6,7 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using System.Runtime.InteropServices;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -19,18 +20,29 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Button btnDelete;
         private bool loading;
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+        private const int EM_SETCUEBANNER = 0x1501;
+
+        private void SetSearchHint()
+        {
+            SendMessage(txtSearch.Handle, EM_SETCUEBANNER, 1, "Search code or title...");
+        }
+
         public AdminSubjectsControl()
         {
             InitializeComponent();
             repository = new SubjectRepository(DbConnectionFactory.Default);
             ConfigureControls();
             WireEvents();
+            SizeChanged += (s, e) => LayoutTerm();
             Load += AdminSubjectsControl_Load;
             Resize += AdminSubjectsControl_Resize;
         }
 
         private void ConfigureControls()
         {
+
             cboTerm.Items.Add("1st Sem 2026-2027");
             cboTerm.Items.Add("2nd Sem 2026-2027");
             cboTerm.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -46,6 +58,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             cboStatusFilter.Items.AddRange(new object[] { "All statuses", "Active", "Inactive" });
             cboStatusFilter.SelectedIndex = 0;
+
+            ConfigureSubjectGrid();
 
             dgvSubjects.AutoGenerateColumns = false;
             dgvSubjects.AllowUserToAddRows = false;
@@ -79,6 +93,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnDelete.FlatAppearance.BorderColor = Color.IndianRed;
             btnDelete.Click += btnDelete_Click;
             pnlToolbar.Controls.Add(btnDelete);
+            StyleToolbarButtons();
 
             lblFormTitle.Text = "Add Subject";
             lblFormSubtitle.Text = "Create a subject record";
@@ -103,6 +118,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboYearFilter.SelectedIndexChanged += FilterChanged;
             cboStatusFilter.SelectedIndexChanged += FilterChanged;
             dgvSubjects.SelectionChanged += dgvSubjects_SelectionChanged;
+            txtSearch.HandleCreated += (s, e) => SetSearchHint();
+            if (txtSearch.IsHandleCreated) SetSearchHint();
         }
 
         private void AdminSubjectsControl_Load(object sender, EventArgs e)
@@ -177,8 +194,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void dgvSubjects_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvSubjects.CurrentRow == null || dgvSubjects.CurrentRow.DataBoundItem == null) return;
-            Subject subject = dgvSubjects.CurrentRow.DataBoundItem as Subject;
+            if (dgvSubjects.SelectedRows.Count == 0) return;
+            Subject subject = dgvSubjects.SelectedRows[0].DataBoundItem as Subject;
             if (subject != null) ShowSubject(subject);
         }
 
@@ -312,6 +329,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboPrerequisite.SelectedIndex = -1;
             chkRequiresLab.Checked = false;
             chkActiveThisTerm.Checked = true;
+            dgvSubjects.CurrentCell = null;
             dgvSubjects.ClearSelection();
         }
 
@@ -325,6 +343,59 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnDelete.Location = new Point(btnDeactivate.Left - btnDelete.Width - gap, top);
             btnAdd.Location = new Point(btnDelete.Left - btnAdd.Width - gap, top);
             btnClear.Location = new Point(btnAdd.Left - btnClear.Width - gap, top);
+        }
+
+        private void ConfigureSubjectGrid()
+        {
+            // Remove the gray background and the heavy border
+            dgvSubjects.BackgroundColor = Color.White;
+            dgvSubjects.BorderStyle = BorderStyle.FixedSingle;
+            dgvSubjects.GridColor = Color.FromArgb(229, 231, 235);
+            dgvSubjects.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+
+            // Taller header with bigger, bold text
+            dgvSubjects.EnableHeadersVisualStyles = false;
+            dgvSubjects.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            dgvSubjects.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvSubjects.ColumnHeadersHeight = 42;
+            dgvSubjects.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+
+            // Taller rows with more breathing room
+            dgvSubjects.RowTemplate.Height = 44;
+            dgvSubjects.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            dgvSubjects.DefaultCellStyle.BackColor = Color.White;
+            dgvSubjects.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            dgvSubjects.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            dgvSubjects.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            dgvSubjects.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            dgvSubjects.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+        }
+
+        private void LayoutTerm()
+        {
+            Control host = cboTerm.Parent;
+            if (host == null) return;
+            const int margin = 24;
+
+            cboTerm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblTerm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            cboTerm.Left = host.ClientSize.Width - margin - cboTerm.Width;
+            lblTerm.Left = cboTerm.Left - lblTerm.Width - 8;
+        }
+
+        private void StyleToolbarButtons()
+        {
+            foreach (Button button in new[] { btnClear, btnAdd, btnDelete, btnDeactivate })
+            {
+                button.AutoSize = false;
+                button.Size = new Size(100, 32);
+                button.Font = new Font("Segoe UI", 9F);
+            }
         }
 
         private void AddColumn(string property, string header, float fillWeight)

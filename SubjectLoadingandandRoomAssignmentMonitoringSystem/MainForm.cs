@@ -9,6 +9,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using System.Runtime.InteropServices;
 
 
 
@@ -18,6 +19,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
     {
         private static readonly Color SidebarColor = Color.FromArgb(27, 48, 80);
         private static readonly Color ActiveColor = Color.FromArgb(47, 111, 220);
+
+        private static readonly Color HoverColor = Color.FromArgb(37, 64, 105);
+        private static readonly Font MenuFont = new Font("Segoe UI", 10F);
+        private static readonly Font MenuFontActive = new Font("Segoe UI", 10F);
         private readonly Timer policyTimer = new Timer();
         private ActivityMessageFilter activityFilter;
         private DateTime lastActivity;
@@ -38,6 +43,26 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             User user = Session.CurrentUser;
             lblUserName.Text = user.FullName;
             lblUserRole.Text = user.RoleName;   // polymorphism: Admin, Registrar or Faculty
+            int sidebarWidth = flpMenu.Parent.ClientSize.Width;   // width of the dark sidebar
+            int textWidth = sidebarWidth - 40;                    // 20px margin on each side
+
+            lblUserName.AutoSize = false;
+            lblUserName.AutoEllipsis = true;
+            lblUserName.Font = new Font("Segoe UI Semibold", 9.5F);
+            lblUserName.ForeColor = Color.White;
+            lblUserName.Size = new Size(textWidth, 22);
+            lblUserName.Left = 20;
+
+            lblUserRole.AutoSize = false;
+            lblUserRole.AutoEllipsis = true;
+            lblUserRole.Font = new Font("Segoe UI", 9F);
+            lblUserRole.ForeColor = Color.FromArgb(148, 163, 184);
+            lblUserRole.Size = new Size(textWidth, 20);
+            lblUserRole.Left = 20;
+            lblUserRole.Top = lblUserName.Bottom;
+
+            btnLogout.Left = 20;
+            btnLogout.Width = textWidth;
             InitializeApplicationPolicies();
 
             string[] items = user.GetMenuItems();     // each role has its own menu
@@ -146,16 +171,28 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             {
                 Text = text,
                 Width = flpMenu.Width,
-                Height = 40,
+                Height = 44,
                 Margin = new Padding(0),
-                Padding = new Padding(20, 0, 0, 0),
+                Padding = new Padding(16, 0, 0, 0),
                 FlatStyle = FlatStyle.Flat,
                 TextAlign = ContentAlignment.MiddleLeft,
                 BackColor = SidebarColor,
                 ForeColor = Color.FromArgb(213, 222, 236),
-                Font = new Font("Segoe UI", 10.5f)
+                Font = MenuFont,
+                Cursor = Cursors.Hand,
+                Tag = false                       // false = not the active page
             };
             button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.MouseOverBackColor = HoverColor;
+            button.FlatAppearance.MouseDownBackColor = ActiveColor;
+
+            // 4px white accent bar on the left of the active item
+            button.Paint += (s, e) =>
+            {
+                var b = (Button)s;
+                if (b.Tag is bool && (bool)b.Tag)
+                    e.Graphics.FillRectangle(Brushes.White, 0, 0, 4, b.Height);
+            };
             button.Click += (s, e) => ShowPage(text);
             return button;
         }
@@ -166,8 +203,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             foreach (Button b in flpMenu.Controls)
             {
                 bool active = b.Text == name;
+                b.Tag = active;
                 b.BackColor = active ? ActiveColor : SidebarColor;
                 b.ForeColor = active ? Color.White : Color.FromArgb(213, 222, 236);
+                b.Font = active ? MenuFontActive : MenuFont;
+                b.FlatAppearance.MouseOverBackColor = active ? ActiveColor : HoverColor;
+                b.Invalidate();
             }
 
             while (pnlContent.Controls.Count > 0) pnlContent.Controls[0].Dispose();
@@ -208,30 +249,48 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private readonly DataGridView grid = new DataGridView();
         private List<RoomView> rooms = new List<RoomView>();
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+
+        private static void SetHint(TextBox box, string text)
+        {
+            if (box.IsHandleCreated) SendMessage(box.Handle, 0x1501, 1, text);
+            else box.HandleCreated += (s, e) => SendMessage(box.Handle, 0x1501, 1, text);
+        }
+
         public RoomManagementControl()
         {
-            BackColor = Color.FromArgb(245, 247, 251);
+            BackColor = Color.FromArgb(245, 247, 251); Padding = new Padding(24, 16, 24, 16);
             var title = new Label { Text = "Rooms", Dock = DockStyle.Top, Height = 52,
-                Padding = new Padding(20, 12, 0, 0), Font = new Font("Segoe UI", 20F, FontStyle.Bold),
+                Padding = new Padding(0, 12, 0, 0), Font = new Font("Segoe UI", 20F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(24, 39, 61) };
             var description = new Label { Text = "Manage room inventory, capacity, and availability.", Dock = DockStyle.Top,
-                Height = 34, Padding = new Padding(22, 4, 0, 0), Font = new Font("Segoe UI", 9.5F),
+                Height = 34, Padding = new Padding(2, 4, 0, 0), Font = new Font("Segoe UI", 9.5F),
                 ForeColor = Color.FromArgb(75, 85, 99) };
             var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(16, 8, 8, 4),
                 BackColor = Color.White, WrapContents = false };
-            txtSearch.Width = 240;
-            txtSearch.Margin = new Padding(4, 4, 12, 4);
+            txtSearch.Width = 300;
+            txtSearch.Font = new Font("Segoe UI", 11F);
+            txtSearch.Margin = new Padding(4, 5, 12, 4);
             txtSearch.AccessibleName = "Search rooms";
+            SetHint(txtSearch, "Search room name or type...");
             txtSearch.TextChanged += (sender, e) => BindRooms();
             toolbar.Controls.Add(txtSearch);
             AddToolbarButton(toolbar, "Add Room", (sender, e) => EditRoom(null));
             AddToolbarButton(toolbar, "Edit Room", (sender, e) => EditRoom(SelectedRoom()));
-            AddToolbarButton(toolbar, "Delete Room", (sender, e) => DeleteRoom());
+            Button btnDelete = AddToolbarButton(toolbar, "Delete Room", (sender, e) => DeleteRoom());
+            btnDelete.BackColor = Color.White;
+            btnDelete.ForeColor = Color.Firebrick;
+            btnDelete.FlatAppearance.BorderSize = 1;
+            btnDelete.FlatAppearance.BorderColor = Color.IndianRed;
+            btnDelete.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
             AddToolbarButton(toolbar, "Refresh", (sender, e) => LoadRooms());
 
             grid.Dock = DockStyle.Fill;
             grid.BackgroundColor = Color.White;
             grid.BorderStyle = BorderStyle.FixedSingle;
+            grid.GridColor = Color.FromArgb(229, 231, 235);
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             grid.AutoGenerateColumns = false;
             grid.AllowUserToAddRows = false;
             grid.ReadOnly = true;
@@ -239,6 +298,23 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             grid.MultiSelect = false;
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            grid.EnableHeadersVisualStyles = false;
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            grid.ColumnHeadersHeight = 42;
+            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+
+            grid.RowTemplate.Height = 44;
+            grid.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            grid.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
             AddColumn("Name", "Room", 1.4F);
             AddColumn("CapacityText", "Capacity", 0.8F);
             AddColumn("RoomType", "Type", 1.0F);
@@ -249,24 +325,35 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             grid.CellDoubleClick += (sender, e) => { if (e.RowIndex >= 0) EditRoom(SelectedRoom()); };
             lblCount.Dock = DockStyle.Bottom;
             lblCount.Height = 32;
-            lblCount.Padding = new Padding(20, 7, 0, 0);
+            lblCount.Padding = new Padding(8, 7, 0, 0);
             lblCount.Font = new Font("Segoe UI", 9F);
             lblCount.ForeColor = Color.FromArgb(75, 85, 99);
+            var gap = new Panel { Dock = DockStyle.Top, Height = 12 };
             Controls.Add(grid);
             Controls.Add(lblCount);
+            Controls.Add(gap);
             Controls.Add(toolbar);
             Controls.Add(description);
             Controls.Add(title);
             Load += (sender, e) => LoadRooms();
         }
 
-        private static void AddToolbarButton(FlowLayoutPanel toolbar, string text, EventHandler click)
+        private static Button AddToolbarButton(FlowLayoutPanel toolbar, string text, EventHandler click)
         {
-            var button = new Button { Text = text, AutoSize = true, Height = 32, Margin = new Padding(4),
-                BackColor = Color.FromArgb(47, 111, 220), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            var button = new Button
+            {
+                Text = text,
+                AutoSize = true,
+                Height = 32,
+                Margin = new Padding(4),
+                BackColor = Color.FromArgb(47, 111, 220),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
             button.FlatAppearance.BorderSize = 0;
             button.Click += click;
             toolbar.Controls.Add(button);
+            return button;
         }
 
         private void AddColumn(string property, string header, float weight)

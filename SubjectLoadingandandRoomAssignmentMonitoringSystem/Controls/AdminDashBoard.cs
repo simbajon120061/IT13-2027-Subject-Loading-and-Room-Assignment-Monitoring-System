@@ -15,6 +15,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private readonly ScheduleRepository scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
         private bool loading;
 
+        private readonly Label lblAlertRooms = new Label();
+        private readonly Label lblAlertRoomsDetail = new Label();
+        private readonly Label lblAlertSubjects = new Label();
+        private readonly Label lblAlertSubjectsDetail = new Label();
+
         public DashBoard()
         {
             InitializeComponent();
@@ -54,7 +59,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             dataGridView1.Columns.Add("Utilization", "Utilization");
 
             panel1.BackColor = Color.White;
-            panel1.BorderStyle = BorderStyle.FixedSingle;
+            panel1.BorderStyle = BorderStyle.None;
             lblNotification.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
             button1.Text = "Refresh Dashboard";
             button1.BackColor = Color.FromArgb(47, 111, 220);
@@ -62,12 +67,44 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             button1.FlatStyle = FlatStyle.Flat;
             button1.FlatAppearance.BorderSize = 0;
             button1.Click += (sender, e) => LoadDashboardData();
+
+            foreach (Label title in new[] { lblConflict, lblDownload, lblRequest, lblAccounts })
+            {
+                title.Font = new Font("Segoe UI Semibold", 10.5F);
+                title.ForeColor = Color.FromArgb(24, 39, 61);
+            }
+            foreach (Label detail in new[] { lblDescreption1, lblDescreption2, lblDescreption3, lblDescreption4 })
+            {
+                detail.Font = new Font("Segoe UI", 9F);
+                detail.ForeColor = Color.FromArgb(107, 114, 128); // soft gray
+            }
+            button1.Font = new Font("Segoe UI Semibold", 9.5F);
+            button1.Cursor = Cursors.Hand;
+
+            lblRoomUtilizationThisWeek.AutoSize = true;
+            lblRoomUtilizationThisWeek.BackColor = Color.Transparent;
+            lblRoomUtilizationThisWeek.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            lblRoomUtilizationThisWeek.ForeColor = Color.FromArgb(24, 39, 61);
+
+            foreach (Label title in new[] { lblAlertRooms, lblAlertSubjects })
+            {
+                title.AutoSize = true;
+                title.Font = new Font("Segoe UI Semibold", 10.5F);
+                panel1.Controls.Add(title);
+            }
+            foreach (Label detail in new[] { lblAlertRoomsDetail, lblAlertSubjectsDetail })
+            {
+                detail.AutoSize = true;
+                detail.Font = new Font("Segoe UI", 9F);
+                detail.ForeColor = Color.FromArgb(107, 114, 128);
+                panel1.Controls.Add(detail);
+            }
         }
 
         private static void ConfigureCard(Panel card, Label number, Label description)
         {
             card.BackColor = Color.White;
-            card.BorderStyle = BorderStyle.FixedSingle;
+            card.BorderStyle = BorderStyle.None;
             number.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
             number.ForeColor = Color.FromArgb(47, 111, 220);
             description.Font = new Font("Segoe UI", 9.5F);
@@ -113,6 +150,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 lblDescreption3.Text = "Available for loading";
                 lblAccounts.Text = users.Count(user => user.Status != UserStatus.Active) + " inactive or locked";
                 lblDescreption4.Text = "Review User Management";
+
+                Color ok = Color.FromArgb(22, 163, 74);     // green
+                Color warn = Color.FromArgb(220, 38, 38);   // red
+
+                lblDownload.ForeColor = conflicts == 0 ? ok : warn;
+                lblAccounts.ForeColor = users.Count(u => u.Status != UserStatus.Active) == 0 ? ok : warn;
+                int busyRooms = roomUtilization.Count(r => r.Utilization >= 80);
+                lblAlertRooms.Text = busyRooms == 0 ? "No rooms over 80% used" : busyRooms + " room(s) over 80% used";
+                lblAlertRoomsDetail.Text = busyRooms == 0 ? "Room usage is healthy" : "Review the Rooms page";
+                lblAlertRooms.ForeColor = busyRooms == 0 ? ok : warn;
+
+                int unscheduled = subjects.Count(s => !schedules.Any(sc => sc.SubjectCode == s.Code));
+                lblAlertSubjects.Text = unscheduled == 0 ? "All subjects scheduled" : unscheduled + " subject(s) not scheduled";
+                lblAlertSubjectsDetail.Text = unscheduled == 0 ? "Nothing to assign" : "Assign them in Schedules";
+                lblAlertSubjects.ForeColor = unscheduled == 0 ? ok : warn;
                 lblRoomUtilizationThisWeek.Text = "Room Utilization This Week";
 
                 dataGridView1.Rows.Clear();
@@ -203,7 +255,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             int bodyHeight = Math.Max(180, height - bodyTop - margin);
             int notificationWidth = Math.Min(300, Math.Max(235, width / 4));
             int gridWidth = Math.Max(300, width - (margin * 2) - notificationWidth - gap);
-            dataGridView1.SetBounds(margin, bodyTop, gridWidth, bodyHeight);
+            const int sectionTitleHeight = 36;
+
+            lblRoomUtilizationThisWeek.Location = new Point(margin, bodyTop);
+            dataGridView1.SetBounds(margin, bodyTop + sectionTitleHeight, gridWidth, bodyHeight - sectionTitleHeight);
             panel1.SetBounds(margin + gridWidth + gap, bodyTop, notificationWidth, bodyHeight);
             lblNotification.Location = new Point(12, 12);
             lblConflict.Location = new Point(16, 58);
@@ -214,6 +269,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblDescreption3.Location = new Point(16, 218);
             lblAccounts.Location = new Point(16, 262);
             lblDescreption4.Location = new Point(16, 286);
+            lblAlertRooms.Location = new Point(16, 330);
+            lblAlertRoomsDetail.Location = new Point(16, 354);
+            lblAlertSubjects.Location = new Point(16, 398);
+            lblAlertSubjectsDetail.Location = new Point(16, 422);
             button1.SetBounds(16, Math.Max(320, bodyHeight - 54), notificationWidth - 32, 36);
         }
 
