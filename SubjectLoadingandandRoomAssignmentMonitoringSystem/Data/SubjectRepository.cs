@@ -108,7 +108,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private void EnsureTable()
         {
-            const string sql = @"IF OBJECT_ID('dbo.Subjects', 'U') IS NULL
+            string sql = @"IF OBJECT_ID('dbo.Subjects', 'U') IS NULL
                 BEGIN
                     CREATE TABLE dbo.Subjects
                     (
@@ -126,6 +126,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                         Status NVARCHAR(20) NOT NULL DEFAULT 'Active'
                     )
                 END";
+            sql += @"
+                IF COL_LENGTH('dbo.Subjects', 'LectureHours') IS NULL
+                    ALTER TABLE dbo.Subjects ADD LectureHours DECIMAL(5,2) NOT NULL CONSTRAINT DF_Subjects_LectureHours DEFAULT 0;
+                IF COL_LENGTH('dbo.Subjects', 'LabHours') IS NULL
+                    ALTER TABLE dbo.Subjects ADD LabHours DECIMAL(5,2) NOT NULL CONSTRAINT DF_Subjects_LabHours DEFAULT 0;
+                IF COL_LENGTH('dbo.Subjects', 'YearLevel') IS NULL
+                    ALTER TABLE dbo.Subjects ADD YearLevel NVARCHAR(30) NULL;
+                IF COL_LENGTH('dbo.Subjects', 'PrerequisiteId') IS NULL
+                    ALTER TABLE dbo.Subjects ADD PrerequisiteId INT NULL;
+                IF COL_LENGTH('dbo.Subjects', 'RequiresLab') IS NULL
+                    ALTER TABLE dbo.Subjects ADD RequiresLab BIT NOT NULL CONSTRAINT DF_Subjects_RequiresLab DEFAULT 0;
+                IF COL_LENGTH('dbo.Subjects', 'ActiveThisTerm') IS NULL
+                    ALTER TABLE dbo.Subjects ADD ActiveThisTerm BIT NOT NULL CONSTRAINT DF_Subjects_ActiveThisTerm DEFAULT 1;
+                IF COL_LENGTH('dbo.Subjects', 'Status') IS NULL
+                    ALTER TABLE dbo.Subjects ADD Status NVARCHAR(20) NOT NULL CONSTRAINT DF_Subjects_Status DEFAULT 'Active';";
             using (var con = factory.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
