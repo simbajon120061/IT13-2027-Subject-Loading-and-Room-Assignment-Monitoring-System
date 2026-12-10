@@ -1,4 +1,5 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -18,12 +19,40 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             EnsureTable();
         }
 
+        public bool IsOverloadApproved(int facultyId)
+        {
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand("SELECT OverloadApproved FROM dbo.FacultyLoadLimits WHERE FacultyId = @id", connection))
+            {
+                command.Parameters.AddWithValue("@id", facultyId);
+                connection.Open();
+                object value = command.ExecuteScalar();
+                return value != null && value != DBNull.Value && Convert.ToBoolean(value);
+            }
+        }
+
+        public void SetOverloadApproval(int facultyId, bool approved)
+        {
+            if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.FacultyLoadLimits WHERE FacultyId = @id)
+                UPDATE dbo.FacultyLoadLimits SET OverloadApproved = @approved WHERE FacultyId = @id
+                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved)
+                VALUES (@id, 24, @approved)", connection))
+            {
+                command.Parameters.AddWithValue("@id", facultyId);
+                command.Parameters.AddWithValue("@approved", approved);
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
         public List<Schedule> Search(string keyword, int? facultyId, string selection, string room, string status)
         {
             const string sql = @"
                 SELECT s.ScheduleId, s.SubjectId, sub.Code AS SubjectCode, sub.Title AS SubjectTitle,
                        s.FacultyId, u.FullName AS FacultyName, s.Section, s.Days,
-                       s.StartTime, s.EndTime, s.Room, s.Status
+                       s.StartTime, s.EndTime, s.Room, s.ExpectedEnrollment, s.Status
                 FROM Schedules s
                 INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId
                 INNER JOIN Users u ON u.UserId = s.FacultyId
@@ -63,7 +92,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             bool blockRoom = ReadBooleanSetting(savedSettings, "BlockRoomConflicts", true);
             bool blockFaculty = ReadBooleanSetting(savedSettings, "BlockFacultyConflicts", true);
             bool blockSection = ReadBooleanSetting(savedSettings, "BlockSectionConflicts", true);
-            return GetAll().Where(existing => existing.ScheduleId != excludedId &&
+            var checker = new ScheduleConflictChecker();
+            return checker.FindConflicts(candidate, GetAll(), excludedId).Where(existing =>
                 candidate.Overlaps(existing) &&
                 ((blockRoom && string.Equals(candidate.Room, existing.Room, StringComparison.OrdinalIgnoreCase)) ||
                  (blockFaculty && candidate.FacultyId == existing.FacultyId) ||
@@ -90,13 +120,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 if (Convert.ToInt32(command.ExecuteScalar()) == 0)
                     throw new InvalidOperationException("The selected subject is no longer active for this term. Refresh Subjects and try again.");
             }
-            new RoomRepository(factory).EnsureRoom(schedule.Room);
+            RoomRepository rooms = new RoomRepository(factory);
+            rooms.EnsureRoom(schedule.Room);
+            new ScheduleConflictChecker().ValidateRoomCapacity(schedule, rooms.GetAll());
+            ValidateFacultyLoad(schedule);
             List<Schedule> conflicts = FindConflicts(schedule);
             schedule.Status = conflicts.Count == 0 ? "Draft" : "Conflict";
             const string sql = @"INSERT INTO Schedules
-                (SubjectId, FacultyId, Section, Days, StartTime, EndTime, Room, Status)
+                (SubjectId, FacultyId, Section, Days, StartTime, EndTime, Room, ExpectedEnrollment, Status)
                 OUTPUT INSERTED.ScheduleId
-                VALUES (@subject, @faculty, @section, @days, @start, @end, @room, @status)";
+                VALUES (@subject, @faculty, @section, @days, @start, @end, @room, @enrollment, @status)";
             using (var con = factory.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
@@ -189,9 +222,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                         StartTime TIME NOT NULL,
                         EndTime TIME NOT NULL,
                         Room NVARCHAR(50) NOT NULL,
+                        ExpectedEnrollment INT NOT NULL DEFAULT 0,
                         Status NVARCHAR(20) NOT NULL DEFAULT 'Draft'
                     )
-                END";
+                END
+                IF COL_LENGTH('dbo.Schedules', 'ExpectedEnrollment') IS NULL
+                    ALTER TABLE dbo.Schedules ADD ExpectedEnrollment INT NOT NULL CONSTRAINT DF_Schedules_ExpectedEnrollment DEFAULT 0;
+                IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Schedules_Subjects')
+                    ALTER TABLE dbo.Schedules ADD CONSTRAINT FK_Schedules_Subjects FOREIGN KEY (SubjectId) REFERENCES dbo.Subjects(SubjectId);
+                IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Schedules_Faculty')
+                    ALTER TABLE dbo.Schedules ADD CONSTRAINT FK_Schedules_Faculty FOREIGN KEY (FacultyId) REFERENCES dbo.Users(UserId);";
             using (var con = factory.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
@@ -209,6 +249,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             cmd.Parameters.AddWithValue("@start", schedule.StartTime);
             cmd.Parameters.AddWithValue("@end", schedule.EndTime);
             cmd.Parameters.AddWithValue("@room", schedule.Room);
+            cmd.Parameters.AddWithValue("@enrollment", schedule.ExpectedEnrollment);
             cmd.Parameters.AddWithValue("@status", schedule.Status);
         }
 
@@ -227,8 +268,29 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 StartTime = (TimeSpan)reader["StartTime"],
                 EndTime = (TimeSpan)reader["EndTime"],
                 Room = Convert.ToString(reader["Room"]),
+                ExpectedEnrollment = Convert.ToInt32(reader["ExpectedEnrollment"]),
                 Status = Convert.ToString(reader["Status"])
             };
+        }
+
+        private void ValidateFacultyLoad(Schedule schedule)
+        {
+            List<Subject> subjects = new SubjectRepository(factory).Search("", "", "", "");
+            Dictionary<int, int> units = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
+            int currentUnits = GetAll().Where(item => item.FacultyId == schedule.FacultyId)
+                .Sum(item => units.ContainsKey(item.SubjectId) ? units[item.SubjectId] : 0);
+            int addedUnits = units.ContainsKey(schedule.SubjectId) ? units[schedule.SubjectId] : 0;
+            int defaultMax;
+            if (!int.TryParse(new SystemSettingsStore(factory).Get("FullTimeMaxUnits", "24"), out defaultMax)) defaultMax = 24;
+            FacultyLoadRepository repository = new FacultyLoadRepository(factory);
+            FacultyLoad load = new FacultyLoad
+            {
+                FacultyId = schedule.FacultyId,
+                AssignedUnits = currentUnits + addedUnits,
+                MaximumUnits = repository.GetMaxUnits(schedule.FacultyId, defaultMax),
+                OverloadApproved = repository.IsOverloadApproved(schedule.FacultyId)
+            };
+            new ScheduleConflictChecker().ValidateFacultyLoad(load);
         }
     }
 

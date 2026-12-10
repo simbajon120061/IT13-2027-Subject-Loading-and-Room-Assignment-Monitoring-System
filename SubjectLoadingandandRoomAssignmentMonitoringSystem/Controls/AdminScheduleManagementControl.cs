@@ -293,11 +293,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
-            if (proposedUnits > maxUnits && settings.Get("OverloadApproval", "Required") == "Required" &&
-                MessageBox.Show("This assignment brings the load to " + proposedUnits + " units, above the " + maxUnits +
-                    " unit limit. Continue with administrator approval?", "Approve Overload",
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
-                return false;
+            if (proposedUnits > maxUnits && settings.Get("OverloadApproval", "Required") == "Required")
+            {
+                FacultyLoadRepository loadRepository = new FacultyLoadRepository(DbConnectionFactory.Default);
+                if (!loadRepository.IsOverloadApproved(candidate.FacultyId) &&
+                    MessageBox.Show("This assignment brings the load to " + proposedUnits + " units, above the " + maxUnits +
+                        " unit limit. Approve this faculty member for overload?", "Approve Overload",
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                    return false;
+                loadRepository.SetOverloadApproval(candidate.FacultyId, true);
+            }
             return true;
         }
 
@@ -307,6 +312,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             private readonly ComboBox faculty = new ComboBox();
             private readonly TextBox section = new TextBox();
             private readonly TextBox days = new TextBox();
+            private readonly NumericUpDown enrollment = new NumericUpDown();
             private readonly ComboBox room = new ComboBox();
             private readonly DateTimePicker start = CreateTimePicker();
             private readonly DateTimePicker end = CreateTimePicker();
@@ -319,7 +325,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 FormBorderStyle = FormBorderStyle.FixedDialog;
                 MaximizeBox = false;
                 MinimizeBox = false;
-                ClientSize = new Size(420, 355);
+                ClientSize = new Size(420, 400);
                 subject.DataSource = subjects;
                 subject.DisplayMember = "ScheduleDisplay";
                 faculty.DataSource = facultyList;
@@ -340,10 +346,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 AddRow("Start time", start, 156);
                 AddRow("End time", end, 192);
                 AddRow("Room", room, 228);
-                var save = new Button { Text = "Add Class", DialogResult = DialogResult.None, Location = new Point(214, 280), Size = new Size( ninety(), 36), BackColor = Color.RoyalBlue, ForeColor = Color.White };
+                enrollment.Minimum = 0;
+                enrollment.Maximum = 10000;
+                AddRow("Expected enrollment", enrollment, 264);
+                var save = new Button { Text = "Add Class", DialogResult = DialogResult.None, Location = new Point(214, 320), Size = new Size( ninety(), 36), BackColor = Color.RoyalBlue, ForeColor = Color.White };
                 save.Click += Save_Click;
                 Controls.Add(save);
-                var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(315, 280), Size = new Size(90, 36) };
+                var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(315, 320), Size = new Size(90, 36) };
                 Controls.Add(cancel);
                 AcceptButton = save;
                 CancelButton = cancel;
@@ -416,7 +425,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     Days = days.Text.Trim(),
                     StartTime = start.Value.TimeOfDay,
                     EndTime = end.Value.TimeOfDay,
-                    Room = room.Text.Trim()
+                    Room = room.Text.Trim(),
+                    ExpectedEnrollment = (int)enrollment.Value
                 };
                 string settingsError = ValidateScheduleSettings(candidate);
                 if (!string.IsNullOrEmpty(settingsError))
