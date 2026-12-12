@@ -30,7 +30,7 @@
         {
             this.lblCount = new System.Windows.Forms.Label();
             this.lblTitle = new System.Windows.Forms.Label();
-            this.pnlAcadTerm = new System.Windows.Forms.Panel();
+            this.pnlAcadTerm = new RoundedPanel();
             this.dtpEndDate = new System.Windows.Forms.DateTimePicker();
             this.dtpStartDate = new System.Windows.Forms.DateTimePicker();
             this.lblEndDate = new System.Windows.Forms.Label();
@@ -41,7 +41,7 @@
             this.lblCurrentTerm = new System.Windows.Forms.Label();
             this.lbl1 = new System.Windows.Forms.Label();
             this.lblPanelTitle = new System.Windows.Forms.Label();
-            this.pnlFacultyLoadLimits = new System.Windows.Forms.Panel();
+            this.pnlFacultyLoadLimits = new RoundedPanel();
             this.lbl3 = new System.Windows.Forms.Label();
             this.cmbOverloadApproval = new System.Windows.Forms.ComboBox();
             this.lblOverloadApproval = new System.Windows.Forms.Label();
@@ -52,7 +52,7 @@
             this.cmbFullTimeMax = new System.Windows.Forms.ComboBox();
             this.lblFullTimeMax = new System.Windows.Forms.Label();
             this.lblFacultyLoadLimits = new System.Windows.Forms.Label();
-            this.pnlSecurityBackup = new System.Windows.Forms.Panel();
+            this.pnlSecurityBackup = new RoundedPanel();
             this.lblLastBackDateTime = new System.Windows.Forms.Label();
             this.lbl4 = new System.Windows.Forms.Label();
             this.cmbBackupSched = new System.Windows.Forms.ComboBox();
@@ -65,7 +65,7 @@
             this.cmbSessionTimout = new System.Windows.Forms.ComboBox();
             this.btnBackupNow = new System.Windows.Forms.Button();
             this.lblSessionTimeout = new System.Windows.Forms.Label();
-            this.pnlSchedRules = new System.Windows.Forms.Panel();
+            this.pnlSchedRules = new RoundedPanel();
             this.checkBox3 = new System.Windows.Forms.CheckBox();
             this.checkBox2 = new System.Windows.Forms.CheckBox();
             this.cmbClassDays = new System.Windows.Forms.ComboBox();
@@ -699,10 +699,10 @@
         #endregion
         private System.Windows.Forms.Label lblCount;
         private System.Windows.Forms.Label lblTitle;
-        private System.Windows.Forms.Panel pnlAcadTerm;
-        private System.Windows.Forms.Panel pnlFacultyLoadLimits;
-        private System.Windows.Forms.Panel pnlSecurityBackup;
-        private System.Windows.Forms.Panel pnlSchedRules;
+        private RoundedPanel pnlAcadTerm;
+        private RoundedPanel pnlFacultyLoadLimits;
+        private RoundedPanel pnlSecurityBackup;
+        private RoundedPanel pnlSchedRules;
         private System.Windows.Forms.Label lblPanelTitle;
         private System.Windows.Forms.CheckBox checkBox1;
         private System.Windows.Forms.Button btnBackupNow;

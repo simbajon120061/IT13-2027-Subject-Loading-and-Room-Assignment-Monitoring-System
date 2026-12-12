@@ -1,4 +1,4 @@
-﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -18,6 +18,73 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             InitializeComponent();
             AutoScroll = true;
+            foreach (Panel card in new[] { pnlFacultyLoadLimits, pnlSchedRules, pnlAcadTerm, pnlSecurityBackup })
+            {
+                card.BackColor = Color.White;
+                card.BorderStyle = BorderStyle.None;
+                RoundedPanel roundedCard = card as RoundedPanel;
+                if (roundedCard != null)
+                {
+                    roundedCard.BorderColor = AdminPageStyle.Line;
+                    roundedCard.CornerRadius = 9;
+                }
+                card.Padding = new Padding(12);
+            }
+            lblFacultyLoadLimits.Text = "Teaching Load Policies";
+            lbl3.Text = "Set institutional unit limits and overload authorization thresholds.";
+            lblSchedulingRules.Text = "Schedule & Conflict Settings";
+            lbl2.Text = "Configure campus operating hours and automatic conflict detection rules.";
+            lblFullTimeMax.Text = "Max Regular Units (Full-Time)";
+            lblPartTimeMax.Text = "Max Regular Units (Part-Time)";
+            lblOverloadCap.Text = "Max Overload Units Allowed";
+
+            foreach (Label heading in new[] { lblFacultyLoadLimits, lblSchedulingRules })
+            {
+                heading.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+                heading.ForeColor = Color.FromArgb(28, 36, 35);
+            }
+            foreach (Label subtitle in new[] { lbl3, lbl2 })
+            {
+                subtitle.Font = new Font("Segoe UI", 8.5F);
+                subtitle.ForeColor = Color.FromArgb(77, 91, 89);
+            }
+            foreach (Control card in new Control[] { pnlFacultyLoadLimits, pnlSchedRules, pnlAcadTerm, pnlSecurityBackup })
+            {
+                foreach (Control child in card.Controls)
+                {
+                    Label label = child as Label;
+                    if (label != null && label != lblFacultyLoadLimits && label != lblSchedulingRules && label != lbl3 && label != lbl2 && label != lblPanelTitle)
+                    {
+                        label.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+                        label.ForeColor = Color.FromArgb(34, 42, 41);
+                    }
+                    ComboBox combo = child as ComboBox;
+                    if (combo != null)
+                    {
+                        combo.Font = new Font("Segoe UI", 9F);
+                        combo.BackColor = AdminPageStyle.Canvas;
+                        combo.FlatStyle = FlatStyle.Flat;
+                    }
+                }
+            }
+            lblPanelTitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            lblPanelTitle.ForeColor = Color.FromArgb(28, 36, 35);
+            label4.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            label4.ForeColor = Color.FromArgb(28, 36, 35);
+            foreach (Label subtitle in new[] { lbl1, lbl4 })
+            {
+                subtitle.Font = new Font("Segoe UI", 8.5F);
+                subtitle.ForeColor = Color.FromArgb(77, 91, 89);
+            }
+            foreach (DateTimePicker picker in new[] { dtpStartDate, dtpEndDate })
+                picker.Font = new Font("Segoe UI", 9F);
+            foreach (CheckBox check in new[] { checkBox1, checkBox2, checkBox3 })
+            {
+                check.Font = new Font("Segoe UI", 8.5F);
+                check.ForeColor = Color.FromArgb(34, 42, 41);
+            }
+            dtpTimeStart.Font = new Font("Segoe UI", 9F);
+            dtpTimeEnd.Font = new Font("Segoe UI", 9F);
             lblNote = FindLabel(this, l => l.Text.StartsWith("Changes apply"));
             if (lblNote != null)
             {
@@ -33,15 +100,53 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             Label dupTitle = FindLabel(pnlSecurityBackup, l => l.Text == "Academic Term");
             if (dupTitle != null) dupTitle.Text = "Security & Data";
 
-            foreach (Button b in new[] { btnResetToDefaults, btnSaveChanges })
+            foreach (Button b in new[] { btnResetToDefaults, btnSaveChanges, btnBackupNow })
             {
                 b.AutoSize = false;
+                b.UseVisualStyleBackColor = false;
                 b.Size = new Size(120, 34);
-                b.Font = new Font("Segoe UI", 9F);
+                b.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             }
+            btnBackupNow.BackColor = AdminPageStyle.Teal;
+            btnBackupNow.ForeColor = Color.White;
+            btnBackupNow.FlatStyle = FlatStyle.Flat;
+            btnBackupNow.FlatAppearance.BorderSize = 0;
+            lblLastBackDateTime.Font = new Font("Segoe UI", 8.5F);
+            lblLastBackDateTime.ForeColor = Color.FromArgb(77, 91, 89);
+            btnResetToDefaults.Text = "Restore Defaults";
+            btnSaveChanges.Text = "Save Configuration";
+            btnResetToDefaults.BackColor = Color.White;
+            btnResetToDefaults.ForeColor = Color.FromArgb(28, 36, 35);
+            btnResetToDefaults.FlatStyle = FlatStyle.Flat;
+            btnResetToDefaults.FlatAppearance.BorderColor = AdminPageStyle.Line;
+            btnResetToDefaults.FlatAppearance.BorderSize = 1;
+            btnSaveChanges.BackColor = AdminPageStyle.Teal;
+            btnSaveChanges.ForeColor = Color.White;
+            btnSaveChanges.FlatStyle = FlatStyle.Flat;
+            btnSaveChanges.FlatAppearance.BorderSize = 0;
+            Controls.Remove(btnResetToDefaults);
+            Controls.Remove(btnSaveChanges);
+            pnlSchedRules.Controls.Add(btnResetToDefaults);
+            pnlSchedRules.Controls.Add(btnSaveChanges);
             Resize += SystemSettings_Resize;
             LayoutSettings();
-            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+            {
+                ConfigureChoices();
+                SetPreviewChoice(cmbCurrentTerm, "1st Sem 2026-2027");
+                SetPreviewChoice(cmbStatus, "Active");
+                SetPreviewChoice(cmbSlotLength, "60");
+                SetPreviewChoice(cmbClassDays, "Mon-Fri");
+                SetPreviewChoice(cmbFullTimeMax, "21");
+                SetPreviewChoice(cmbPartTimeMax, "12");
+                SetPreviewChoice(cmbOverloadCap, "6");
+                SetPreviewChoice(cmbOverloadApproval, "Required");
+                SetPreviewChoice(cmbSessionTimout, "30");
+                SetPreviewChoice(cmbFailedLogins, "10");
+                SetPreviewChoice(cmbMinPasswordLength, "8");
+                SetPreviewChoice(cmbBackupSched, "Manual");
+                return;
+            }
 
             settingsStore = new SystemSettingsStore(DbConnectionFactory.Default);
             ConfigureChoices();
@@ -80,6 +185,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             combo.DropDownStyle = ComboBoxStyle.DropDownList;
             combo.Items.Clear();
             combo.Items.AddRange(values.Cast<object>().ToArray());
+        }
+
+        private static void SetPreviewChoice(ComboBox combo, string value)
+        {
+            int index = combo.Items.IndexOf(value);
+            if (index >= 0) combo.SelectedIndex = index;
         }
 
         private void LoadSettings()
@@ -276,32 +387,119 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void LayoutSettings()
         {
-            const int margin = 24;
+            const int margin = 0;
             const int gap = 16;
-            const int top = 78;
+            const int top = 0;
             int width = Math.Max(ClientSize.Width, 900);
-            int panelWidth = Math.Max(360, (width - (margin * 2) - gap) / 2);
+            int panelWidth = Math.Max(360, (width - gap) / 2);
             int rightColumn = margin + panelWidth + gap;
-            lblTitle.Location = new Point(margin, 20);
+            lblTitle.Visible = false;
 
-            // Each card is as tall as its content; cards in the same row match
-            int row1 = Math.Max(FitHeight(pnlAcadTerm), FitHeight(pnlSchedRules));
-            int row2 = Math.Max(FitHeight(pnlFacultyLoadLimits), FitHeight(pnlSecurityBackup));
+            LayoutPolicyCard(panelWidth);
+            LayoutScheduleCard(panelWidth);
+            LayoutTermCard(panelWidth);
+            LayoutSecurityCard(panelWidth);
 
-            pnlAcadTerm.SetBounds(margin, top, panelWidth, row1);
+            // Lead with the two reference panels; keep term and backup settings below them.
+            int row1 = Math.Max(FitHeight(pnlFacultyLoadLimits), FitHeight(pnlSchedRules));
+            int row2 = Math.Max(FitHeight(pnlAcadTerm), FitHeight(pnlSecurityBackup));
+
+            pnlFacultyLoadLimits.SetBounds(margin, top, panelWidth, row1);
             pnlSchedRules.SetBounds(rightColumn, top, panelWidth, row1);
             int row2Top = top + row1 + gap;
-            pnlFacultyLoadLimits.SetBounds(margin, row2Top, panelWidth, row2);
+            pnlAcadTerm.SetBounds(margin, row2Top, panelWidth, row2);
             pnlSecurityBackup.SetBounds(rightColumn, row2Top, panelWidth, row2);
-
             // Note on the left, buttons on the right, both under the cards
             int buttonsTop = row2Top + row2 + gap;
-            btnSaveChanges.Location = new Point(width - margin - btnSaveChanges.Width, buttonsTop);
-            btnResetToDefaults.Location = new Point(btnSaveChanges.Left - gap - btnResetToDefaults.Width, buttonsTop);
             if (lblNote != null)
                 lblNote.Location = new Point(margin, buttonsTop + (btnSaveChanges.Height - lblNote.Height) / 2);
 
             AutoScrollMinSize = new Size(width, buttonsTop + btnSaveChanges.Height + margin);
+        }
+
+        private void LayoutPolicyCard(int panelWidth)
+        {
+            int inner = Math.Max(280, panelWidth - 40);
+            int col = (inner - 16) / 2;
+            int right = 20 + col + 16;
+            lblFacultyLoadLimits.Location = new Point(20, 16);
+            lbl3.Location = new Point(20, 43);
+            lblFullTimeMax.SetBounds(20, 80, col, 20);
+            cmbFullTimeMax.SetBounds(20, 102, col, 38);
+            lblPartTimeMax.SetBounds(right, 80, col, 20);
+            cmbPartTimeMax.SetBounds(right, 102, col, 38);
+            lblOverloadCap.SetBounds(20, 158, col, 20);
+            cmbOverloadCap.SetBounds(20, 180, col, 38);
+            lblOverloadApproval.SetBounds(right, 158, col, 20);
+            cmbOverloadApproval.SetBounds(right, 180, col, 38);
+        }
+
+        private void LayoutScheduleCard(int panelWidth)
+        {
+            int inner = Math.Max(280, panelWidth - 40);
+            int col = (inner - 16) / 2;
+            int right = 20 + col + 16;
+            lblSchedulingRules.Location = new Point(20, 16);
+            lbl2.Location = new Point(20, 43);
+            lblDayStarts.SetBounds(20, 80, col, 20);
+            dtpTimeStart.SetBounds(20, 102, col, 38);
+            lblDayEnds.SetBounds(right, 80, col, 20);
+            dtpTimeEnd.SetBounds(right, 102, col, 38);
+            lblSlotLength.SetBounds(20, 158, col, 20);
+            cmbSlotLength.SetBounds(20, 180, col, 38);
+            lblClassDays.SetBounds(right, 158, col, 20);
+            cmbClassDays.SetBounds(right, 180, col, 38);
+            if (inner >= 450)
+            {
+                int toggleWidth = inner / 3;
+                checkBox1.SetBounds(20, 238, toggleWidth, 28);
+                checkBox2.SetBounds(20 + toggleWidth, 238, toggleWidth, 28);
+                checkBox3.SetBounds(20 + toggleWidth * 2, 238, inner - toggleWidth * 2, 28);
+            }
+            else
+            {
+                checkBox1.SetBounds(20, 230, inner / 2, 28);
+                checkBox2.SetBounds(20 + inner / 2, 230, inner / 2, 28);
+                checkBox3.SetBounds(20, 260, inner, 28);
+            }
+            btnResetToDefaults.SetBounds(Math.Max(20, panelWidth - 20 - 138 - 8 - 138), 300, 138, 34);
+            btnSaveChanges.SetBounds(panelWidth - 20 - 138, 300, 138, 34);
+        }
+
+        private void LayoutTermCard(int panelWidth)
+        {
+            int inner = Math.Max(280, panelWidth - 40);
+            int col = (inner - 16) / 2;
+            int right = 20 + col + 16;
+            lblPanelTitle.Location = new Point(20, 16);
+            lbl1.Location = new Point(20, 43);
+            lblCurrentTerm.SetBounds(20, 80, col, 20);
+            cmbCurrentTerm.SetBounds(20, 102, col, 38);
+            lblStatus.SetBounds(right, 80, col, 20);
+            cmbStatus.SetBounds(right, 102, col, 38);
+            lblStartDate.SetBounds(20, 158, col, 20);
+            dtpStartDate.SetBounds(20, 180, col, 34);
+            lblEndDate.SetBounds(right, 158, col, 20);
+            dtpEndDate.SetBounds(right, 180, col, 34);
+        }
+
+        private void LayoutSecurityCard(int panelWidth)
+        {
+            int inner = Math.Max(280, panelWidth - 40);
+            int col = (inner - 16) / 2;
+            int right = 20 + col + 16;
+            label4.Location = new Point(20, 16);
+            lbl4.Location = new Point(20, 43);
+            lblSessionTimeout.SetBounds(20, 80, col, 20);
+            cmbSessionTimout.SetBounds(20, 102, col, 38);
+            lblFailedLogins.SetBounds(right, 80, col, 20);
+            cmbFailedLogins.SetBounds(right, 102, col, 38);
+            lblMinPasswordLength.SetBounds(20, 158, col, 20);
+            cmbMinPasswordLength.SetBounds(20, 180, col, 38);
+            lblBackupSched.SetBounds(right, 158, col, 20);
+            cmbBackupSched.SetBounds(right, 180, col, 38);
+            lblLastBackDateTime.Location = new Point(20, 238);
+            btnBackupNow.SetBounds(Math.Max(20, panelWidth - 20 - 168), 228, 168, 36);
         }
     }
 }

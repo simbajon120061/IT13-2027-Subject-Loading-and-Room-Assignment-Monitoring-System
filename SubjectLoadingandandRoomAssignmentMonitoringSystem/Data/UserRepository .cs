@@ -27,7 +27,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public User GetByUsername(string username)
         {
-            var list = Query(SelectSql + " WHERE u.Username = @un", c => c.Parameters.AddWithValue("@un", username));
+            const string sql = @"
+                SELECT TOP (1) u.UserId, u.Username, u.PasswordHash, u.FullName, u.Email, u.RoleId,
+                       u.DepartmentId, d.Name AS DepartmentName, u.Status, u.FailedAttempts, u.LastLogin
+                FROM Users u LEFT JOIN Departments d ON d.DepartmentId = u.DepartmentId
+                WHERE LOWER(u.Username) = @un OR LOWER(u.Email) = @un
+                ORDER BY CASE WHEN LOWER(u.Username) = @un THEN 0 ELSE 1 END, u.UserId";
+            var list = Query(sql, c => c.Parameters.AddWithValue("@un", (username ?? "").Trim().ToLowerInvariant()));
             return list.Count > 0 ? list[0] : null;
         }
 

@@ -26,6 +26,22 @@ BEGIN
 END;
 GO
 
+IF OBJECT_ID(N'dbo.AcademicSections', N'U') IS NULL
+BEGIN
+	CREATE TABLE dbo.AcademicSections
+	(
+		SectionId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_AcademicSections PRIMARY KEY,
+		SectionCode NVARCHAR(40) NOT NULL CONSTRAINT UQ_AcademicSections_SectionCode UNIQUE,
+		ProgramCode NVARCHAR(20) NOT NULL,
+		ProgramName NVARCHAR(120) NOT NULL,
+		YearLevel NVARCHAR(30) NOT NULL,
+		MaxCapacity INT NOT NULL,
+		IsActive BIT NOT NULL CONSTRAINT DF_AcademicSections_IsActive DEFAULT 1,
+		CONSTRAINT CK_AcademicSections_MaxCapacity CHECK (MaxCapacity > 0)
+	);
+END;
+GO
+
 IF OBJECT_ID(N'dbo.AcademicTerms', N'U') IS NULL
 BEGIN
 	CREATE TABLE dbo.AcademicTerms

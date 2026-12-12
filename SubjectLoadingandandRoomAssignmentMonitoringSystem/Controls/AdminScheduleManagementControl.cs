@@ -374,6 +374,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         public static bool AddClassForFaculty(User selectedFaculty, IWin32Window owner)
         {
+            return AddClassForFaculty(selectedFaculty, owner, null);
+        }
+
+        public static bool AddClassForFaculty(User selectedFaculty, IWin32Window owner, Subject preselectedSubject)
+        {
             if (selectedFaculty == null) throw new ArgumentNullException("selectedFaculty");
             var scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
             List<Subject> activeSubjects = new SubjectRepository(DbConnectionFactory.Default).Search("", "", "", "Active");
@@ -384,7 +389,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 return false;
             }
 
-            using (var dialog = new ScheduleDialog(activeSubjects, new List<User> { selectedFaculty }, selectedFaculty))
+            using (var dialog = new ScheduleDialog(activeSubjects, new List<User> { selectedFaculty }, selectedFaculty, preselectedSubject))
             {
                 if (dialog.ShowDialog(owner) != DialogResult.OK) return false;
                 if (!IsFacultyLoadAllowed(dialog.Schedule, owner)) return false;
@@ -443,7 +448,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             private readonly DateTimePicker end = CreateTimePicker();
             public Schedule Schedule { get; private set; }
 
-            public ScheduleDialog(List<Subject> subjects, List<User> facultyList, User preselectedFaculty = null)
+            public ScheduleDialog(List<Subject> subjects, List<User> facultyList, User preselectedFaculty = null, Subject preselectedSubject = null)
             {
                 Text = "Add Class";
                 StartPosition = FormStartPosition.CenterParent;
@@ -453,6 +458,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 ClientSize = new Size(420, 400);
                 subject.DataSource = subjects;
                 subject.DisplayMember = "ScheduleDisplay";
+                if (preselectedSubject != null)
+                    subject.SelectedItem = subjects.FirstOrDefault(item => item.SubjectId == preselectedSubject.SubjectId);
                 faculty.DataSource = facultyList;
                 faculty.DisplayMember = "FullName";
                 if (preselectedFaculty != null)

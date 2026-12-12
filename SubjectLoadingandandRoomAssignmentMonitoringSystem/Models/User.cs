@@ -46,7 +46,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public override UserRole GetRole() { return UserRole.Registrar; }
         public override string[] GetMenuItems()
         {
-            return new[] { "Subject Loading", "Room Assignment", "Reports" };
+            return new[]
+            {
+                "Dashboard", "Subject Management", "Subject Offerings", "Section Management",
+                "Faculty Management", "Faculty Loading", "Room Management", "Room Assignment",
+                "Schedule Management", "Conflict Monitoring", "Requests & Approvals", "Reports"
+            };
         }
     }
 
@@ -55,7 +60,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public override UserRole GetRole() { return UserRole.Faculty; }
         public override string[] GetMenuItems()
         {
-            return new[] { "My Schedule", "Room Assignments", "Request Schedule Change" };
+            return new[] { "Dashboard", "My Teaching Load", "My Class Schedule", "Room Assignments",
+                "Room Availability", "Schedule Change Request", "Overload Request", "Notifications", "My Profile" };
         }
     }
 }

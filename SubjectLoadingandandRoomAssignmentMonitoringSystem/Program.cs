@@ -17,7 +17,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
 
             try
             {
-                // Creates admin / Admin@123 the first time, when the Users table is empty.
+                // Ensures the first Admin account only when the Users table is empty.
                 new UserManager(new UserRepository(DbConnectionFactory.Default)).EnsureDefaultAdmin();
             }
             catch (Exception ex)

@@ -1,8 +1,9 @@
-﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -12,204 +13,435 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
     {
         private readonly ScheduleRepository scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
         private readonly RoomRepository roomRepository = new RoomRepository(DbConnectionFactory.Default);
-        private readonly ScheduleChangeRequestRepository requestRepository =
-            new ScheduleChangeRequestRepository(DbConnectionFactory.Default);
+        private readonly SubjectRepository subjectRepository = new SubjectRepository(DbConnectionFactory.Default);
         private List<Schedule> schedules = new List<Schedule>();
         private List<RoomRecord> rooms = new List<RoomRecord>();
+        private Dictionary<int, Subject> subjects = new Dictionary<int, Subject>();
+        private RoomRecord selectedRoom;
         private bool loading;
-        private bool updatingAvailableRooms;
+        private const string SearchHint = "Search subject, section, or room...";
 
         public RegistrarRoomAssignmentControl()
         {
             InitializeComponent();
             ConfigureControls();
-            cboSectionFilter.SelectedIndexChanged += FilterChanged;
-            cboFacultyFilter.SelectedIndexChanged += FilterChanged;
-            cboDayFilter.SelectedIndexChanged += FilterChanged;
-            chkUnassignedOnly.CheckedChanged += FilterChanged;
-            btnClear.Click += (sender, e) => ClearFilters();
-            btnCheckConflicts.Click += (sender, e) => CheckConflicts();
-            dgvSchedules.SelectionChanged += (sender, e) => ShowSelectedSchedule();
-            dgvAvailableRooms.SelectionChanged += (sender, e) => SelectAvailableRoom();
-            cboRoom.SelectedIndexChanged += (sender, e) => ShowAvailableRooms();
+            txtSearch.MouseDown += SearchMouseDown;
+            txtSearch.KeyPress += SearchKeyPress;
+            txtSearch.Leave += SearchLeave;
+            txtSearch.TextChanged += (sender, e) => BindSchedules();
+            cboClassFilter.SelectedIndexChanged += (sender, e) => BindSchedules();
+            dgvSchedules.SelectionChanged += (sender, e) =>
+            {
+                if (!loading) ShowSelectedSchedule();
+            };
+            dgvSchedules.CellPainting += PaintScheduleCell;
             btnAssignRoom.Click += (sender, e) => AssignRoom();
-            btnViewRequests.Click += btnViewRequests_Click;
             Load += (sender, e) => LoadData();
-            Load += (sender, e) => LayoutPage();
-            SizeChanged += (sender, e) => LayoutPage();
         }
 
         private void ConfigureControls()
         {
-            foreach (ComboBox combo in new[] { cboSectionFilter, cboFacultyFilter, cboDayFilter, cboRoom })
-                combo.DropDownStyle = ComboBoxStyle.DropDownList;
-            chkUnassignedOnly.Text = "Unassigned only";
+            cboClassFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboClassFilter.SelectedIndex = 0;
+
             dgvSchedules.AutoGenerateColumns = false;
             dgvSchedules.AllowUserToAddRows = false;
+            dgvSchedules.AllowUserToDeleteRows = false;
+            dgvSchedules.AllowUserToResizeRows = false;
             dgvSchedules.ReadOnly = true;
             dgvSchedules.RowHeadersVisible = false;
             dgvSchedules.MultiSelect = false;
             dgvSchedules.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvSchedules.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            AddColumn(dgvSchedules, "SubjectText", "Subject", 1.4F);
-            AddColumn(dgvSchedules, "Section", "Section", 0.7F);
-            AddColumn(dgvSchedules, "FacultyName", "Faculty", 1.0F);
-            AddColumn(dgvSchedules, "Days", "Days", 0.7F);
-            AddColumn(dgvSchedules, "TimeText", "Time", 0.8F);
-            AddColumn(dgvSchedules, "Room", "Room", 0.7F);
-            AddColumn(dgvSchedules, "StatusText", "Status", 0.7F);
-            dgvAvailableRooms.AutoGenerateColumns = false;
-            dgvAvailableRooms.AllowUserToAddRows = false;
-            dgvAvailableRooms.ReadOnly = true;
-            dgvAvailableRooms.RowHeadersVisible = false;
-            dgvAvailableRooms.MultiSelect = false;
-            dgvAvailableRooms.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvAvailableRooms.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            AddColumn(dgvAvailableRooms, "Name", "Room", 1.0F);
-            AddColumn(dgvAvailableRooms, "RoomType", "Type", 0.8F);
-            AddColumn(dgvAvailableRooms, "CapacityText", "Capacity", 0.8F);
-            cboRoom.DisplayMember = "Name";
+            dgvSchedules.RowTemplate.Height = 58;
+            dgvSchedules.ColumnHeadersHeight = 58;
+            dgvSchedules.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvSchedules.DefaultCellStyle.SelectionBackColor = Color.FromArgb(238, 246, 244);
+            dgvSchedules.DefaultCellStyle.SelectionForeColor = Color.FromArgb(31, 40, 39);
             btnAssignRoom.Enabled = false;
-            lblPendingRequests.Text = "Pending requests: 0";
-            StyleControls();
         }
 
-        private static void AddColumn(DataGridView grid, string property, string header, float weight)
-        {
-            grid.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                DataPropertyName = property,
-                HeaderText = header,
-                FillWeight = weight
-            });
-        }
-
-        private void LoadData()
+        private void LoadData(int? preferredScheduleId = null)
         {
             try
             {
                 loading = true;
                 schedules = scheduleRepository.GetAll();
-                rooms = roomRepository.GetAll().Where(room => room.IsActive).ToList();
-                FillFilter(cboSectionFilter, "All sections", schedules.Select(schedule => schedule.Section));
-                FillFilter(cboFacultyFilter, "All faculty", schedules.Select(schedule => schedule.FacultyId + "|" + schedule.FacultyName));
-                FillFilter(cboDayFilter, "All days", schedules.SelectMany(schedule => schedule.DayTokens()).Distinct());
-                cboRoom.DataSource = rooms;
-                cboRoom.SelectedIndex = rooms.Count == 0 ? -1 : 0;
+                rooms = roomRepository.GetAll().Where(room => room.IsActive)
+                    .OrderBy(room => room.Name, StringComparer.OrdinalIgnoreCase).ToList();
+                subjects = subjectRepository.Search("", "", "", "")
+                    .GroupBy(subject => subject.SubjectId)
+                    .ToDictionary(group => group.Key, group => group.First());
+                lblRoomCount.Text = rooms.Count + " rooms available";
                 loading = false;
-                lblPendingRequests.Text = "Pending requests: " + requestRepository.GetAll().Count(request => request.Status == "Pending");
-                BindSchedules();
+                BindSchedules(preferredScheduleId);
             }
             catch (Exception ex)
             {
                 loading = false;
+                schedules = new List<Schedule>();
+                rooms = new List<RoomRecord>();
+                subjects = new Dictionary<int, Subject>();
+                lblRoomCount.Text = "0 rooms available";
+                dgvSchedules.DataSource = null;
+                ShowSelectedSchedule();
                 MessageBox.Show("Unable to load room assignments.\n\n" + ex.Message,
                     "Room Assignment", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private static void FillFilter(ComboBox combo, string allText, IEnumerable<string> values)
+        private void BindSchedules(int? preferredScheduleId = null)
         {
-            combo.Items.Clear();
-            combo.Items.Add(allText);
-            foreach (string value in values.Where(value => !string.IsNullOrWhiteSpace(value))
-                .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(value => value)) combo.Items.Add(value);
-            combo.SelectedIndex = 0;
-        }
+            if (loading || dgvSchedules == null) return;
+            string keyword = txtSearch.Text == SearchHint ? "" : (txtSearch.Text ?? "").Trim();
+            bool prioritizeUnassigned = Convert.ToString(cboClassFilter.SelectedItem) == "Needs Room First";
 
-        private void FilterChanged(object sender, EventArgs e)
-        {
-            if (!loading) BindSchedules();
-        }
+            IEnumerable<Schedule> filtered = schedules.Where(schedule =>
+                string.IsNullOrEmpty(keyword) ||
+                (schedule.SubjectCode ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (schedule.SubjectTitle ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (schedule.Section ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (schedule.FacultyName ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (schedule.Room ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0);
 
-        private void BindSchedules()
-        {
-            if (loading) return;
-            string section = Convert.ToString(cboSectionFilter.SelectedItem);
-            string faculty = Convert.ToString(cboFacultyFilter.SelectedItem);
-            string day = Convert.ToString(cboDayFilter.SelectedItem);
-            int facultyId = 0;
-            if (!string.IsNullOrEmpty(faculty) && faculty != "All faculty")
-                int.TryParse(faculty.Split('|')[0], out facultyId);
-            var filtered = schedules.Where(schedule =>
-                (section == "All sections" || schedule.Section == section) &&
-                (facultyId == 0 || schedule.FacultyId == facultyId) &&
-                (day == "All days" || schedule.DayTokens().Contains(day)) &&
-                (!chkUnassignedOnly.Checked || string.IsNullOrWhiteSpace(schedule.Room)))
-                .OrderBy(schedule => schedule.Days).ThenBy(schedule => schedule.StartTime).ToList();
+            List<ScheduleGridRow> rows = (prioritizeUnassigned
+                ? filtered.OrderBy(schedule => string.IsNullOrWhiteSpace(schedule.Room) ? 0 : 1)
+                    .ThenBy(schedule => schedule.SubjectCode).ThenBy(schedule => schedule.Section)
+                : filtered.OrderBy(schedule => schedule.SubjectCode).ThenBy(schedule => schedule.Section))
+                .Select(schedule => new ScheduleGridRow(schedule, RequiredRoomType(schedule))).ToList();
+
+            loading = true;
             dgvSchedules.DataSource = null;
-            dgvSchedules.DataSource = filtered;
-            ShowSelectedSchedule();
-        }
-
-        private Schedule SelectedSchedule()
-        {
-            return dgvSchedules.CurrentRow == null ? null : dgvSchedules.CurrentRow.DataBoundItem as Schedule;
-        }
-
-        private void ShowSelectedSchedule()
-        {
-            Schedule selected = SelectedSchedule();
-            if (selected == null)
+            dgvSchedules.DataSource = rows;
+            if (preferredScheduleId.HasValue)
             {
-                lblSelectedClass.Text = "Select a class";
-                lblSelectedSlot.Text = "";
-                btnAssignRoom.Enabled = false;
-                dgvAvailableRooms.DataSource = null;
-                return;
-            }
-            lblSelectedClass.Text = selected.SubjectCode + " / " + selected.Section;
-            lblSelectedSlot.Text = selected.Days + " | " + selected.TimeText + " | Current room: " +
-                (string.IsNullOrWhiteSpace(selected.Room) ? "Unassigned" : selected.Room);
-            ShowAvailableRooms();
-        }
-
-        private void ShowAvailableRooms()
-        {
-            Schedule selected = SelectedSchedule();
-            RoomRecord chosen = cboRoom.SelectedItem as RoomRecord;
-            List<Schedule> all = schedules;
-            var available = rooms.Where(room => !all.Any(existing => existing.ScheduleId != (selected == null ? 0 : selected.ScheduleId) &&
-                string.Equals(existing.Room, room.Name, StringComparison.OrdinalIgnoreCase) && selected != null && selected.Overlaps(existing)))
-                .Select(room => new AvailableRoomRow(room)).ToList();
-            updatingAvailableRooms = true;
-            dgvAvailableRooms.DataSource = null;
-            dgvAvailableRooms.DataSource = available;
-            if (chosen != null)
-            {
-                foreach (DataGridViewRow row in dgvAvailableRooms.Rows)
+                foreach (DataGridViewRow row in dgvSchedules.Rows)
                 {
-                    var room = row.DataBoundItem as AvailableRoomRow;
-                    if (room != null && room.Room.RoomId == chosen.RoomId)
+                    var item = row.DataBoundItem as ScheduleGridRow;
+                    if (item != null && item.Schedule.ScheduleId == preferredScheduleId.Value)
                     {
+                        dgvSchedules.CurrentCell = row.Cells[0];
                         row.Selected = true;
                         break;
                     }
                 }
             }
-            updatingAvailableRooms = false;
-            btnAssignRoom.Enabled = selected != null && chosen != null && available.Any(row => row.Room.RoomId == chosen.RoomId);
+            loading = false;
+            ShowSelectedSchedule();
         }
 
-        private void SelectAvailableRoom()
+        private Schedule SelectedSchedule()
         {
-            if (updatingAvailableRooms) return;
-            var row = dgvAvailableRooms.CurrentRow == null ? null : dgvAvailableRooms.CurrentRow.DataBoundItem as AvailableRoomRow;
-            if (row == null) return;
-            cboRoom.SelectedItem = rooms.FirstOrDefault(room => room.RoomId == row.Room.RoomId);
+            var row = dgvSchedules.CurrentRow == null ? null : dgvSchedules.CurrentRow.DataBoundItem as ScheduleGridRow;
+            return row == null ? null : row.Schedule;
+        }
+
+        private void ShowSelectedSchedule()
+        {
+            Schedule schedule = SelectedSchedule();
+            if (schedule == null)
+            {
+                lblSelectedClass.Text = "Select a class";
+                lblSelectedSlot.Text = "Choose a class to view room options.";
+                selectedRoom = null;
+                RenderRoomChoices(null);
+                btnAssignRoom.Enabled = false;
+                return;
+            }
+
+            lblSelectedClass.Text = (schedule.SubjectCode ?? "") + "  •  " + (schedule.Section ?? "");
+            string requirement = RequiredRoomType(schedule);
+            string minimum = schedule.ExpectedEnrollment > 0
+                ? "Min " + schedule.ExpectedEnrollment + " seats · " : "";
+            lblSelectedSlot.Text = "Needs " + requirement + " · " + minimum + FormatScheduleSlot(schedule);
+            RenderRoomChoices(schedule);
+        }
+
+        private string RequiredRoomType(Schedule schedule)
+        {
+            Subject subject;
+            bool requiresLab = subjects.TryGetValue(schedule.SubjectId, out subject) &&
+                (subject.RequiresLab || subject.LabHours > 0);
+            string code = schedule.SubjectCode ?? "";
+            string title = schedule.SubjectTitle ?? "";
+            if (code.StartsWith("CPE", StringComparison.OrdinalIgnoreCase) ||
+                title.IndexOf("embedded", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                title.IndexOf("hardware", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Hardware Lab";
+            return requiresLab ? "Computer Lab" : "Lecture";
+        }
+
+        private void RenderRoomChoices(Schedule schedule)
+        {
+            var choices = rooms.Select(room => BuildRoomChoice(room, schedule))
+                .OrderBy(choice => choice.IsEligible && !choice.HasConflict ? 0 : choice.IsEligible ? 1 : 2)
+                .ThenBy(choice => choice.Room.Name, StringComparer.OrdinalIgnoreCase).ToList();
+
+            RoomChoice selected = null;
+            if (schedule != null && selectedRoom != null)
+                selected = choices.FirstOrDefault(choice => choice.Room.RoomId == selectedRoom.RoomId && choice.IsEligible && !choice.HasConflict);
+            if (selected == null && schedule != null && !string.IsNullOrWhiteSpace(schedule.Room))
+                selected = choices.FirstOrDefault(choice => choice.Room.Name.Equals(schedule.Room, StringComparison.OrdinalIgnoreCase)
+                    && choice.IsEligible && !choice.HasConflict);
+            if (selected == null && schedule != null)
+                selected = choices.FirstOrDefault(choice => choice.IsEligible && !choice.HasConflict);
+            selectedRoom = selected == null ? null : selected.Room;
+
+            roomChoices.SuspendLayout();
+            while (roomChoices.Controls.Count > 0)
+            {
+                Control old = roomChoices.Controls[0];
+                roomChoices.Controls.RemoveAt(0);
+                old.Dispose();
+            }
+
+            foreach (RoomChoice choice in choices)
+                roomChoices.Controls.Add(CreateRoomCard(choice, selected != null && selected.Room.RoomId == choice.Room.RoomId));
+            roomChoices.ResumeLayout(true);
+            btnAssignRoom.Enabled = schedule != null && selected != null;
+        }
+
+        private RoomChoice BuildRoomChoice(RoomRecord room, Schedule schedule)
+        {
+            var result = new RoomChoice { Room = room, IsEligible = schedule == null };
+            if (schedule == null)
+            {
+                result.Status = "Open";
+                result.Detail = BuildingFor(room) + CapacityText(room) + "Available room";
+                return result;
+            }
+
+            string required = RequiredRoomType(schedule);
+            bool typeMatches = RoomTypeMatches(room.RoomType, required);
+            bool capacityMatches = schedule.ExpectedEnrollment <= 0 ||
+                (room.Capacity > 0 && room.Capacity >= schedule.ExpectedEnrollment);
+            result.HasConflict = schedules.Any(existing => existing.ScheduleId != schedule.ScheduleId &&
+                string.Equals(existing.Room, room.Name, StringComparison.OrdinalIgnoreCase) && schedule.Overlaps(existing));
+            result.IsEligible = typeMatches && capacityMatches;
+
+            if (!result.IsEligible)
+            {
+                result.Status = "Ineligible";
+                if (!typeMatches)
+                    result.Detail = "Type Mismatch (" + ShortRoomType(room.RoomType) + " only)";
+                else
+                    result.Detail = "Capacity below " + schedule.ExpectedEnrollment + " seats";
+            }
+            else if (result.HasConflict)
+            {
+                result.Status = "Occupied";
+                result.Detail = BuildingFor(room) + CapacityText(room) + "Time conflict";
+            }
+            else
+            {
+                result.Status = "Open";
+                result.Detail = BuildingFor(room) + CapacityText(room) + "Type & Capacity Match";
+            }
+            return result;
+        }
+
+        private RoundedPanel CreateRoomCard(RoomChoice choice, bool selected)
+        {
+            int cardWidth = Math.Max(260, roomChoices.ClientSize.Width - 4);
+            int badgeWidth = choice.Status == "Ineligible" ? 74 : choice.Status == "Occupied" ? 66 : 48;
+            Color cardBack = choice.IsEligible && !choice.HasConflict
+                ? Color.White : Color.FromArgb(241, 244, 243);
+            var card = new RoundedPanel
+            {
+                BackColor = cardBack,
+                BorderColor = selected ? Color.FromArgb(0, 75, 69) : Color.FromArgb(193, 207, 204),
+                CornerRadius = 8,
+                Margin = new Padding(0, 0, 0, 8),
+                Padding = Padding.Empty,
+                Size = new Size(cardWidth, 68),
+                Tag = choice.Room,
+                Cursor = choice.IsEligible && !choice.HasConflict ? Cursors.Hand : Cursors.Default
+            };
+
+            var radio = new RadioButton
+            {
+                Checked = selected,
+                Enabled = choice.IsEligible && !choice.HasConflict,
+                Location = new Point(10, 23),
+                Size = new Size(20, 20),
+                TabStop = choice.IsEligible && !choice.HasConflict,
+                Cursor = Cursors.Hand
+            };
+            var name = new Label
+            {
+                AutoEllipsis = true,
+                Font = new Font("Consolas", 8F, FontStyle.Bold),
+                ForeColor = choice.IsEligible ? Color.FromArgb(31, 40, 39) : Color.FromArgb(86, 96, 94),
+                Location = new Point(40, 10),
+                Size = new Size(cardWidth - badgeWidth - 54, 18),
+                Text = (choice.Room.Name ?? "") + "  •  " + (choice.Room.RoomType ?? "Room")
+            };
+            var detail = new Label
+            {
+                AutoEllipsis = true,
+                Font = new Font("Segoe UI", 7.5F),
+                ForeColor = Color.FromArgb(77, 91, 89),
+                Location = new Point(40, 31),
+                Size = new Size(cardWidth - badgeWidth - 54, 30),
+                Text = choice.Detail
+            };
+            Color badgeBack;
+            Color badgeFore;
+            if (choice.Status == "Open")
+            {
+                badgeBack = Color.FromArgb(218, 250, 231);
+                badgeFore = Color.FromArgb(21, 91, 55);
+            }
+            else if (choice.Status == "Occupied")
+            {
+                badgeBack = Color.FromArgb(255, 241, 204);
+                badgeFore = Color.FromArgb(128, 78, 9);
+            }
+            else
+            {
+                badgeBack = Color.FromArgb(231, 235, 234);
+                badgeFore = Color.FromArgb(68, 78, 76);
+            }
+            var statusBadge = new RoundedPanel
+            {
+                BackColor = badgeBack,
+                BorderColor = badgeBack,
+                CornerRadius = 10,
+                Location = new Point(cardWidth - badgeWidth - 10, 23),
+                Padding = Padding.Empty,
+                Size = new Size(badgeWidth, 20)
+            };
+            var status = new Label
+            {
+                BackColor = Color.Transparent,
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 7F, FontStyle.Bold),
+                ForeColor = badgeFore,
+                Text = choice.Status,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+            statusBadge.Controls.Add(status);
+
+            card.Controls.Add(radio);
+            card.Controls.Add(name);
+            card.Controls.Add(detail);
+            card.Controls.Add(statusBadge);
+            if (choice.IsEligible && !choice.HasConflict)
+            {
+                card.Click += (sender, e) => SelectRoom(choice.Room);
+                radio.Click += (sender, e) => SelectRoom(choice.Room);
+                name.Click += (sender, e) => SelectRoom(choice.Room);
+                detail.Click += (sender, e) => SelectRoom(choice.Room);
+                statusBadge.Click += (sender, e) => SelectRoom(choice.Room);
+                status.Click += (sender, e) => SelectRoom(choice.Room);
+            }
+            return card;
+        }
+
+        private void SelectRoom(RoomRecord room)
+        {
+            selectedRoom = room;
+            RenderRoomChoices(SelectedSchedule());
+        }
+
+        private static bool RoomTypeMatches(string actualType, string requiredType)
+        {
+            string actual = (actualType ?? "").Trim().ToLowerInvariant();
+            if (requiredType == "Hardware Lab")
+                return actual.Contains("hardware") || actual.Contains("engineering");
+            if (requiredType == "Computer Lab")
+                return (actual.Contains("computer") || actual.Contains("data") || actual.Contains("ai") ||
+                    (actual.Contains("lab") && !actual.Contains("hardware"))) && !actual.Contains("lecture");
+            return actual.Contains("lecture") || actual == "general";
+        }
+
+        private static string FormatScheduleSlot(Schedule schedule)
+        {
+            string period = schedule.EndTime.TotalHours >= 12 ? "PM" : "AM";
+            return (schedule.Days ?? "") + " " + FormatClock(schedule.StartTime) + "–" +
+                FormatClock(schedule.EndTime) + " " + period;
+        }
+
+        private static string FormatClock(TimeSpan time)
+        {
+            int hour = time.Hours % 12;
+            if (hour == 0) hour = 12;
+            return hour.ToString("00") + ":" + time.Minutes.ToString("00");
+        }
+
+        private static string BuildingFor(RoomRecord room)
+        {
+            string code = (room.Name ?? "").Trim();
+            string building = code.Equals("LAB-204", StringComparison.OrdinalIgnoreCase) ||
+                code.Equals("LAB-206", StringComparison.OrdinalIgnoreCase) ? "Tech Wing" :
+                code.Equals("LAB-108", StringComparison.OrdinalIgnoreCase) ? "Eng Bldg" :
+                code.Equals("RM-302", StringComparison.OrdinalIgnoreCase) ? "Main Bldg" : "";
+            return string.IsNullOrEmpty(building) ? "" : building + " · ";
+        }
+
+        private static string CapacityText(RoomRecord room)
+        {
+            return room.Capacity > 0 ? room.Capacity + " seats · " : "Capacity not set · ";
+        }
+
+        private static string ShortRoomType(string roomType)
+        {
+            if (string.IsNullOrWhiteSpace(roomType)) return "Room type";
+            if (roomType.IndexOf("lecture", StringComparison.OrdinalIgnoreCase) >= 0) return "Lecture";
+            if (roomType.IndexOf("hardware", StringComparison.OrdinalIgnoreCase) >= 0) return "Hardware Lab";
+            return roomType;
+        }
+
+        private void ClearSearchHint()
+        {
+            if (txtSearch.Text == SearchHint)
+            {
+                txtSearch.Text = "";
+                txtSearch.ForeColor = Color.FromArgb(31, 40, 39);
+            }
+        }
+
+        private void SearchMouseDown(object sender, MouseEventArgs e)
+        {
+            ClearSearchHint();
+        }
+
+        private void SearchKeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) || e.KeyChar == '\b')
+                ClearSearchHint();
+        }
+
+        private void SearchLeave(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtSearch.Text))
+            {
+                txtSearch.Text = SearchHint;
+                txtSearch.ForeColor = Color.FromArgb(108, 119, 117);
+            }
         }
 
         private void AssignRoom()
         {
             Schedule selected = SelectedSchedule();
-            RoomRecord room = cboRoom.SelectedItem as RoomRecord;
-            if (selected == null || room == null) return;
+            if (selected == null || selectedRoom == null) return;
+
+            RoomChoice state = BuildRoomChoice(selectedRoom, selected);
+            if (!state.IsEligible || state.HasConflict)
+            {
+                MessageBox.Show("Choose an open room that meets the required room type and capacity.",
+                    "Room Assignment", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                RenderRoomChoices(selected);
+                return;
+            }
+
             try
             {
                 scheduleRepository.UpdateAssignment(selected.ScheduleId, selected.Days,
-                    selected.StartTime, selected.EndTime, room.Name);
-                LoadData();
-                MessageBox.Show("Room assigned successfully. The Admin schedule now shows the updated room.",
+                    selected.StartTime, selected.EndTime, selectedRoom.Name);
+                int assignedScheduleId = selected.ScheduleId;
+                LoadData(assignedScheduleId);
+                MessageBox.Show("Room assigned successfully. The schedule now shows the updated room.",
                     "Room Assignment", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -219,298 +451,101 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
         }
 
-        private void CheckConflicts()
+        private void PaintScheduleCell(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            try
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.RowIndex >= dgvSchedules.Rows.Count) return;
+            var item = dgvSchedules.Rows[e.RowIndex].DataBoundItem as ScheduleGridRow;
+            if (item == null) return;
+            if (e.ColumnIndex != 0 && e.ColumnIndex != 3) return;
+
+            bool selected = dgvSchedules.Rows[e.RowIndex].Selected;
+            Color back = selected ? Color.FromArgb(238, 246, 244) : Color.White;
+            using (var backBrush = new SolidBrush(back))
+                e.Graphics.FillRectangle(backBrush, e.CellBounds);
+            if (e.ColumnIndex == 0)
             {
-                int count = scheduleRepository.RecheckConflicts();
-                LoadData();
-                MessageBox.Show(count + " conflicting class(es) found. See the Admin Schedules page for details.",
-                    "Conflict Check", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Unable to check conflicts.\n\n" + ex.Message,
-                    "Conflict Check", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void ClearFilters()
-        {
-            loading = true;
-            cboSectionFilter.SelectedIndex = 0;
-            cboFacultyFilter.SelectedIndex = 0;
-            cboDayFilter.SelectedIndex = 0;
-            chkUnassignedOnly.Checked = false;
-            loading = false;
-            BindSchedules();
-        }
-
-        private void btnViewRequests_Click(object sender, EventArgs e)
-        {
-            using (var dialog = new RequestReviewDialog(requestRepository, scheduleRepository))
-                dialog.ShowDialog(FindForm());
-            LoadData();
-        }
-
-        private static void StyleGrid(DataGridView g, int rowHeight)
-        {
-            g.BackgroundColor = Color.White;
-            g.BorderStyle = BorderStyle.FixedSingle;
-            g.GridColor = Color.FromArgb(229, 231, 235);
-            g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-
-            g.EnableHeadersVisualStyles = false;
-            g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            g.ColumnHeadersHeight = rowHeight - 2;
-            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
-            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
-            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
-            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
-            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
-
-            g.RowTemplate.Height = rowHeight;
-            g.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
-            g.DefaultCellStyle.BackColor = Color.White;
-            g.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
-            g.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
-            g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
-            g.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
-            g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
-        }
-
-        private void StyleControls()
-        {
-            StyleGrid(dgvSchedules, 44);
-            StyleGrid(dgvAvailableRooms, 36);
-
-            // Status colors: green = Published, red = Conflict, gray = Draft
-            dgvSchedules.CellFormatting += (s, e) =>
-            {
-                if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value == null) return;
-                if (dgvSchedules.Columns[e.ColumnIndex].HeaderText != "Status") return;
-                string status = Convert.ToString(e.Value);
-                Color c = status == "Published" ? Color.FromArgb(22, 163, 74)
-                        : status == "Conflict" ? Color.FromArgb(220, 38, 38)
-                        : Color.FromArgb(107, 114, 128);
-                e.CellStyle.ForeColor = c;
-                e.CellStyle.SelectionForeColor = c;
-                e.CellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
-            };
-
-            foreach (ComboBox c in new[] { cboSectionFilter, cboFacultyFilter, cboDayFilter, cboRoom })
-                c.Font = new Font("Segoe UI", 9.5F);
-            chkUnassignedOnly.Font = new Font("Segoe UI", 9.5F);
-
-            foreach (Button b in new[] { btnClear, btnCheckConflicts, btnAssignRoom, btnViewRequests })
-            {
-                b.AutoSize = false;
-                b.Size = new Size(b == btnCheckConflicts || b == btnViewRequests ? 120 : 100, 32);
-                b.Font = new Font("Segoe UI", 9F);
-                b.Cursor = Cursors.Hand;
-            }
-
-            lblSelectedClass.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            lblSelectedClass.ForeColor = Color.FromArgb(24, 39, 61);
-            lblSelectedSlot.Font = new Font("Segoe UI", 9F);
-            lblSelectedSlot.ForeColor = Color.FromArgb(107, 114, 128);
-            lblPendingRequests.Font = new Font("Segoe UI Semibold", 9.5F);
-            lblPendingRequests.ForeColor = Color.FromArgb(24, 39, 61);
-        }
-
-        private void LayoutPage()
-        {
-            const int rightMargin = 24;
-
-            // ---- Toolbar: filters on the left, buttons on the right ----
-            Control bar = btnClear.Parent;
-            if (bar != null)
-            {
-                if (bar.Parent == this) bar.Width = ClientSize.Width - bar.Left - rightMargin;
-
-                cboSectionFilter.Width = 150;
-                cboFacultyFilter.Width = 170;
-                cboDayFilter.Width = 120;
-                int x = 16;
-                foreach (Control c in new Control[] { cboSectionFilter, cboFacultyFilter, cboDayFilter, chkUnassignedOnly })
+                using (var primaryFont = new Font("Consolas", 7.5F, FontStyle.Bold))
+                using (var detailFont = new Font("Segoe UI", 7F))
+                using (var primaryBrush = new SolidBrush(Color.FromArgb(0, 75, 69)))
+                using (var detailBrush = new SolidBrush(Color.FromArgb(77, 91, 89)))
                 {
-                    c.Location = new Point(x, (bar.ClientSize.Height - c.Height) / 2);
-                    x = c.Right + 10;
-                }
-
-                int top = (bar.ClientSize.Height - btnCheckConflicts.Height) / 2;
-                btnCheckConflicts.Location = new Point(bar.ClientSize.Width - 14 - btnCheckConflicts.Width, top);
-                btnClear.Location = new Point(btnCheckConflicts.Left - 8 - btnClear.Width, top);
-                btnCheckConflicts.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-                btnClear.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            }
-
-            // ---- Right panel: leave a gap to the window edge ----
-            Control panel = lblSelectedClass.Parent;
-            if (panel == null) return;
-            if (panel.Parent == this && dgvSchedules.Parent == this)
-            {
-                const int panelWidth = 340;
-                int height = Math.Max(300, ClientSize.Height - panel.Top - 16);
-                panel.SetBounds(ClientSize.Width - rightMargin - panelWidth, panel.Top, panelWidth, height);
-                dgvSchedules.SetBounds(dgvSchedules.Left, dgvSchedules.Top,
-                    panel.Left - 16 - dgvSchedules.Left, height);
-            }
-
-            // ---- Panel content: 20px padding on both sides ----
-            const int px = 20;
-            int width = Math.Max(150, panel.ClientSize.Width - px * 2);
-            int y = 16;
-
-            lblSelectedClass.AutoSize = false;
-            lblSelectedClass.SetBounds(px, y, width, 28);
-            y = lblSelectedClass.Bottom + 2;
-
-            lblSelectedSlot.AutoSize = false;
-            lblSelectedSlot.SetBounds(px, y, width, 40);        // wraps to 2 lines
-            y = lblSelectedSlot.Bottom + 12;
-
-            Label roomsCaption = panel.Controls.OfType<Label>().FirstOrDefault(l => l.Text.StartsWith("Available rooms"));
-            if (roomsCaption != null)
-            {
-                roomsCaption.AutoSize = true;
-                roomsCaption.Font = new Font("Segoe UI Semibold", 9.5F);
-                roomsCaption.ForeColor = Color.FromArgb(24, 39, 61);
-                roomsCaption.Location = new Point(px, y);
-                y = roomsCaption.Bottom + 6;
-            }
-            dgvAvailableRooms.SetBounds(px, y, width, 150);
-            y = dgvAvailableRooms.Bottom + 16;
-
-            Label assignCaption = panel.Controls.OfType<Label>().FirstOrDefault(l => l.Text == "Assign Room");
-            if (assignCaption != null)
-            {
-                assignCaption.AutoSize = true;
-                assignCaption.Font = new Font("Segoe UI Semibold", 9.5F);
-                assignCaption.ForeColor = Color.FromArgb(24, 39, 61);
-                assignCaption.Location = new Point(px, y);
-                y = assignCaption.Bottom + 6;
-            }
-            cboRoom.SetBounds(px, y, width, cboRoom.Height);
-            y = cboRoom.Bottom + 16;
-
-            btnAssignRoom.Location = new Point(px, y);
-            btnViewRequests.Location = new Point(btnAssignRoom.Right + 8, y);
-            y = btnAssignRoom.Bottom + 16;
-
-            lblPendingRequests.AutoSize = true;
-            lblPendingRequests.Location = new Point(px, y);
-        }
-
-        private sealed class AvailableRoomRow
-        {
-            public RoomRecord Room { get; private set; }
-            public string Name { get { return Room.Name; } }
-            public string RoomType { get { return Room.RoomType; } }
-            public string CapacityText { get { return Room.Capacity == 0 ? "Not set" : Room.Capacity.ToString(); } }
-            public AvailableRoomRow(RoomRecord room) { Room = room; }
-        }
-
-        private sealed class RequestReviewDialog : Form
-        {
-            private readonly ScheduleChangeRequestRepository requests;
-            private readonly ScheduleRepository schedules;
-            private readonly DataGridView grid = new DataGridView();
-
-            public RequestReviewDialog(ScheduleChangeRequestRepository requests, ScheduleRepository schedules)
-            {
-                this.requests = requests;
-                this.schedules = schedules;
-                Text = "Schedule Change Requests";
-                StartPosition = FormStartPosition.CenterParent;
-                WindowState = FormWindowState.Maximized;
-                var approve = new Button { Text = "Approve", Dock = DockStyle.Right, Width = 120 };
-                var reject = new Button { Text = "Reject", Dock = DockStyle.Right, Width = 120 };
-                var toolbar = new Panel { Dock = DockStyle.Bottom, Height = 48 };
-                toolbar.Controls.Add(approve);
-                toolbar.Controls.Add(reject);
-                approve.Click += (sender, e) => Review(true);
-                reject.Click += (sender, e) => Review(false);
-                grid.Dock = DockStyle.Fill;
-                grid.ReadOnly = true;
-                grid.AllowUserToAddRows = false;
-                grid.RowHeadersVisible = false;
-                grid.MultiSelect = false;
-                grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-                grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-                AddColumn("FacultyName", "Faculty", 1.0F);
-                AddColumn("ClassText", "Class", 1.0F);
-                AddColumn("ChangeType", "Change", 0.8F);
-                AddColumn("CurrentAssignment", "Current", 1.2F);
-                AddColumn("ProposedAssignment", "Proposed", 1.2F);
-                AddColumn("Reason", "Reason", 1.3F);
-                AddColumn("Status", "Status", 0.7F);
-                Controls.Add(grid);
-                Controls.Add(toolbar);
-                Load += (sender, e) => LoadRequests();
-            }
-
-            private void AddColumn(string property, string header, float weight)
-            {
-                grid.Columns.Add(new DataGridViewTextBoxColumn
-                {
-                    DataPropertyName = property,
-                    HeaderText = header,
-                    FillWeight = weight
-                });
-            }
-
-            private void LoadRequests()
-            {
-                grid.DataSource = requests.GetAll().Select(request => new ReviewRow(request)).ToList();
-            }
-
-            private void Review(bool approve)
-            {
-                ReviewRow selected = grid.CurrentRow == null ? null : grid.CurrentRow.DataBoundItem as ReviewRow;
-                if (selected == null)
-                {
-                    MessageBox.Show("Select a request first.", "Requests");
-                    return;
-                }
-                if (selected.Request.Status != "Pending")
-                {
-                    MessageBox.Show("This request has already been reviewed.", "Requests");
-                    return;
-                }
-                try
-                {
-                    if (approve)
-                        schedules.UpdateAssignment(selected.Request.ScheduleId, selected.Request.ProposedDays,
-                            selected.Request.ProposedStartTime, selected.Request.ProposedEndTime,
-                            selected.Request.ProposedRoom);
-                    requests.SetStatus(selected.Request.RequestId, approve ? "Approved" : "Rejected");
-                    LoadRequests();
-                    MessageBox.Show(approve
-                        ? "Request approved and applied to the shared schedule."
-                        : "Request rejected.", "Requests", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Unable to review this request.\n\n" + ex.Message,
-                        "Requests", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    float x = e.CellBounds.Left + 9;
+                    float y = e.CellBounds.Top + 10;
+                    e.Graphics.DrawString(item.ClassText, primaryFont, primaryBrush, x, y);
+                    e.Graphics.DrawString(item.ClassDetail, detailFont, detailBrush, x, y + 20);
                 }
             }
-
-            private sealed class ReviewRow
+            else
             {
-                public ScheduleChangeRequest Request { get; private set; }
-                public string FacultyName { get { return Request.FacultyName; } }
-                public string ClassText { get { return Request.SubjectCode + " / " + Request.Section; } }
-                public string ChangeType { get { return Request.ChangeType; } }
-                public string CurrentAssignment { get { return Request.CurrentAssignment; } }
-                public string ProposedAssignment { get { return Request.ProposedAssignment; } }
-                public string Reason { get { return Request.Reason; } }
-                public string Status { get { return Request.Status; } }
-                public ReviewRow(ScheduleChangeRequest request) { Request = request; }
+                string text = string.IsNullOrWhiteSpace(item.Schedule.Room) ? "Unassigned" : item.Schedule.Room;
+                bool unassigned = string.IsNullOrWhiteSpace(item.Schedule.Room);
+                Color fill = unassigned ? Color.FromArgb(255, 241, 204) : Color.FromArgb(218, 250, 231);
+                Color fore = unassigned ? Color.FromArgb(128, 78, 9) : Color.FromArgb(21, 91, 55);
+                using (var font = new Font("Segoe UI", 7F, FontStyle.Bold))
+                using (var brush = new SolidBrush(fill))
+                using (var textBrush = new SolidBrush(fore))
+                {
+                    SizeF measured = e.Graphics.MeasureString(text, font);
+                    int width = Math.Min(e.CellBounds.Width - 10, Math.Max(52, (int)Math.Ceiling(measured.Width) + 14));
+                    var badge = new Rectangle(e.CellBounds.Left + (e.CellBounds.Width - width) / 2,
+                        e.CellBounds.Top + (e.CellBounds.Height - 21) / 2, width, 21);
+                    DrawBadge(e.Graphics, badge, fill);
+                    using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+                        e.Graphics.DrawString(text, font, textBrush, badge, format);
+                }
             }
+            using (var pen = new Pen(Color.FromArgb(210, 220, 218)))
+                e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1,
+                    e.CellBounds.Right, e.CellBounds.Bottom - 1);
+            e.Handled = true;
+        }
+
+        private static void DrawBadge(Graphics graphics, Rectangle bounds, Color color)
+        {
+            int diameter = bounds.Height;
+            using (var path = new GraphicsPath())
+            using (var brush = new SolidBrush(color))
+            {
+                path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 90, 180);
+                path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 180);
+                path.CloseFigure();
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                graphics.FillPath(brush, path);
+                graphics.SmoothingMode = SmoothingMode.Default;
+            }
+        }
+
+        private sealed class ScheduleGridRow
+        {
+            public Schedule Schedule { get; private set; }
+            public string ClassText { get { return (Schedule.SubjectCode ?? "") + "  •  " + (Schedule.Section ?? ""); } }
+            public string ClassDetail
+            {
+                get
+                {
+                    string count = Schedule.ExpectedEnrollment > 0 ? Schedule.ExpectedEnrollment + " students" : "Enrollment not set";
+                    string faculty = string.IsNullOrWhiteSpace(Schedule.FacultyName) ? "Faculty not assigned" : Schedule.FacultyName;
+                    return count + " • " + faculty;
+                }
+            }
+            public string TimeText { get { return FormatScheduleSlot(Schedule); } }
+            public string RequiredType { get; private set; }
+            public string AssignedRoom { get { return Schedule.Room; } }
+
+            public ScheduleGridRow(Schedule schedule, string requiredType)
+            {
+                Schedule = schedule;
+                RequiredType = requiredType;
+            }
+        }
+
+        private sealed class RoomChoice
+        {
+            public RoomRecord Room { get; set; }
+            public bool IsEligible { get; set; }
+            public bool HasConflict { get; set; }
+            public string Status { get; set; }
+            public string Detail { get; set; }
         }
     }
 }

@@ -22,5 +22,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public string DisplayId { get { return "SUB-" + SubjectId.ToString("000"); } }
         public string ScheduleDisplay { get { return Code + " - " + Title; } }
         public string StatusText { get { return string.IsNullOrEmpty(Status) ? "Active" : Status; } }
+        public string UnitsDisplay { get { return Units.ToString("0.0") + " (" + LectureHours.ToString("0") + " / " + LabHours.ToString("0") + ")"; } }
     }
 }

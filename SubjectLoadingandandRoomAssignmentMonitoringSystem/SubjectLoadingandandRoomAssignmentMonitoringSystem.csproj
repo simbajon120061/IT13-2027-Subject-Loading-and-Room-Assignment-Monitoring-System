@@ -47,8 +47,31 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\FacultyOverloadRequestRepository.cs" />
+    <Compile Include="Models\FacultyOverloadRequest.cs" />
     <Compile Include="Controls\AdminReportsControl.cs">
       <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\AcademicTermsAdminControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\AcademicTermsAdminControl.Designer.cs">
+      <DependentUpon>AcademicTermsAdminControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\DepartmentsProgramsControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\DepartmentsProgramsControl.Designer.cs">
+      <DependentUpon>DepartmentsProgramsControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\AuditLogsAdminControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\AuditLogsAdminControl.Designer.cs">
+      <DependentUpon>AuditLogsAdminControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RoundedPanel.cs">
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="Controls\AdminReportsControl.Designer.cs">
       <DependentUpon>AdminReportsControl.cs</DependentUpon>
@@ -56,6 +79,7 @@
     <Compile Include="Controls\AdminDashBoard.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Controls\AdminReferencePages.cs" />
     <Compile Include="Controls\AdminDashBoard.Designer.cs">
       <DependentUpon>AdminDashBoard.cs</DependentUpon>
     </Compile>
@@ -76,6 +100,72 @@
     </Compile>
     <Compile Include="Controls\AdminScheduleManagementControl.Designer.cs">
       <DependentUpon>AdminScheduleManagementControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarDashboardControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarDashboardControl.Designer.cs">
+      <DependentUpon>RegistrarDashboardControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarSubjectOfferingsControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarSubjectOfferingsControl.Designer.cs">
+      <DependentUpon>RegistrarSubjectOfferingsControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\CreateSubjectOfferingDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\CreateSubjectOfferingDialog.Designer.cs">
+      <DependentUpon>CreateSubjectOfferingDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarSectionManagementControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarSectionManagementControl.Designer.cs">
+      <DependentUpon>RegistrarSectionManagementControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarFacultyManagementControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarFacultyManagementControl.Designer.cs">
+      <DependentUpon>RegistrarFacultyManagementControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarScheduleManagementControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarScheduleManagementControl.Designer.cs">
+      <DependentUpon>RegistrarScheduleManagementControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarConflictMonitoringControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarConflictMonitoringControl.Designer.cs">
+      <DependentUpon>RegistrarConflictMonitoringControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarRequestsApprovalsControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarRequestsApprovalsControl.Designer.cs">
+      <DependentUpon>RegistrarRequestsApprovalsControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarReportsPageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarReportsPageControl.Designer.cs">
+      <DependentUpon>RegistrarReportsPageControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarRoomManagementControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarRoomManagementControl.Designer.cs">
+      <DependentUpon>RegistrarRoomManagementControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegistrarSubjectManagementControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RegistrarSubjectManagementControl.Designer.cs">
+      <DependentUpon>RegistrarSubjectManagementControl.cs</DependentUpon>
     </Compile>
     <Compile Include="Controls\RegistrarReportsControl.cs">
       <SubType>UserControl</SubType>
@@ -107,6 +197,66 @@
     <Compile Include="Controls\FacultyScheduleControl.Designer.cs">
       <DependentUpon>FacultyScheduleControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\FacultyPortalControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyPortalControl.Designer.cs">
+      <DependentUpon>FacultyPortalControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyDashboardPageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyDashboardPageControl.Designer.cs">
+      <DependentUpon>FacultyDashboardPageControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyTeachingLoadPageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyTeachingLoadPageControl.Designer.cs">
+      <DependentUpon>FacultyTeachingLoadPageControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyClassSchedulePageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyClassSchedulePageControl.Designer.cs">
+      <DependentUpon>FacultyClassSchedulePageControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyRoomAssignmentsPageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyRoomAssignmentsPageControl.Designer.cs">
+      <DependentUpon>FacultyRoomAssignmentsPageControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyRoomAvailabilityPageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyRoomAvailabilityPageControl.Designer.cs">
+      <DependentUpon>FacultyRoomAvailabilityPageControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyScheduleChangePageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyScheduleChangePageControl.Designer.cs">
+      <DependentUpon>FacultyScheduleChangePageControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyOverloadRequestPageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyOverloadRequestPageControl.Designer.cs">
+      <DependentUpon>FacultyOverloadRequestPageControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyNotificationsPageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyNotificationsPageControl.Designer.cs">
+      <DependentUpon>FacultyNotificationsPageControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FacultyProfilePageControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\FacultyProfilePageControl.Designer.cs">
+      <DependentUpon>FacultyProfilePageControl.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controls\RegistrarSubjectLoadingControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -133,6 +283,7 @@
     </Compile>
     <Compile Include="Data\DbConnectionFactory.cs" />
     <Compile Include="Data\DepartmentRepository.cs" />
+    <Compile Include="Data\AcademicSectionRepository.cs" />
     <Compile Include="Data\IRepository.cs" />
     <Compile Include="Data\SubjectRepository.cs" />
     <Compile Include="Data\ScheduleRepository.cs" />
@@ -150,6 +301,7 @@
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Models\Department.cs" />
+    <Compile Include="Models\AcademicSection.cs" />
     <Compile Include="Models\Enums.cs" />
     <Compile Include="Models\AcademicTerm.cs" />
     <Compile Include="Models\FacultyLoad.cs" />
@@ -164,6 +316,9 @@
     <Compile Include="Services\ScheduleConflictChecker.cs" />
     <Compile Include="Services\Session.cs" />
     <Compile Include="Services\UserManager.cs" />
+    <EmbeddedResource Include="Controls\AcademicTermsAdminControl.resx">
+      <DependentUpon>AcademicTermsAdminControl.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Controls\AdminReportsControl.resx">
       <DependentUpon>AdminReportsControl.cs</DependentUpon>
     </EmbeddedResource>
@@ -173,17 +328,38 @@
     <EmbeddedResource Include="Controls\AdminFacultyLoadingModule.resx">
       <DependentUpon>AdminFacultyLoadingModule.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Controls\AuditLogsAdminControl.resx">
+      <DependentUpon>AuditLogsAdminControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\DepartmentsProgramsControl.resx">
+      <DependentUpon>DepartmentsProgramsControl.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Controls\PlaceholderControl.resx">
       <DependentUpon>PlaceholderControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\AdminScheduleManagementControl.resx">
       <DependentUpon>AdminScheduleManagementControl.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RegistrarConflictMonitoringControl.resx">
+      <DependentUpon>RegistrarConflictMonitoringControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RegistrarDashboardControl.resx">
+      <DependentUpon>RegistrarDashboardControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RegistrarFacultyManagementControl.resx">
+      <DependentUpon>RegistrarFacultyManagementControl.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Controls\RegistrarReportsControl.resx">
       <DependentUpon>RegistrarReportsControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\FacultyRequestChangeControl.resx">
       <DependentUpon>FacultyRequestChangeControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RegistrarReportsPageControl.resx">
+      <DependentUpon>RegistrarReportsPageControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RegistrarRequestsApprovalsControl.resx">
+      <DependentUpon>RegistrarRequestsApprovalsControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\RegistrarRoomAssignmentControl.resx">
       <DependentUpon>RegistrarRoomAssignmentControl.cs</DependentUpon>
@@ -194,11 +370,23 @@
     <EmbeddedResource Include="Controls\FacultyScheduleControl.resx">
       <DependentUpon>FacultyScheduleControl.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RegistrarRoomManagementControl.resx">
+      <DependentUpon>RegistrarRoomManagementControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RegistrarScheduleManagementControl.resx">
+      <DependentUpon>RegistrarScheduleManagementControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RegistrarSectionManagementControl.resx">
+      <DependentUpon>RegistrarSectionManagementControl.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Controls\RegistrarSubjectLoadingControl.resx">
       <DependentUpon>RegistrarSubjectLoadingControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\AdminSubjectsControl.resx">
       <DependentUpon>AdminSubjectsControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\RegistrarSubjectOfferingsControl.resx">
+      <DependentUpon>RegistrarSubjectOfferingsControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Controls\SystemSettings.resx">
       <DependentUpon>SystemSettings.cs</DependentUpon>
