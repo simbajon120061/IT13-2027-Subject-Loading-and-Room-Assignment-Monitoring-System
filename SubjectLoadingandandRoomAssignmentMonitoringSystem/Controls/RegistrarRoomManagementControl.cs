@@ -1,0 +1,385 @@
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
+{
+    public partial class RegistrarRoomManagementControl : UserControl
+    {
+        private RoomRepository roomRepository;
+        private ScheduleRepository scheduleRepository;
+        private List<RoomRecord> rooms = new List<RoomRecord>();
+        private List<Schedule> schedules = new List<Schedule>();
+        private bool loading;
+        private const string SearchHint = "Search room code or building...";
+
+        public RegistrarRoomManagementControl()
+        {
+            InitializeComponent();
+            search.Enter += SearchEnter;
+            search.Leave += SearchLeave;
+            search.TextChanged += (sender, e) => ApplyFilters();
+            filter.SelectedIndexChanged += (sender, e) => ApplyFilters();
+            btnAddRoom.Click += (sender, e) => AddRoom();
+            grid.CellPainting += PaintMatrixCell;
+            Load += (sender, e) => LoadData();
+        }
+
+        private void LoadData()
+        {
+            try
+            {
+                loading = true;
+                if (roomRepository == null)
+                    roomRepository = new RoomRepository(DbConnectionFactory.Default);
+                if (scheduleRepository == null)
+                    scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
+
+                rooms = roomRepository.GetAll().Where(room => room.IsActive)
+                    .OrderBy(RoomOrder).ThenBy(room => room.Name, StringComparer.OrdinalIgnoreCase).ToList();
+                schedules = scheduleRepository.GetAll();
+                PopulateRoomTypes();
+                loading = false;
+                ApplyFilters();
+            }
+            catch (Exception ex)
+            {
+                loading = false;
+                rooms = new List<RoomRecord>();
+                schedules = new List<Schedule>();
+                grid.DataSource = null;
+                MessageBox.Show("Unable to load room availability.\n\n" + ex.Message,
+                    "Room Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void PopulateRoomTypes()
+        {
+            string selected = Convert.ToString(filter.SelectedItem);
+            var types = new[] { "All Room Types" }
+                .Concat(rooms.Select(room => room.RoomType)
+                    .Where(type => !string.IsNullOrWhiteSpace(type))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(type => type, StringComparer.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+            filter.BeginUpdate();
+            filter.Items.Clear();
+            foreach (string type in types) filter.Items.Add(type);
+            int index = filter.Items.IndexOf(selected);
+            filter.SelectedIndex = index >= 0 ? index : 0;
+            filter.EndUpdate();
+        }
+
+        private void ApplyFilters()
+        {
+            if (loading || grid == null) return;
+
+            string keyword = search.Text == SearchHint ? "" : (search.Text ?? "").Trim();
+            string roomType = Convert.ToString(filter.SelectedItem);
+            IEnumerable<RoomRecord> filteredRooms = rooms.Where(room =>
+                (string.IsNullOrEmpty(keyword) ||
+                    (room.Name ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (room.RoomType ?? "").IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    BuildingFor(room).IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) &&
+                (string.IsNullOrEmpty(roomType) || roomType == "All Room Types" ||
+                    NormalizeType(room.RoomType) == NormalizeType(roomType)));
+
+            grid.DataSource = filteredRooms.Select(ToMatrixRow).ToList();
+            grid.ClearSelection();
+        }
+
+        private RoomMatrixRow ToMatrixRow(RoomRecord room)
+        {
+            return new RoomMatrixRow
+            {
+                RoomName = room.Name ?? "",
+                RoomSubtitle = SubtitleFor(room),
+                CapacityText = room.Capacity + " seats",
+                SlotOne = OccupancyFor(room, new TimeSpan(8, 0, 0), new TimeSpan(9, 30, 0)),
+                SlotTwo = OccupancyFor(room, new TimeSpan(10, 0, 0), new TimeSpan(11, 30, 0)),
+                SlotThree = OccupancyFor(room, new TimeSpan(13, 0, 0), new TimeSpan(14, 30, 0)),
+                SlotFour = OccupancyFor(room, new TimeSpan(15, 0, 0), new TimeSpan(16, 30, 0))
+            };
+        }
+
+        private string OccupancyFor(RoomRecord room, TimeSpan start, TimeSpan end)
+        {
+            Schedule assigned = schedules.FirstOrDefault(schedule =>
+                string.Equals(schedule.Room, room.Name, StringComparison.OrdinalIgnoreCase) &&
+                IsScheduledMonday(schedule) && schedule.StartTime < end && schedule.EndTime > start);
+            return assigned == null ? "" : (assigned.SubjectCode ?? "Class");
+        }
+
+        private static bool IsScheduledMonday(Schedule schedule)
+        {
+            return schedule.DayTokens().Any(day => day == "MON" || day == "MONDAY" || day == "M");
+        }
+
+        private static int RoomOrder(RoomRecord room)
+        {
+            string type = NormalizeType(room.RoomType);
+            if (type == "lecture") return 0;
+            if (type == "computer lab") return 1;
+            if (type == "hardware lab") return 2;
+            return 3;
+        }
+
+        private static string NormalizeType(string value)
+        {
+            string type = (value ?? "").Trim();
+            if (type.Equals("Comp Lab", StringComparison.OrdinalIgnoreCase)) return "computer lab";
+            return type.ToLowerInvariant();
+        }
+
+        private static string SubtitleFor(RoomRecord room)
+        {
+            string type = (room.RoomType ?? "Room").Trim();
+            if (type.Equals("Computer Lab", StringComparison.OrdinalIgnoreCase)) type = "Comp Lab";
+            string building = BuildingFor(room);
+            return string.IsNullOrWhiteSpace(building) ? type : type + " · " + building;
+        }
+
+        // The Rooms table stores room code, type and capacity. These known codes
+        // use the campus building names shown in the registrar's availability view.
+        private static string BuildingFor(RoomRecord room)
+        {
+            string code = (room.Name ?? "").Trim();
+            if (code.Equals("RM-302", StringComparison.OrdinalIgnoreCase)) return "Main Bldg";
+            if (code.Equals("LAB-204", StringComparison.OrdinalIgnoreCase)) return "Tech Wing";
+            if (code.Equals("LAB-108", StringComparison.OrdinalIgnoreCase)) return "Eng Bldg";
+            return "";
+        }
+
+        private void SearchEnter(object sender, EventArgs e)
+        {
+            if (search.Text == SearchHint)
+            {
+                search.Text = "";
+                search.ForeColor = Color.FromArgb(31, 40, 39);
+            }
+        }
+
+        private void SearchLeave(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(search.Text))
+            {
+                search.Text = SearchHint;
+                search.ForeColor = Color.FromArgb(108, 119, 117);
+            }
+        }
+
+        private void AddRoom()
+        {
+            using (var dialog = new AddRoomDialog())
+            {
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                try
+                {
+                    if (roomRepository == null) roomRepository = new RoomRepository(DbConnectionFactory.Default);
+                    roomRepository.Add(new RoomRecord
+                    {
+                        Name = dialog.RoomName,
+                        RoomType = dialog.RoomType,
+                        Capacity = dialog.Capacity,
+                        IsActive = true
+                    });
+                    LoadData();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Unable to add this room.\n\n" + ex.Message,
+                        "Room Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        private void PaintMatrixCell(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.RowIndex >= grid.Rows.Count) return;
+            var row = grid.Rows[e.RowIndex].DataBoundItem as RoomMatrixRow;
+            if (row == null) return;
+
+            if (e.ColumnIndex == 0)
+            {
+                e.PaintBackground(e.CellBounds, true);
+                Color codeColor = Color.FromArgb(0, 75, 69);
+                using (var codeFont = new Font("Segoe UI", 8.5F, FontStyle.Regular))
+                using (var subtitleFont = new Font("Segoe UI", 7.5F, FontStyle.Regular))
+                using (var subtitleBrush = new SolidBrush(Color.FromArgb(77, 91, 89)))
+                using (var codeBrush = new SolidBrush(codeColor))
+                {
+                    float x = e.CellBounds.Left + 12;
+                    float y = e.CellBounds.Top + 9;
+                    e.Graphics.DrawString(row.RoomName, codeFont, codeBrush, x, y);
+                    e.Graphics.DrawString(row.RoomSubtitle, subtitleFont, subtitleBrush, x, y + 19);
+                }
+                PaintRowDivider(e);
+                e.Handled = true;
+                return;
+            }
+
+            if (e.ColumnIndex >= 2)
+            {
+                e.PaintBackground(e.CellBounds, true);
+                string text = Convert.ToString(e.FormattedValue);
+                bool available = string.IsNullOrEmpty(text);
+                if (available) text = "Available";
+                Color fill = available ? Color.FromArgb(218, 250, 231) : Color.FromArgb(235, 238, 237);
+                Color fore = available ? Color.FromArgb(21, 91, 55) : Color.FromArgb(68, 78, 76);
+                using (var font = new Font("Segoe UI", 7.5F, FontStyle.Bold))
+                using (var brush = new SolidBrush(fill))
+                using (var textBrush = new SolidBrush(fore))
+                {
+                    SizeF measured = e.Graphics.MeasureString(text, font);
+                    int width = Math.Min(e.CellBounds.Width - 18, Math.Max(58, (int)Math.Ceiling(measured.Width) + 18));
+                    int height = 22;
+                    var badge = new Rectangle(e.CellBounds.Left + (e.CellBounds.Width - width) / 2,
+                        e.CellBounds.Top + (e.CellBounds.Height - height) / 2, width, height);
+                    DrawBadge(e.Graphics, badge, fill);
+                    StringFormat format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter };
+                    e.Graphics.DrawString(text, font, textBrush, badge, format);
+                    format.Dispose();
+                }
+                PaintRowDivider(e);
+                e.Handled = true;
+            }
+        }
+
+        private static void PaintRowDivider(DataGridViewCellPaintingEventArgs e)
+        {
+            using (var pen = new Pen(Color.FromArgb(210, 220, 218)))
+                e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1,
+                    e.CellBounds.Right, e.CellBounds.Bottom - 1);
+        }
+
+        private static void DrawBadge(Graphics graphics, Rectangle bounds, Color color)
+        {
+            int radius = bounds.Height / 2;
+            using (var path = new GraphicsPath())
+            using (var brush = new SolidBrush(color))
+            {
+                path.AddArc(bounds.Left, bounds.Top, radius * 2, bounds.Height, 90, 180);
+                path.AddArc(bounds.Right - radius * 2, bounds.Top, radius * 2, bounds.Height, 270, 180);
+                path.CloseFigure();
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                graphics.FillPath(brush, path);
+                graphics.SmoothingMode = SmoothingMode.Default;
+            }
+        }
+
+        private sealed class RoomMatrixRow
+        {
+            public string RoomName { get; set; }
+            public string RoomSubtitle { get; set; }
+            public string CapacityText { get; set; }
+            public string SlotOne { get; set; }
+            public string SlotTwo { get; set; }
+            public string SlotThree { get; set; }
+            public string SlotFour { get; set; }
+        }
+
+        private sealed class AddRoomDialog : Form
+        {
+            private readonly TextBox roomNameInput = new TextBox();
+            private readonly ComboBox roomTypeInput = new ComboBox();
+            private readonly NumericUpDown capacityInput = new NumericUpDown();
+
+            public string RoomName { get { return roomNameInput.Text.Trim(); } }
+            public string RoomType { get { return Convert.ToString(roomTypeInput.SelectedItem); } }
+            public int Capacity { get { return (int)capacityInput.Value; } }
+
+            public AddRoomDialog()
+            {
+                Text = "Add Room";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                MinimizeBox = false;
+                MaximizeBox = false;
+                ShowInTaskbar = false;
+                ClientSize = new Size(380, 300);
+                BackColor = Color.FromArgb(247, 249, 247);
+                Font = new Font("Segoe UI", 9F);
+
+                var heading = new Label
+                {
+                    Text = "Add Classroom or Laboratory",
+                    Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(31, 40, 39),
+                    Location = new Point(22, 20),
+                    AutoSize = true
+                };
+                var codeLabel = MakeLabel("Room Code", 24, 68);
+                roomNameInput.SetBounds(22, 89, 336, 34);
+                roomNameInput.Font = Font;
+                roomNameInput.BorderStyle = BorderStyle.FixedSingle;
+
+                var typeLabel = MakeLabel("Room Type", 24, 136);
+                roomTypeInput.SetBounds(22, 157, 336, 34);
+                roomTypeInput.DropDownStyle = ComboBoxStyle.DropDownList;
+                roomTypeInput.Font = Font;
+                roomTypeInput.Items.AddRange(new object[] { "Lecture", "Computer Lab", "Hardware Lab", "Science Lab", "Seminar", "General" });
+                roomTypeInput.SelectedIndex = 0;
+
+                var capacityLabel = MakeLabel("Capacity", 24, 204);
+                capacityInput.SetBounds(22, 225, 130, 30);
+                capacityInput.Minimum = 1;
+                capacityInput.Maximum = 300;
+                capacityInput.Value = 40;
+
+                var cancel = new Button
+                {
+                    Text = "Cancel",
+                    DialogResult = DialogResult.Cancel,
+                    FlatStyle = FlatStyle.Flat,
+                    BackColor = Color.White,
+                    Location = new Point(166, 222),
+                    Size = new Size(88, 34)
+                };
+                var save = new Button
+                {
+                    Text = "Add Room",
+                    FlatStyle = FlatStyle.Flat,
+                    BackColor = Color.FromArgb(0, 69, 65),
+                    ForeColor = Color.White,
+                    Location = new Point(270, 222),
+                    Size = new Size(88, 34)
+                };
+                save.FlatAppearance.BorderSize = 0;
+                save.Click += (sender, e) =>
+                {
+                    if (string.IsNullOrWhiteSpace(RoomName))
+                    {
+                        MessageBox.Show(this, "Enter a room code before saving.", "Add Room",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        roomNameInput.Focus();
+                        return;
+                    }
+                    DialogResult = DialogResult.OK;
+                    Close();
+                };
+                AcceptButton = save;
+                CancelButton = cancel;
+                Controls.AddRange(new Control[] { heading, codeLabel, roomNameInput, typeLabel,
+                    roomTypeInput, capacityLabel, capacityInput, cancel, save });
+            }
+
+            private static Label MakeLabel(string text, int x, int y)
+            {
+                return new Label
+                {
+                    Text = text,
+                    Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(31, 40, 39),
+                    Location = new Point(x, y),
+                    AutoSize = true
+                };
+            }
+        }
+    }
+}

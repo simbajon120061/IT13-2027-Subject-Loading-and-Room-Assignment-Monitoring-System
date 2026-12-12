@@ -28,11 +28,27 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
             this.lblTitle = new System.Windows.Forms.Label();
+            this.cardTotalUsers = new SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls.RoundedPanel();
+            this.lblTotalUsersTitle = new System.Windows.Forms.Label();
+            this.lblTotalUsersValue = new System.Windows.Forms.Label();
+            this.lblTotalUsersIcon = new System.Windows.Forms.Label();
+            this.cardFacultyMembers = new SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls.RoundedPanel();
+            this.lblFacultyMembersTitle = new System.Windows.Forms.Label();
+            this.lblFacultyMembersValue = new System.Windows.Forms.Label();
+            this.lblFacultyMembersIcon = new System.Windows.Forms.Label();
+            this.cardDepartments = new SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls.RoundedPanel();
+            this.lblDepartmentsTitle = new System.Windows.Forms.Label();
+            this.lblDepartmentsValue = new System.Windows.Forms.Label();
+            this.lblDepartmentsIcon = new System.Windows.Forms.Label();
+            this.cardActiveTerms = new SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls.RoundedPanel();
+            this.lblActiveTermsTitle = new System.Windows.Forms.Label();
+            this.lblActiveTermsValue = new System.Windows.Forms.Label();
+            this.lblActiveTermsIcon = new System.Windows.Forms.Label();
             this.lblCount = new System.Windows.Forms.Label();
             this.txtSearch = new System.Windows.Forms.TextBox();
             this.cboRoleFilter = new System.Windows.Forms.ComboBox();
@@ -42,8 +58,19 @@
             this.btnEdit = new System.Windows.Forms.Button();
             this.btnResetPassword = new System.Windows.Forms.Button();
             this.btnDelete = new System.Windows.Forms.Button();
-            this.pnlToolbar = new System.Windows.Forms.Panel();
+            this.pnlToolbar = new SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls.RoundedPanel();
             this.dgvUsers = new System.Windows.Forms.DataGridView();
+            this.colId = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRole = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colDept = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colLogin = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colActions = new System.Windows.Forms.DataGridViewButtonColumn();
+            this.userActionsMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.menuEdit = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuResetPassword = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuDelete = new System.Windows.Forms.ToolStripMenuItem();
             this.pnlDetails = new System.Windows.Forms.Panel();
             this.btnCancel = new System.Windows.Forms.Button();
             this.btnSave = new System.Windows.Forms.Button();
@@ -63,8 +90,13 @@
             this.txtFullName = new System.Windows.Forms.TextBox();
             this.lblFormId = new System.Windows.Forms.Label();
             this.lblFormTitle = new System.Windows.Forms.Label();
+            this.cardTotalUsers.SuspendLayout();
+            this.cardFacultyMembers.SuspendLayout();
+            this.cardDepartments.SuspendLayout();
+            this.cardActiveTerms.SuspendLayout();
             this.pnlToolbar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvUsers)).BeginInit();
+            this.userActionsMenu.SuspendLayout();
             this.pnlDetails.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -77,12 +109,205 @@
             this.lblTitle.Size = new System.Drawing.Size(272, 36);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "User Management";
+            this.lblTitle.Visible = false;
+            // 
+            // cardTotalUsers
+            // 
+            this.cardTotalUsers.BackColor = System.Drawing.Color.White;
+            this.cardTotalUsers.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(204)))), ((int)(((byte)(201)))));
+            this.cardTotalUsers.Controls.Add(this.lblTotalUsersTitle);
+            this.cardTotalUsers.Controls.Add(this.lblTotalUsersValue);
+            this.cardTotalUsers.Controls.Add(this.lblTotalUsersIcon);
+            this.cardTotalUsers.CornerRadius = 9;
+            this.cardTotalUsers.Location = new System.Drawing.Point(24, 0);
+            this.cardTotalUsers.Name = "cardTotalUsers";
+            this.cardTotalUsers.Padding = new System.Windows.Forms.Padding(16);
+            this.cardTotalUsers.Size = new System.Drawing.Size(299, 134);
+            this.cardTotalUsers.TabIndex = 8;
+            // 
+            // lblTotalUsersTitle
+            // 
+            this.lblTotalUsersTitle.AutoSize = true;
+            this.lblTotalUsersTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblTotalUsersTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(77)))), ((int)(((byte)(91)))), ((int)(((byte)(89)))));
+            this.lblTotalUsersTitle.Location = new System.Drawing.Point(16, 16);
+            this.lblTotalUsersTitle.Name = "lblTotalUsersTitle";
+            this.lblTotalUsersTitle.Size = new System.Drawing.Size(87, 20);
+            this.lblTotalUsersTitle.TabIndex = 0;
+            this.lblTotalUsersTitle.Text = "Total Users";
+            // 
+            // lblTotalUsersValue
+            // 
+            this.lblTotalUsersValue.AutoSize = true;
+            this.lblTotalUsersValue.Font = new System.Drawing.Font("Segoe UI", 26F, System.Drawing.FontStyle.Bold);
+            this.lblTotalUsersValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(36)))), ((int)(((byte)(35)))));
+            this.lblTotalUsersValue.Location = new System.Drawing.Point(16, 52);
+            this.lblTotalUsersValue.Name = "lblTotalUsersValue";
+            this.lblTotalUsersValue.Size = new System.Drawing.Size(69, 60);
+            this.lblTotalUsersValue.TabIndex = 1;
+            this.lblTotalUsersValue.Text = "—";
+            // 
+            // lblTotalUsersIcon
+            // 
+            this.lblTotalUsersIcon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(235)))), ((int)(((byte)(232)))));
+            this.lblTotalUsersIcon.Font = new System.Drawing.Font("Segoe UI Symbol", 13F, System.Drawing.FontStyle.Bold);
+            this.lblTotalUsersIcon.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(79)))), ((int)(((byte)(72)))));
+            this.lblTotalUsersIcon.Location = new System.Drawing.Point(164, 14);
+            this.lblTotalUsersIcon.Name = "lblTotalUsersIcon";
+            this.lblTotalUsersIcon.Size = new System.Drawing.Size(40, 40);
+            this.lblTotalUsersIcon.TabIndex = 2;
+            this.lblTotalUsersIcon.Text = "♙";
+            this.lblTotalUsersIcon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // cardFacultyMembers
+            // 
+            this.cardFacultyMembers.BackColor = System.Drawing.Color.White;
+            this.cardFacultyMembers.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(204)))), ((int)(((byte)(201)))));
+            this.cardFacultyMembers.Controls.Add(this.lblFacultyMembersTitle);
+            this.cardFacultyMembers.Controls.Add(this.lblFacultyMembersValue);
+            this.cardFacultyMembers.Controls.Add(this.lblFacultyMembersIcon);
+            this.cardFacultyMembers.CornerRadius = 9;
+            this.cardFacultyMembers.Location = new System.Drawing.Point(335, 0);
+            this.cardFacultyMembers.Name = "cardFacultyMembers";
+            this.cardFacultyMembers.Padding = new System.Windows.Forms.Padding(16);
+            this.cardFacultyMembers.Size = new System.Drawing.Size(299, 134);
+            this.cardFacultyMembers.TabIndex = 9;
+            // 
+            // lblFacultyMembersTitle
+            // 
+            this.lblFacultyMembersTitle.AutoSize = true;
+            this.lblFacultyMembersTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblFacultyMembersTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(77)))), ((int)(((byte)(91)))), ((int)(((byte)(89)))));
+            this.lblFacultyMembersTitle.Location = new System.Drawing.Point(16, 16);
+            this.lblFacultyMembersTitle.Name = "lblFacultyMembersTitle";
+            this.lblFacultyMembersTitle.Size = new System.Drawing.Size(129, 20);
+            this.lblFacultyMembersTitle.TabIndex = 0;
+            this.lblFacultyMembersTitle.Text = "Faculty Members";
+            // 
+            // lblFacultyMembersValue
+            // 
+            this.lblFacultyMembersValue.AutoSize = true;
+            this.lblFacultyMembersValue.Font = new System.Drawing.Font("Segoe UI", 26F, System.Drawing.FontStyle.Bold);
+            this.lblFacultyMembersValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(36)))), ((int)(((byte)(35)))));
+            this.lblFacultyMembersValue.Location = new System.Drawing.Point(16, 52);
+            this.lblFacultyMembersValue.Name = "lblFacultyMembersValue";
+            this.lblFacultyMembersValue.Size = new System.Drawing.Size(69, 60);
+            this.lblFacultyMembersValue.TabIndex = 1;
+            this.lblFacultyMembersValue.Text = "—";
+            // 
+            // lblFacultyMembersIcon
+            // 
+            this.lblFacultyMembersIcon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(235)))), ((int)(((byte)(232)))));
+            this.lblFacultyMembersIcon.Font = new System.Drawing.Font("Segoe UI Symbol", 13F, System.Drawing.FontStyle.Bold);
+            this.lblFacultyMembersIcon.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(79)))), ((int)(((byte)(72)))));
+            this.lblFacultyMembersIcon.Location = new System.Drawing.Point(164, 14);
+            this.lblFacultyMembersIcon.Name = "lblFacultyMembersIcon";
+            this.lblFacultyMembersIcon.Size = new System.Drawing.Size(40, 40);
+            this.lblFacultyMembersIcon.TabIndex = 2;
+            this.lblFacultyMembersIcon.Text = "◇";
+            this.lblFacultyMembersIcon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // cardDepartments
+            // 
+            this.cardDepartments.BackColor = System.Drawing.Color.White;
+            this.cardDepartments.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(204)))), ((int)(((byte)(201)))));
+            this.cardDepartments.Controls.Add(this.lblDepartmentsTitle);
+            this.cardDepartments.Controls.Add(this.lblDepartmentsValue);
+            this.cardDepartments.Controls.Add(this.lblDepartmentsIcon);
+            this.cardDepartments.CornerRadius = 9;
+            this.cardDepartments.Location = new System.Drawing.Point(646, 0);
+            this.cardDepartments.Name = "cardDepartments";
+            this.cardDepartments.Padding = new System.Windows.Forms.Padding(16);
+            this.cardDepartments.Size = new System.Drawing.Size(299, 134);
+            this.cardDepartments.TabIndex = 10;
+            // 
+            // lblDepartmentsTitle
+            // 
+            this.lblDepartmentsTitle.AutoSize = true;
+            this.lblDepartmentsTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblDepartmentsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(77)))), ((int)(((byte)(91)))), ((int)(((byte)(89)))));
+            this.lblDepartmentsTitle.Location = new System.Drawing.Point(16, 16);
+            this.lblDepartmentsTitle.Name = "lblDepartmentsTitle";
+            this.lblDepartmentsTitle.Size = new System.Drawing.Size(101, 20);
+            this.lblDepartmentsTitle.TabIndex = 0;
+            this.lblDepartmentsTitle.Text = "Departments";
+            // 
+            // lblDepartmentsValue
+            // 
+            this.lblDepartmentsValue.AutoSize = true;
+            this.lblDepartmentsValue.Font = new System.Drawing.Font("Segoe UI", 26F, System.Drawing.FontStyle.Bold);
+            this.lblDepartmentsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(36)))), ((int)(((byte)(35)))));
+            this.lblDepartmentsValue.Location = new System.Drawing.Point(16, 52);
+            this.lblDepartmentsValue.Name = "lblDepartmentsValue";
+            this.lblDepartmentsValue.Size = new System.Drawing.Size(69, 60);
+            this.lblDepartmentsValue.TabIndex = 1;
+            this.lblDepartmentsValue.Text = "—";
+            // 
+            // lblDepartmentsIcon
+            // 
+            this.lblDepartmentsIcon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(235)))), ((int)(((byte)(232)))));
+            this.lblDepartmentsIcon.Font = new System.Drawing.Font("Segoe UI Symbol", 13F, System.Drawing.FontStyle.Bold);
+            this.lblDepartmentsIcon.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(79)))), ((int)(((byte)(72)))));
+            this.lblDepartmentsIcon.Location = new System.Drawing.Point(164, 14);
+            this.lblDepartmentsIcon.Name = "lblDepartmentsIcon";
+            this.lblDepartmentsIcon.Size = new System.Drawing.Size(40, 40);
+            this.lblDepartmentsIcon.TabIndex = 2;
+            this.lblDepartmentsIcon.Text = "▦";
+            this.lblDepartmentsIcon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // cardActiveTerms
+            // 
+            this.cardActiveTerms.BackColor = System.Drawing.Color.White;
+            this.cardActiveTerms.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(204)))), ((int)(((byte)(201)))));
+            this.cardActiveTerms.Controls.Add(this.lblActiveTermsTitle);
+            this.cardActiveTerms.Controls.Add(this.lblActiveTermsValue);
+            this.cardActiveTerms.Controls.Add(this.lblActiveTermsIcon);
+            this.cardActiveTerms.CornerRadius = 9;
+            this.cardActiveTerms.Location = new System.Drawing.Point(957, 0);
+            this.cardActiveTerms.Name = "cardActiveTerms";
+            this.cardActiveTerms.Padding = new System.Windows.Forms.Padding(16);
+            this.cardActiveTerms.Size = new System.Drawing.Size(299, 134);
+            this.cardActiveTerms.TabIndex = 11;
+            // 
+            // lblActiveTermsTitle
+            // 
+            this.lblActiveTermsTitle.AutoSize = true;
+            this.lblActiveTermsTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblActiveTermsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(77)))), ((int)(((byte)(91)))), ((int)(((byte)(89)))));
+            this.lblActiveTermsTitle.Location = new System.Drawing.Point(16, 16);
+            this.lblActiveTermsTitle.Name = "lblActiveTermsTitle";
+            this.lblActiveTermsTitle.Size = new System.Drawing.Size(100, 20);
+            this.lblActiveTermsTitle.TabIndex = 0;
+            this.lblActiveTermsTitle.Text = "Active Terms";
+            // 
+            // lblActiveTermsValue
+            // 
+            this.lblActiveTermsValue.AutoSize = true;
+            this.lblActiveTermsValue.Font = new System.Drawing.Font("Segoe UI", 26F, System.Drawing.FontStyle.Bold);
+            this.lblActiveTermsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(36)))), ((int)(((byte)(35)))));
+            this.lblActiveTermsValue.Location = new System.Drawing.Point(16, 52);
+            this.lblActiveTermsValue.Name = "lblActiveTermsValue";
+            this.lblActiveTermsValue.Size = new System.Drawing.Size(69, 60);
+            this.lblActiveTermsValue.TabIndex = 1;
+            this.lblActiveTermsValue.Text = "—";
+            // 
+            // lblActiveTermsIcon
+            // 
+            this.lblActiveTermsIcon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(235)))), ((int)(((byte)(232)))));
+            this.lblActiveTermsIcon.Font = new System.Drawing.Font("Segoe UI Symbol", 13F, System.Drawing.FontStyle.Bold);
+            this.lblActiveTermsIcon.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(79)))), ((int)(((byte)(72)))));
+            this.lblActiveTermsIcon.Location = new System.Drawing.Point(164, 14);
+            this.lblActiveTermsIcon.Name = "lblActiveTermsIcon";
+            this.lblActiveTermsIcon.Size = new System.Drawing.Size(40, 40);
+            this.lblActiveTermsIcon.TabIndex = 2;
+            this.lblActiveTermsIcon.Text = "▣";
+            this.lblActiveTermsIcon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblCount
             // 
             this.lblCount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblCount.AutoSize = true;
-            this.lblCount.Location = new System.Drawing.Point(1481, 39);
+            this.lblCount.Location = new System.Drawing.Point(1483, 39);
             this.lblCount.Name = "lblCount";
             this.lblCount.Size = new System.Drawing.Size(0, 16);
             this.lblCount.TabIndex = 1;
@@ -99,7 +324,7 @@
             // cboRoleFilter
             // 
             this.cboRoleFilter.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cboRoleFilter.Location = new System.Drawing.Point(398, 20);
+            this.cboRoleFilter.Location = new System.Drawing.Point(443, 20);
             this.cboRoleFilter.Name = "cboRoleFilter";
             this.cboRoleFilter.Size = new System.Drawing.Size(137, 30);
             this.cboRoleFilter.TabIndex = 4;
@@ -109,7 +334,7 @@
             // 
             this.cboStatusFilter.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboStatusFilter.FormattingEnabled = true;
-            this.cboStatusFilter.Location = new System.Drawing.Point(556, 20);
+            this.cboStatusFilter.Location = new System.Drawing.Point(586, 20);
             this.cboStatusFilter.Name = "cboStatusFilter";
             this.cboStatusFilter.Size = new System.Drawing.Size(135, 30);
             this.cboStatusFilter.TabIndex = 5;
@@ -117,6 +342,7 @@
             // 
             // btnClear
             // 
+            this.btnClear.BackColor = System.Drawing.Color.White;
             this.btnClear.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnClear.FlatAppearance.BorderColor = System.Drawing.Color.Silver;
             this.btnClear.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -157,6 +383,7 @@
             this.btnEdit.TabIndex = 8;
             this.btnEdit.Text = "Edit";
             this.btnEdit.UseVisualStyleBackColor = false;
+            this.btnEdit.Visible = false;
             // 
             // btnResetPassword
             // 
@@ -170,6 +397,7 @@
             this.btnResetPassword.TabIndex = 9;
             this.btnResetPassword.Text = "Reset Password";
             this.btnResetPassword.UseVisualStyleBackColor = false;
+            this.btnResetPassword.Visible = false;
             // 
             // btnDelete
             // 
@@ -184,12 +412,14 @@
             this.btnDelete.TabIndex = 10;
             this.btnDelete.Text = "Delete";
             this.btnDelete.UseVisualStyleBackColor = false;
+            this.btnDelete.Visible = false;
             // 
             // pnlToolbar
             // 
             this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
+            this.pnlToolbar.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(204)))), ((int)(((byte)(201)))));
             this.pnlToolbar.Controls.Add(this.btnDelete);
             this.pnlToolbar.Controls.Add(this.txtSearch);
             this.pnlToolbar.Controls.Add(this.btnResetPassword);
@@ -198,14 +428,16 @@
             this.pnlToolbar.Controls.Add(this.cboStatusFilter);
             this.pnlToolbar.Controls.Add(this.btnAdd);
             this.pnlToolbar.Controls.Add(this.btnClear);
-            this.pnlToolbar.Location = new System.Drawing.Point(29, 70);
+            this.pnlToolbar.CornerRadius = 9;
+            this.pnlToolbar.Location = new System.Drawing.Point(9, 154);
             this.pnlToolbar.Name = "pnlToolbar";
-            this.pnlToolbar.Size = new System.Drawing.Size(1588, 67);
+            this.pnlToolbar.Padding = new System.Windows.Forms.Padding(16);
+            this.pnlToolbar.Size = new System.Drawing.Size(1590, 67);
             this.pnlToolbar.TabIndex = 5;
             // 
             // dgvUsers
             // 
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.LightGray;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(252)))), ((int)(((byte)(251)))));
             dataGridViewCellStyle1.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             dataGridViewCellStyle1.ForeColor = System.Drawing.Color.Black;
             this.dgvUsers.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
@@ -214,36 +446,130 @@
             | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvUsers.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvUsers.BackgroundColor = System.Drawing.Color.White;
+            this.dgvUsers.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvUsers.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.dgvUsers.ClipboardCopyMode = System.Windows.Forms.DataGridViewClipboardCopyMode.Disable;
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.LightGray;
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.Black;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(244)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(77)))), ((int)(((byte)(75)))));
             dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.LightSteelBlue;
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Black;
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvUsers.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvUsers.ColumnHeadersHeight = 40;
+            this.dgvUsers.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dgvUsers.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colId,
+            this.colName,
+            this.colRole,
+            this.colDept,
+            this.colStatus,
+            this.colLogin,
+            this.colActions});
+            this.dgvUsers.ContextMenuStrip = this.userActionsMenu;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.Black;
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.LightSteelBlue;
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.Black;
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(36)))), ((int)(((byte)(35)))));
+            dataGridViewCellStyle3.Padding = new System.Windows.Forms.Padding(7, 5, 7, 5);
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(240)))), ((int)(((byte)(237)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(36)))), ((int)(((byte)(35)))));
             dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvUsers.DefaultCellStyle = dataGridViewCellStyle3;
             this.dgvUsers.EnableHeadersVisualStyles = false;
-            this.dgvUsers.Location = new System.Drawing.Point(29, 150);
+            this.dgvUsers.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(204)))), ((int)(((byte)(201)))));
+            this.dgvUsers.Location = new System.Drawing.Point(24, 234);
             this.dgvUsers.Name = "dgvUsers";
             this.dgvUsers.RowHeadersVisible = false;
             this.dgvUsers.RowHeadersWidth = 51;
-            dataGridViewCellStyle4.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.LightSteelBlue;
-            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.Black;
-            this.dgvUsers.RowsDefaultCellStyle = dataGridViewCellStyle4;
-            this.dgvUsers.RowTemplate.Height = 38;
-            this.dgvUsers.Size = new System.Drawing.Size(1216, 550);
+            this.dgvUsers.RowTemplate.Height = 48;
+            this.dgvUsers.Size = new System.Drawing.Size(1218, 552);
             this.dgvUsers.TabIndex = 6;
+            // 
+            // colId
+            // 
+            this.colId.DataPropertyName = "DisplayId";
+            this.colId.FillWeight = 82F;
+            this.colId.HeaderText = "Employee ID";
+            this.colId.MinimumWidth = 6;
+            this.colId.Name = "colId";
+            // 
+            // colName
+            // 
+            this.colName.DataPropertyName = "FullName";
+            this.colName.FillWeight = 142F;
+            this.colName.HeaderText = "User";
+            this.colName.MinimumWidth = 6;
+            this.colName.Name = "colName";
+            // 
+            // colRole
+            // 
+            this.colRole.DataPropertyName = "RoleName";
+            this.colRole.FillWeight = 84F;
+            this.colRole.HeaderText = "Role";
+            this.colRole.MinimumWidth = 6;
+            this.colRole.Name = "colRole";
+            // 
+            // colDept
+            // 
+            this.colDept.DataPropertyName = "DepartmentName";
+            this.colDept.FillWeight = 118F;
+            this.colDept.HeaderText = "Department";
+            this.colDept.MinimumWidth = 6;
+            this.colDept.Name = "colDept";
+            // 
+            // colStatus
+            // 
+            this.colStatus.DataPropertyName = "Status";
+            this.colStatus.FillWeight = 80F;
+            this.colStatus.HeaderText = "Status";
+            this.colStatus.MinimumWidth = 6;
+            this.colStatus.Name = "colStatus";
+            // 
+            // colLogin
+            // 
+            this.colLogin.DataPropertyName = "LastLoginText";
+            this.colLogin.HeaderText = "Last Login";
+            this.colLogin.MinimumWidth = 6;
+            this.colLogin.Name = "colLogin";
+            // 
+            // colActions
+            // 
+            this.colActions.FillWeight = 70F;
+            this.colActions.HeaderText = "Actions";
+            this.colActions.MinimumWidth = 6;
+            this.colActions.Name = "colActions";
+            this.colActions.Text = "Edit";
+            this.colActions.UseColumnTextForButtonValue = true;
+            // 
+            // userActionsMenu
+            // 
+            this.userActionsMenu.ImageScalingSize = new System.Drawing.Size(20, 20);
+            this.userActionsMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.menuEdit,
+            this.menuResetPassword,
+            this.menuDelete});
+            this.userActionsMenu.Name = "userActionsMenu";
+            this.userActionsMenu.Size = new System.Drawing.Size(182, 76);
+            // 
+            // menuEdit
+            // 
+            this.menuEdit.Name = "menuEdit";
+            this.menuEdit.Size = new System.Drawing.Size(181, 24);
+            this.menuEdit.Text = "Edit user";
+            // 
+            // menuResetPassword
+            // 
+            this.menuResetPassword.Name = "menuResetPassword";
+            this.menuResetPassword.Size = new System.Drawing.Size(181, 24);
+            this.menuResetPassword.Text = "Reset password";
+            // 
+            // menuDelete
+            // 
+            this.menuDelete.Name = "menuDelete";
+            this.menuDelete.Size = new System.Drawing.Size(181, 24);
+            this.menuDelete.Text = "Delete user";
             // 
             // pnlDetails
             // 
@@ -270,10 +596,11 @@
             this.pnlDetails.Controls.Add(this.lblFormId);
             this.pnlDetails.Controls.Add(this.lblFormTitle);
             this.pnlDetails.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.pnlDetails.Location = new System.Drawing.Point(1259, 150);
+            this.pnlDetails.Location = new System.Drawing.Point(1261, 150);
             this.pnlDetails.Name = "pnlDetails";
-            this.pnlDetails.Size = new System.Drawing.Size(359, 551);
+            this.pnlDetails.Size = new System.Drawing.Size(359, 553);
             this.pnlDetails.TabIndex = 7;
+            this.pnlDetails.Visible = false;
             // 
             // btnCancel
             // 
@@ -447,18 +774,30 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(244)))), ((int)(((byte)(247)))));
-            this.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.BackColor = System.Drawing.Color.White;
             this.Controls.Add(this.pnlDetails);
             this.Controls.Add(this.dgvUsers);
             this.Controls.Add(this.pnlToolbar);
             this.Controls.Add(this.lblCount);
             this.Controls.Add(this.lblTitle);
+            this.Controls.Add(this.cardTotalUsers);
+            this.Controls.Add(this.cardFacultyMembers);
+            this.Controls.Add(this.cardDepartments);
+            this.Controls.Add(this.cardActiveTerms);
             this.Name = "UserManagementControl";
-            this.Size = new System.Drawing.Size(1651, 727);
+            this.Size = new System.Drawing.Size(1282, 862);
+            this.cardTotalUsers.ResumeLayout(false);
+            this.cardTotalUsers.PerformLayout();
+            this.cardFacultyMembers.ResumeLayout(false);
+            this.cardFacultyMembers.PerformLayout();
+            this.cardDepartments.ResumeLayout(false);
+            this.cardDepartments.PerformLayout();
+            this.cardActiveTerms.ResumeLayout(false);
+            this.cardActiveTerms.PerformLayout();
             this.pnlToolbar.ResumeLayout(false);
             this.pnlToolbar.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvUsers)).EndInit();
+            this.userActionsMenu.ResumeLayout(false);
             this.pnlDetails.ResumeLayout(false);
             this.pnlDetails.PerformLayout();
             this.ResumeLayout(false);
@@ -469,6 +808,33 @@
         #endregion
 
         private System.Windows.Forms.Label lblTitle;
+        private RoundedPanel cardTotalUsers;
+        private RoundedPanel cardFacultyMembers;
+        private RoundedPanel cardDepartments;
+        private RoundedPanel cardActiveTerms;
+        private System.Windows.Forms.Label lblTotalUsersTitle;
+        private System.Windows.Forms.Label lblFacultyMembersTitle;
+        private System.Windows.Forms.Label lblDepartmentsTitle;
+        private System.Windows.Forms.Label lblActiveTermsTitle;
+        private System.Windows.Forms.Label lblTotalUsersValue;
+        private System.Windows.Forms.Label lblFacultyMembersValue;
+        private System.Windows.Forms.Label lblDepartmentsValue;
+        private System.Windows.Forms.Label lblActiveTermsValue;
+        private System.Windows.Forms.Label lblTotalUsersIcon;
+        private System.Windows.Forms.Label lblFacultyMembersIcon;
+        private System.Windows.Forms.Label lblDepartmentsIcon;
+        private System.Windows.Forms.Label lblActiveTermsIcon;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colId;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colName;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRole;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDept;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colLogin;
+        private System.Windows.Forms.DataGridViewButtonColumn colActions;
+        private System.Windows.Forms.ContextMenuStrip userActionsMenu;
+        private System.Windows.Forms.ToolStripMenuItem menuEdit;
+        private System.Windows.Forms.ToolStripMenuItem menuResetPassword;
+        private System.Windows.Forms.ToolStripMenuItem menuDelete;
         private System.Windows.Forms.Label lblCount;
         private System.Windows.Forms.TextBox txtSearch;
         private System.Windows.Forms.ComboBox cboRoleFilter;
@@ -478,7 +844,7 @@
         private System.Windows.Forms.Button btnEdit;
         private System.Windows.Forms.Button btnResetPassword;
         private System.Windows.Forms.Button btnDelete;
-        private System.Windows.Forms.Panel pnlToolbar;
+        private SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls.RoundedPanel pnlToolbar;
         private System.Windows.Forms.DataGridView dgvUsers;
         private System.Windows.Forms.Panel pnlDetails;
         private System.Windows.Forms.Label lblFormId;

@@ -11,6 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Drawing.Drawing2D;
 using static System.Collections.Specialized.BitVector32;
 
 
@@ -28,8 +29,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             txtPassword.UseSystemPasswordChar = true;
             lblError.Text = "";
 
-            btnLogin.Click += btnLogin_Click;
             btnExit.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
+            CenterLoginCard();
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
@@ -73,6 +74,37 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
         private void cbShowHide_CheckedChanged(object sender, EventArgs e)
         {
             txtPassword.UseSystemPasswordChar = !cbShowHide.Checked;
+        }
+
+        private void LoginForm_Resize(object sender, EventArgs e)
+        {
+            CenterLoginCard();
+        }
+
+        private void CenterLoginCard()
+        {
+            if (card == null) return;
+            card.Left = Math.Max(12, (ClientSize.Width - card.Width) / 2);
+            card.Top = Math.Max(12, (ClientSize.Height - card.Height) / 2);
+        }
+
+        private void card_Paint(object sender, PaintEventArgs e)
+        {
+            using (var pen = new Pen(Color.FromArgb(54, 155, 151), 1.5f))
+            {
+                pen.DashStyle = DashStyle.Dot;
+                e.Graphics.DrawRectangle(pen, 1, 1, card.Width - 3, card.Height - 3);
+            }
+        }
+
+        private void Role_CheckedChanged(object sender, EventArgs e)
+        {
+            if (sender == rbRegistrar && rbRegistrar.Checked)
+                btnLogin.Text = "↪   Sign In as Registrar";
+            else if (sender == rbAdmin && rbAdmin.Checked)
+                btnLogin.Text = "↪   Sign In as Admin";
+            else if (sender == rbFaculty && rbFaculty.Checked)
+                btnLogin.Text = "↪   Sign In as Faculty";
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Linq;
@@ -35,6 +35,25 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 }
             }
             return list;
+        }
+
+        public void Save(Department department)
+        {
+            if (department == null) throw new ArgumentNullException("department");
+            if (string.IsNullOrWhiteSpace(department.Code) || string.IsNullOrWhiteSpace(department.Name))
+                throw new ArgumentException("Department code and name are required.");
+            const string insert = "INSERT INTO Departments (Code, Name) VALUES (@code, @name)";
+            const string update = "UPDATE Departments SET Code = @code, Name = @name WHERE DepartmentId = @id";
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(department.DepartmentId > 0 ? update : insert, connection))
+            {
+                command.Parameters.AddWithValue("@code", department.Code.Trim());
+                command.Parameters.AddWithValue("@name", department.Name.Trim());
+                if (department.DepartmentId > 0) command.Parameters.AddWithValue("@id", department.DepartmentId);
+                connection.Open();
+                if (command.ExecuteNonQuery() == 0 && department.DepartmentId > 0)
+                    throw new InvalidOperationException("The department could not be found.");
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
@@ -23,13 +23,24 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Label lblTotalUnits;
         private Label lblWeekHours;
         private Label lblOverloads;
+        private List<DepartmentSummaryRow> departmentRows = new List<DepartmentSummaryRow>();
 
         public AdminReportsControl()
         {
             InitializeComponent();
 
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+            {
+                ConfigureControls();
+                departmentRows.Add(new DepartmentSummaryRow { Department = "Computer Science", SubjectsOffered = 12, FacultyLoaded = "14 / 14", AverageUnits = "18.5 units", Overloads = "1" });
+                departmentRows.Add(new DepartmentSummaryRow { Department = "Information Technology", SubjectsOffered = 9, FacultyLoaded = "11 / 12", AverageUnits = "16.0 units", Overloads = "0" });
+                departmentRows.Add(new DepartmentSummaryRow { Department = "Computer Engineering", SubjectsOffered = 8, FacultyLoaded = "9 / 9", AverageUnits = "17.2 units", Overloads = "0" });
+                metricLoadValue.Text = "92.9%"; metricLoadNote.Text = "34 of 35 faculty assigned";
+                metricRoomValue.Text = "75.0%"; metricRoomNote.Text = "18 of 24 active rooms scheduled";
+                metricScheduleValue.Text = "84%"; metricScheduleNote.Text = "42 published of 50 class schedules";
+                ApplyReportView();
                 return;
+            }
 
             userRepository = new UserRepository(DbConnectionFactory.Default);
             subjectRepository = new SubjectRepository(DbConnectionFactory.Default);
@@ -42,8 +53,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             lblReportType.Text = "Report Summary";
             CreateSummaryLabels();
+            cmbPerFaculty.Items.Add("Department Summary");
             cmbPerFaculty.Items.Add("Per Faculty");
             cmbPerFaculty.SelectedIndex = 0;
+            cmbPerFaculty.SelectedIndexChanged += (sender, e) => { if (!loading && IsHandleCreated) ApplyReportView(); };
             cmbPerFaculty.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBox2.DropDownStyle = ComboBoxStyle.DropDownList;
             btnGenerateReport.Click += (sender, e) => LoadReport();
@@ -71,6 +84,60 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             StyleGrid();
             SizeChanged += (s, e) => LayoutReport();
         }
+
+        private void UpdateReportMetrics(List<Schedule> schedules)
+        {
+            int loaded = reportRows.Count(row => row.Subjects > 0); int total = reportRows.Count;
+            metricLoadValue.Text = total == 0 ? "0%" : (100.0 * loaded / total).ToString("0.0") + "%";
+            metricLoadNote.Text = loaded + " of " + total + " faculty assigned";
+            List<RoomRecord> rooms = new RoomRepository(DbConnectionFactory.Default).GetAll().Where(room => room.IsActive).ToList();
+            int used = schedules.Select(item => item.Room).Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            metricRoomValue.Text = rooms.Count == 0 ? "0%" : (100.0 * Math.Min(used, rooms.Count) / rooms.Count).ToString("0.0") + "%";
+            metricRoomNote.Text = used + " of " + rooms.Count + " active rooms scheduled";
+            int published = schedules.Count(item => item.StatusText == "Published");
+            metricScheduleValue.Text = schedules.Count == 0 ? "0%" : (100.0 * published / schedules.Count).ToString("0") + "%";
+            metricScheduleNote.Text = published + " published of " + schedules.Count + " class schedules";
+        }
+
+        private List<DepartmentSummaryRow> BuildDepartmentRows(List<Subject> subjects)
+        {
+            List<Department> departments = new DepartmentRepository(DbConnectionFactory.Default).GetAll();
+            string selected = Convert.ToString(comboBox2.SelectedItem); bool all = string.IsNullOrWhiteSpace(selected) || selected == "All Departments";
+            return departments.Where(d => all || string.Equals(d.Name, selected, StringComparison.OrdinalIgnoreCase)).Select(d =>
+            {
+                List<ReportRow> rows = reportRows.Where(r => string.Equals(r.Department, d.Name, StringComparison.OrdinalIgnoreCase)).ToList();
+                return new DepartmentSummaryRow { Department=d.Name, SubjectsOffered=subjects.Count(x => x.DepartmentId==d.DepartmentId),
+                    FacultyLoaded=rows.Count(x => x.Subjects>0) + " / " + rows.Count,
+                    AverageUnits=(rows.Count==0 ? 0 : rows.Average(x => x.UnitValue)).ToString("0.0") + " units",
+                    Overloads=rows.Count(x => x.Status=="Conflict" || x.Status=="Overload").ToString() };
+            }).ToList();
+        }
+
+        private bool IsDepartmentSummary() { return string.Equals(Convert.ToString(cmbPerFaculty.SelectedItem), "Department Summary", StringComparison.OrdinalIgnoreCase); }
+
+        private void ApplyReportView()
+        {
+            dataGridView1.DataSource = null; dataGridView1.Columns.Clear();
+            if (IsDepartmentSummary())
+            {
+                AddReportColumn("Department", "Department"); AddReportColumn("SubjectsOffered", "Subjects Offered");
+                AddReportColumn("FacultyLoaded", "Faculty Loaded"); AddReportColumn("AverageUnits", "Avg. Units"); AddReportColumn("Overloads", "Overloads");
+                dataGridView1.DataSource = departmentRows; lblFacultyLoadingReport.Text = "Departmental Faculty Loading & Room Summary";
+            }
+            else
+            {
+                AddReportColumn("Faculty", "Faculty"); AddReportColumn("Department", "Department"); AddReportColumn("Subjects", "Subjects");
+                AddReportColumn("Units", "Units"); AddReportColumn("Hours", "Hours/week"); AddReportColumn("MaxUnits", "Max Units"); AddReportColumn("Status", "Status");
+                dataGridView1.DataSource = reportRows; lblFacultyLoadingReport.Text = "Faculty Loading Report";
+            }
+            StyleGrid(); LayoutReport();
+        }
+
+        private void AddReportColumn(string property, string header)
+        { dataGridView1.Columns.Add(new DataGridViewTextBoxColumn { Name=property, DataPropertyName=property, HeaderText=header, SortMode=DataGridViewColumnSortMode.Automatic }); }
+
+        private sealed class DepartmentSummaryRow
+        { public string Department { get; set; } public int SubjectsOffered { get; set; } public string FacultyLoaded { get; set; } public string AverageUnits { get; set; } public string Overloads { get; set; } }
 
         private void CreateSummaryLabels()
         {
@@ -141,8 +208,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     .OrderBy(row => row.Faculty)
                     .ToList();
 
-                dataGridView1.DataSource = null;
-                dataGridView1.DataSource = reportRows;
                 int totalClasses = schedules.Count(schedule => reportRows.Any(row => row.FacultyId == schedule.FacultyId));
                 decimal totalUnits = reportRows.Sum(row => row.UnitValue);
                 double totalHours = reportRows.Sum(row => Convert.ToDouble(row.Hours));
@@ -153,8 +218,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 lblTotalUnits.Text = "Total Units: " + totalUnits.ToString("0.0");
                 lblWeekHours.Text = "Week Hours: " + totalHours.ToString("0.0");
                 lblOverloads.Text = "Overloads: " + overloads;
-                lblFacultyLoadingReport.Text = "Faculty Loading Report" +
-                    (string.IsNullOrEmpty(department) ? " - All Departments" : " - " + department);
+                departmentRows = BuildDepartmentRows(subjects);
+                UpdateReportMetrics(schedules);
+                ApplyReportView();
+
                 lblFacultyLoadingReportResult.Text = string.Format(
                     "Generated {0:G} | Faculty: {1} | Classes: {2} | Total units: {3:0.0} | Filter: {4}",
                     DateTime.Now, reportRows.Count, totalClasses, totalUnits,
@@ -202,12 +269,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 html.Append("<html><head><meta charset='utf-8'></head><body>");
                 html.Append("<h2>").Append(HtmlEncode(lblFacultyLoadingReport.Text)).Append("</h2>");
                 html.Append("<p>").Append(HtmlEncode(lblFacultyLoadingReportResult.Text)).Append("</p>");
-                html.Append("<table border='1'><tr><th>Faculty</th><th>Department</th><th>Subjects</th><th>Units</th><th>Hours/week</th><th>Max Units</th><th>Status</th></tr>");
-                foreach (ReportRow row in reportRows)
-                    html.Append("<tr><td>").Append(HtmlEncode(row.Faculty)).Append("</td><td>")
-                        .Append(HtmlEncode(row.Department)).Append("</td><td>").Append(row.Subjects)
-                        .Append("</td><td>").Append(row.Units).Append("</td><td>").Append(row.Hours)
-                        .Append("</td><td>").Append(row.MaxUnits).Append("</td><td>").Append(row.Status).Append("</td></tr>");
+                if (IsDepartmentSummary())
+                {
+                    html.Append("<table border='1'><tr><th>Department</th><th>Subjects Offered</th><th>Faculty Loaded</th><th>Avg. Units</th><th>Overloads</th></tr>");
+                    foreach (DepartmentSummaryRow row in departmentRows) html.Append("<tr><td>").Append(HtmlEncode(row.Department)).Append("</td><td>").Append(row.SubjectsOffered).Append("</td><td>").Append(HtmlEncode(row.FacultyLoaded)).Append("</td><td>").Append(HtmlEncode(row.AverageUnits)).Append("</td><td>").Append(row.Overloads).Append("</td></tr>");
+                }
+                else
+                {
+                    html.Append("<table border='1'><tr><th>Faculty</th><th>Department</th><th>Subjects</th><th>Units</th><th>Hours/week</th><th>Max Units</th><th>Status</th></tr>");
+                    foreach (ReportRow row in reportRows) html.Append("<tr><td>").Append(HtmlEncode(row.Faculty)).Append("</td><td>").Append(HtmlEncode(row.Department)).Append("</td><td>").Append(row.Subjects).Append("</td><td>").Append(row.Units).Append("</td><td>").Append(row.Hours).Append("</td><td>").Append(row.MaxUnits).Append("</td><td>").Append(row.Status).Append("</td></tr>");
+                }
+
                 html.Append("</table></body></html>");
                 File.WriteAllText(dialog.FileName, html.ToString(), Encoding.UTF8);
                 MessageBox.Show("Excel report exported successfully.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -225,10 +297,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     lblFacultyLoadingReport.Text,
                     lblFacultyLoadingReportResult.Text,
                     "",
-                    "Faculty | Department | Subjects | Units | Hours/week | Max units | Status"
+                    IsDepartmentSummary() ? "Department | Subjects Offered | Faculty Loaded | Avg Units | Overloads" : "Faculty | Department | Subjects | Units | Hours/week | Max units | Status"
                 };
-                lines.AddRange(reportRows.Select(row => string.Format("{0} | {1} | {2} | {3} | {4} | {5} | {6}",
-                    row.Faculty, row.Department, row.Subjects, row.Units, row.Hours, row.MaxUnits, row.Status)));
+                if (IsDepartmentSummary())
+                    lines.AddRange(departmentRows.Select(row => string.Format("{0} | {1} | {2} | {3} | {4}", row.Department, row.SubjectsOffered, row.FacultyLoaded, row.AverageUnits, row.Overloads)));
+                else
+                    lines.AddRange(reportRows.Select(row => string.Format("{0} | {1} | {2} | {3} | {4} | {5} | {6}", row.Faculty, row.Department, row.Subjects, row.Units, row.Hours, row.MaxUnits, row.Status)));
                 File.WriteAllBytes(dialog.FileName, CreatePdf(lines));
                 MessageBox.Show("PDF report exported successfully.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -291,8 +365,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             DataGridView g = dataGridView1;
             g.BackgroundColor = Color.White;
-            g.BorderStyle = BorderStyle.FixedSingle;
-            g.GridColor = Color.FromArgb(229, 231, 235);
+            g.BorderStyle = BorderStyle.None;
+            g.GridColor = AdminPageStyle.Line;
             g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
 
             g.EnableHeadersVisualStyles = false;
@@ -344,19 +418,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void LayoutReport()
         {
-            Control host = dataGridView1.Parent;
-            if (host == null) return;
-
-            const int bottomSpace = 44;   // room under the grid for the "Generated" text
+            if (metricCards == null || panel2 == null || pnlFacultyLoadingReport == null) return;
+            int width = Math.Max(700, ClientSize.Width); int height = Math.Max(420, ClientSize.Height);
+            metricCards.SetBounds(0, 0, width, 120); panel2.SetBounds(0, 136, width, 56);
+            pnlFacultyLoadingReport.SetBounds(0, 208, width, height - 208);
+            btnExportExcel.SetBounds(width - 126, 10, 108, 34); btnExportPDF.SetBounds(width - 244, 10, 108, 34);
+            btnGenerateReport.SetBounds(width - 370, 10, 116, 34);
+            cmbPerFaculty.SetBounds(14, 12, 170, 30); comboBox2.SetBounds(194, 12, Math.Max(140, width - 582), 30);
+            lblFacultyLoadingReport.SetBounds(20, 8, width - 40, 28);
+            dataGridView1.SetBounds(12, 42, width - 24, Math.Max(120, pnlFacultyLoadingReport.ClientSize.Height - 82));
             dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-            dataGridView1.Height = Math.Max(120, host.ClientSize.Height - dataGridView1.Top - bottomSpace);
-
-            lblFacultyLoadingReportResult.Location = new Point(dataGridView1.Left,
-                dataGridView1.Bottom + 12);
-            lblFacultyLoadingReportResult.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            lblFacultyLoadingReportResult.BringToFront();
+            lblFacultyLoadingReportResult.Location = new Point(20, Math.Max(0, pnlFacultyLoadingReport.ClientSize.Height - 30));
+            lblFacultyLoadingReportResult.Anchor = AnchorStyles.Left | AnchorStyles.Bottom; lblFacultyLoadingReportResult.BringToFront();
         }
-
         private void ShowReportError(Exception ex)
         {
             lblFacultyLoadingReportResult.Text = "Unable to generate report: " + ex.Message;

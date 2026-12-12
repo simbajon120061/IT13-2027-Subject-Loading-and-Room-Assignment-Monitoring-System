@@ -524,6 +524,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             return Query("", null);
         }
 
+        public int GetReviewedTodayCount()
+        {
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"SELECT COUNT(1) FROM dbo.ScheduleChangeRequests
+                WHERE ReviewedAt >= CONVERT(date, GETDATE())
+                  AND ReviewedAt < DATEADD(day, 1, CONVERT(date, GETDATE()))
+                  AND Status IN ('Approved', 'Rejected')", connection))
+            {
+                connection.Open();
+                return Convert.ToInt32(command.ExecuteScalar());
+            }
+        }
+
         public void SetStatus(int requestId, string status)
         {
             if (status != "Approved" && status != "Rejected") throw new ArgumentException("Invalid request status.");
@@ -594,10 +607,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                     FacultyId INT NOT NULL PRIMARY KEY,
                     MaxUnits INT NOT NULL,
                     OverloadApproved BIT NOT NULL DEFAULT 0,
+                    OverloadStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_FacultyLoadLimits_OverloadStatus DEFAULT 'Pending',
                     CONSTRAINT FK_FacultyLoadLimits_Users FOREIGN KEY (FacultyId) REFERENCES dbo.Users(UserId)
                 )
                 IF COL_LENGTH('dbo.FacultyLoadLimits', 'OverloadApproved') IS NULL
-                    ALTER TABLE dbo.FacultyLoadLimits ADD OverloadApproved BIT NOT NULL CONSTRAINT DF_FacultyLoadLimits_OverloadApproved DEFAULT 0;", connection))
+                    ALTER TABLE dbo.FacultyLoadLimits ADD OverloadApproved BIT NOT NULL CONSTRAINT DF_FacultyLoadLimits_OverloadApproved DEFAULT 0;
+                IF COL_LENGTH('dbo.FacultyLoadLimits', 'OverloadStatus') IS NULL
+                    ALTER TABLE dbo.FacultyLoadLimits ADD OverloadStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_FacultyLoadLimits_OverloadStatus DEFAULT 'Pending';
+                -- Execute separately so SQL Server compiles this after the migration has added the column.
+                EXEC sys.sp_executesql N'UPDATE dbo.FacultyLoadLimits
+                    SET OverloadStatus = ''Approved''
+                    WHERE OverloadApproved = 1 AND OverloadStatus <> ''Approved''';", connection))
             {
                 connection.Open();
                 command.ExecuteNonQuery();
@@ -616,14 +636,49 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             }
         }
 
+        public string GetOverloadStatus(int facultyId)
+        {
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand("SELECT OverloadStatus, OverloadApproved FROM dbo.FacultyLoadLimits WHERE FacultyId = @id", connection))
+            {
+                command.Parameters.AddWithValue("@id", facultyId);
+                connection.Open();
+                using (var reader = command.ExecuteReader())
+                {
+                    if (!reader.Read()) return "Pending";
+                    if (!reader.IsDBNull(1) && reader.GetBoolean(1)) return "Approved";
+                    return reader.IsDBNull(0) ? "Pending" : reader.GetString(0);
+                }
+            }
+        }
+
+        public void SetOverloadStatus(int facultyId, string status)
+        {
+            if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
+            if (status != "Approved" && status != "Rejected") throw new ArgumentException("Invalid overload status.");
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.FacultyLoadLimits WHERE FacultyId = @id)
+                UPDATE dbo.FacultyLoadLimits SET OverloadApproved = @approved, OverloadStatus = @status WHERE FacultyId = @id
+                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved, OverloadStatus)
+                VALUES (@id, 24, @approved, @status)", connection))
+            {
+                command.Parameters.AddWithValue("@id", facultyId);
+                command.Parameters.AddWithValue("@approved", status == "Approved");
+                command.Parameters.AddWithValue("@status", status);
+                connection.Open();
+                command.ExecuteNonQuery();
+            }
+        }
+
         public void SetOverloadApproval(int facultyId, bool approved)
         {
             if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
             using (var connection = factory.CreateConnection())
             using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.FacultyLoadLimits WHERE FacultyId = @id)
-                UPDATE dbo.FacultyLoadLimits SET OverloadApproved = @approved WHERE FacultyId = @id
-                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved)
-                VALUES (@id, 24, @approved)", connection))
+                UPDATE dbo.FacultyLoadLimits SET OverloadApproved = @approved,
+                    OverloadStatus = CASE WHEN @approved = 1 THEN 'Approved' ELSE 'Pending' END WHERE FacultyId = @id
+                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved, OverloadStatus)
+                VALUES (@id, 24, @approved, CASE WHEN @approved = 1 THEN 'Approved' ELSE 'Pending' END)", connection))
             {
                 command.Parameters.AddWithValue("@id", facultyId);
                 command.Parameters.AddWithValue("@approved", approved);
@@ -642,6 +697,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 object value = command.ExecuteScalar();
                 return value == null || value == DBNull.Value ? defaultValue : Convert.ToInt32(value);
             }
+        }
+
+        public Dictionary<int, int> GetAllMaxUnits()
+        {
+            var limits = new Dictionary<int, int>();
+            using (var connection = factory.CreateConnection())
+            using (var command = new SqlCommand("SELECT FacultyId, MaxUnits FROM dbo.FacultyLoadLimits", connection))
+            {
+                connection.Open();
+                using (var reader = command.ExecuteReader())
+                    while (reader.Read()) limits[reader.GetInt32(0)] = reader.GetInt32(1);
+            }
+            return limits;
         }
 
         public void SetMaxUnits(int facultyId, int maxUnits)

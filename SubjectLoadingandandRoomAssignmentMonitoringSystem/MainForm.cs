@@ -1,10 +1,11 @@
-﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -19,6 +20,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
     {
         private static readonly Color SidebarColor = Color.FromArgb(27, 48, 80);
         private static readonly Color ActiveColor = Color.FromArgb(47, 111, 220);
+        private static readonly Color AdminSidebarColor = Color.FromArgb(0, 69, 65);
+        private static readonly Color AdminHoverColor = Color.FromArgb(14, 103, 95);
 
         private static readonly Color HoverColor = Color.FromArgb(37, 64, 105);
         private static readonly Font MenuFont = new Font("Segoe UI", 10F);
@@ -29,45 +32,459 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
         private DateTime lastBackupAttempt;
         private int sessionTimeoutMinutes = 30;
         private bool timeoutNotified;
+        private TableLayoutPanel adminShell;
+        private RoundedPanel adminRoleBadge;
+        private bool registrarShell;
+        private bool facultyShell;
+        private string activePageName;
 
         public MainForm()
         {
             InitializeComponent();
             WindowState = FormWindowState.Maximized;
+            adminHeader.Resize += (s, e) => LayoutAdminHeader();
+            adminPageTitle.TextChanged += (s, e) => LayoutAdminHeader();
+            adminTermButton.Click += (s, e) => ShowPage("Academic Term");
+            adminNotificationButton.Click += (s, e) => ShowPage("Dashboard");
+            facultyHeaderAction.Click += (s, e) => ShowPage(FacultyActionTarget(activePageName));
+            adminTermButton.Paint += (s, e) => DrawRoundedButtonBorder(adminTermButton, e.Graphics, 18);
+            adminNotificationButton.Paint += (s, e) => DrawNotificationButton(adminNotificationButton, e.Graphics);
+            var headerTips = new ToolTip();
+            headerTips.SetToolTip(adminTermButton, "Open Academic Term Management");
+            headerTips.SetToolTip(adminNotificationButton, "View dashboard notifications");
+            headerTips.SetToolTip(btnLogout, "Log out of this account");
+            pnlUser.Resize += (s, e) => LayoutAdminFooter();
             Load += MainForm_Load;
             btnLogout.Click += (s, e) => { Session.Clear(); Close(); };
+            foreach (Button navigationButton in AdminNavButtons())
+            {
+                Button captured = navigationButton;
+                captured.Click += (s, e) => ShowPage(captured.AccessibleName);
+            }
         }
 
         private void MainForm_Load(object sender, EventArgs e)
         {
             User user = Session.CurrentUser;
             lblUserName.Text = user.FullName;
-            lblUserRole.Text = user.RoleName;   // polymorphism: Admin, Registrar or Faculty
-            int sidebarWidth = flpMenu.Parent.ClientSize.Width;   // width of the dark sidebar
-            int textWidth = sidebarWidth - 40;                    // 20px margin on each side
+            lblUserRole.Text = user.GetRole() == UserRole.Faculty
+                ? (string.IsNullOrWhiteSpace(user.DepartmentName) ? "Faculty" : user.DepartmentName)
+                : user.RoleName;
+            if (user.GetRole() == UserRole.Admin || user.GetRole() == UserRole.Registrar)
+            {
+                registrarShell = user.GetRole() == UserRole.Registrar;
+                ConfigureAdminShell();
+                if (registrarShell) BuildRegistrarNavigation();
+                else BuildAdminNavigation();
+                InitializeApplicationPolicies();
+                ShowPage("Dashboard");
+                return;
+            }
+            else if (user.GetRole() == UserRole.Faculty)
+            {
+                facultyShell = true;
+                ConfigureAdminShell();
+                BuildFacultyNavigation();
+                InitializeApplicationPolicies();
+                ShowPage("Dashboard");
+                return;
+            }
+            else
+            {
+                adminShellTable.Visible = false;
+                statusStrip1.Visible = true;
+                adminShellTable.Controls.Remove(pnlSidebar);
+                adminShellTable.Controls.Remove(pnlContent);
+                Controls.Add(pnlContent); Controls.Add(statusStrip1); Controls.Add(pnlSidebar);
+                pnlSidebar.Visible = true; pnlSidebar.Width = 204; pnlSidebar.Dock = DockStyle.Left;
+                pnlContent.Visible = true; pnlContent.Dock = DockStyle.Fill; pnlContent.Padding = new Padding(12);
+                statusStrip1.Dock = DockStyle.Bottom;
+                lblAppName.Text = "Class Scheduler"; lblAppName.AutoSize = true; lblAppName.Location = new Point(23, 29);
+                // Restore the existing non-Admin palette; only the Admin shell uses teal.
+                pnlSidebar.BackColor = SidebarColor;
+                flpMenu.BackColor = SidebarColor;
+                pnlUser.BackColor = SidebarColor;
+                btnLogout.BackColor = ActiveColor;
+                btnLogout.FlatAppearance.MouseOverBackColor = HoverColor;
+                flpMenu.Controls.Clear();
+                int sidebarWidth = flpMenu.Parent.ClientSize.Width;
+                int textWidth = sidebarWidth - 40;
+                lblUserName.AutoSize = false; lblUserName.AutoEllipsis = true; lblUserName.Font = new Font("Segoe UI Semibold", 9.5F);
+                lblUserName.ForeColor = Color.White; lblUserName.Size = new Size(textWidth, 22); lblUserName.Left = 20;
+                lblUserRole.AutoSize = false; lblUserRole.AutoEllipsis = true; lblUserRole.Font = new Font("Segoe UI", 9F);
+                lblUserRole.ForeColor = Color.FromArgb(148, 163, 184); lblUserRole.Size = new Size(textWidth, 20); lblUserRole.Left = 20; lblUserRole.Top = lblUserName.Bottom;
+                btnLogout.Text = "Log out"; btnLogout.Left = 20; btnLogout.Width = textWidth; btnLogout.Top = 75; btnLogout.Height = 36;
+                InitializeApplicationPolicies();
+                string[] items = user.GetMenuItems();     // each role has its own menu
+                foreach (string item in items) flpMenu.Controls.Add(CreateMenuButton(item));
+                ShowPage(items[0]);
+            }
+        }
 
+        private void ConfigureAdminShell()
+        {
+            statusStrip1.Visible = false;
+            adminShell = adminShellTable;
+            adminShellTable.Visible = true;
+            if (facultyShell)
+            {
+                adminShellTable.ColumnStyles[0].Width = 256F;
+                pnlSidebar.Dock = DockStyle.Fill;
+                pnlSidebar.Resize -= FacultySidebar_Resize;
+                pnlSidebar.Resize += FacultySidebar_Resize;
+                FacultySidebar_Resize(this, EventArgs.Empty);
+            }
+            adminAccessBadge.Text = registrarShell ? "Operational Access" : facultyShell ? "Read & Request Access" : "Full Access";
+            adminAccessBadge.UseMnemonic = false;
+            pnlSidebar.Visible = true;
+            pnlUser.Height = 108;
+            pnlSidebar.BackColor = AdminSidebarColor;
+            lblAppName.Text = registrarShell ? "▣  Academic Pulse\n     Registrar Operations" : facultyShell ? "▣  Academic Pulse\n     Faculty Portal" : "▣  Academic Pulse\n     Admin Control";
+            flpMenu.BackColor = AdminSidebarColor;
+            pnlUser.BackColor = AdminSidebarColor;
+            lblUserName.ForeColor = Color.White;
+            lblUserRole.ForeColor = Color.FromArgb(145, 195, 189);
+            btnLogout.Text = "Log out";
+            btnLogout.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnLogout.ForeColor = Color.White;
+            btnLogout.FlatStyle = FlatStyle.Flat;
+            btnLogout.FlatAppearance.BorderSize = 0;
+            btnLogout.BackColor = AdminHoverColor;
+            btnLogout.FlatAppearance.MouseOverBackColor = Color.FromArgb(20, 119, 109);
+            SetRoundedButton(btnLogout, 7);
+            LayoutAdminFooter();
+            ConfigureAdminRoleBadge();
+            lblUserName.SetBounds(58, 14, 146, 22); lblUserName.AutoSize = false; lblUserName.AutoEllipsis = true;
+            lblUserRole.SetBounds(58, 37, 146, 20); lblUserRole.AutoSize = false; lblUserRole.AutoEllipsis = true;
+            lblAdminAvatar.Visible = registrarShell || facultyShell;
+            if (registrarShell || facultyShell)
+            {
+                User signedIn = Session.CurrentUser;
+                lblAdminAvatar.Text = string.Concat((signedIn.FullName ?? "Registrar").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part.Substring(0, 1).ToUpperInvariant()));
+                lblAdminAvatar.SetBounds(16, 18, 34, 34);
+                lblAdminAvatar.BackColor = facultyShell ? Color.FromArgb(153, 83, 0) : AdminHoverColor;
+                using (var avatarPath = new GraphicsPath())
+                {
+                    avatarPath.AddEllipse(0, 0, 34, 34);
+                    if (lblAdminAvatar.Region != null) lblAdminAvatar.Region.Dispose();
+                    lblAdminAvatar.Region = new Region(avatarPath);
+                }
+                lblUserName.SetBounds(58, 14, 146, 22);
+                lblUserRole.SetBounds(58, 37, 146, 20);
+            }
+            btnLogout.Text = "Log out";
+            btnLogout.BackColor = Color.FromArgb(0, 90, 83);
+            btnLogout.FlatAppearance.MouseOverBackColor = AdminHoverColor;
+            LayoutAdminFooter();
+            string termText = "No active academic term";
+            try
+            {
+                string configuredTerm = new SystemSettingsStore(DbConnectionFactory.Default).Get("CurrentTerm", "");
+                if (!string.IsNullOrWhiteSpace(configuredTerm))
+                {
+                    string semesterLabel = configuredTerm.StartsWith("2nd", StringComparison.OrdinalIgnoreCase) ? "2nd Semester" : configuredTerm.StartsWith("1st", StringComparison.OrdinalIgnoreCase) ? "1st Semester" : "";
+                    string year = configuredTerm.Substring(configuredTerm.LastIndexOf(' ') + 1).Replace("-", "–");
+                    termText = semesterLabel.Length == 0 ? configuredTerm : "AY " + year + " · " + semesterLabel;
+                }
+                else termText = "No active academic term";
+            }
+            catch { }
+            adminTermButton.Text = "\uE787  " + termText;
+            adminTermButton.AutoSize = false;
+            adminTermButton.Size = new Size(200, 36);
+            adminTermButton.Font = new Font("Segoe MDL2 Assets", 9.5F);
+            adminTermButton.ForeColor = Color.FromArgb(28, 36, 35);
+            adminTermButton.TextAlign = ContentAlignment.MiddleCenter;
+            adminTermButton.FlatStyle = FlatStyle.Flat;
+            adminTermButton.FlatAppearance.BorderSize = 1;
+            adminTermButton.FlatAppearance.BorderColor = Color.FromArgb(190, 204, 201);
+            adminTermButton.BackColor = Color.FromArgb(244, 247, 246);
+            adminNotificationButton.Visible = !facultyShell;
+            facultyHeaderAction.Visible = false;
+            facultyHeaderAction.FlatStyle = FlatStyle.Flat;
+            facultyHeaderAction.FlatAppearance.BorderSize = 0;
+            facultyHeaderAction.BackColor = Color.FromArgb(0, 75, 69);
+            facultyHeaderAction.ForeColor = Color.White;
+            facultyHeaderAction.FlatAppearance.MouseOverBackColor = AdminHoverColor;
+            SetRoundedButton(facultyHeaderAction, 9);
+            adminNotificationButton.Text = "";
+            adminNotificationButton.AccessibleName = "Notifications";
+            adminNotificationButton.AccessibleDescription = "Open dashboard notifications";
+            adminNotificationButton.Font = new Font("Segoe UI", 9F);
+            adminNotificationButton.ForeColor = Color.FromArgb(44, 61, 59);
+            adminNotificationButton.FlatStyle = FlatStyle.Flat;
+            adminNotificationButton.FlatAppearance.BorderSize = 0;
+            adminNotificationButton.FlatAppearance.BorderColor = Color.FromArgb(190, 204, 201);
+            adminNotificationButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(238, 246, 244);
+            adminNotificationButton.BackColor = Color.White;
+            adminTermButton.FlatAppearance.BorderSize = 0;
+            SetRoundedButton(adminTermButton, 18);
+            SetRoundedButton(adminNotificationButton, 9);
+            LayoutAdminHeader();
+            pnlContent.BackColor = Color.FromArgb(247, 249, 247);
+            pnlContent.Padding = new Padding(24, 20, 24, 20);
+            adminShellTable.BringToFront();
+        }
+
+        private void ConfigureAdminRoleBadge()
+        {
+            if (adminRoleBadge == null)
+            {
+                flpMenu.Controls.Remove(lblAdminSystem);
+                adminRoleBadge = new RoundedPanel
+                {
+                    Height = 26,
+                    Margin = new Padding(0, 4, 0, 2),
+                    BackColor = AdminHoverColor,
+                    BorderColor = AdminHoverColor,
+                    CornerRadius = 8,
+                    Padding = Padding.Empty
+                };
+                adminRoleBadge.Paint += (s, e) =>
+                {
+                    const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
+                    using (var captionFont = new Font("Segoe UI", 7.5F, FontStyle.Bold))
+                    using (var accessFont = new Font("Segoe UI", 7.5F))
+                    {
+                        int accessLeft = adminRoleBadge.ClientSize.Width - 96;
+                        TextRenderer.DrawText(e.Graphics, registrarShell ? "REGISTRAR" : facultyShell ? "FACULTY" : "SYSTEM ADMIN", captionFont,
+                            new Rectangle(10, 0, Math.Max(92, accessLeft - 16), adminRoleBadge.ClientSize.Height),
+                            Color.White, flags | TextFormatFlags.Left);
+                        TextRenderer.DrawText(e.Graphics, registrarShell ? "Scheduling" : facultyShell ? "Read & Request" : "Full Access", accessFont,
+                            new Rectangle(accessLeft, 0, 86, adminRoleBadge.ClientSize.Height),
+                            Color.FromArgb(190, 224, 219), flags | TextFormatFlags.Right);
+                    }
+                };
+                flpMenu.Controls.Add(adminRoleBadge);
+                flpMenu.Controls.SetChildIndex(adminRoleBadge, 0);
+                flpMenu.SizeChanged += (s, e) => LayoutAdminRoleBadge();
+            }
+            LayoutAdminRoleBadge();
+        }
+
+        private void LayoutAdminRoleBadge()
+        {
+            if (adminRoleBadge == null) return;
+            adminRoleBadge.Width = Math.Max(180, flpMenu.ClientSize.Width - flpMenu.Padding.Horizontal);
+            adminRoleBadge.Invalidate();
+        }
+
+        private void LayoutAdminFooter()
+        {
+            if (adminShell == null || pnlUser == null || btnLogout == null) return;
+            int left = registrarShell || facultyShell ? 58 : 20;
+            int width = Math.Max(104, pnlUser.ClientSize.Width - left - 16);
+            lblUserName.SetBounds(left, 12, width, 22);
             lblUserName.AutoSize = false;
             lblUserName.AutoEllipsis = true;
-            lblUserName.Font = new Font("Segoe UI Semibold", 9.5F);
-            lblUserName.ForeColor = Color.White;
-            lblUserName.Size = new Size(textWidth, 22);
-            lblUserName.Left = 20;
-
+            lblUserRole.SetBounds(left, 34, width, 20);
             lblUserRole.AutoSize = false;
             lblUserRole.AutoEllipsis = true;
-            lblUserRole.Font = new Font("Segoe UI", 9F);
-            lblUserRole.ForeColor = Color.FromArgb(148, 163, 184);
-            lblUserRole.Size = new Size(textWidth, 20);
-            lblUserRole.Left = 20;
-            lblUserRole.Top = lblUserName.Bottom;
+            btnLogout.Text = "Log out";
+            btnLogout.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnLogout.AccessibleName = "Log out";
+            btnLogout.SetBounds(left, 61, width, 28);
+            if (registrarShell || facultyShell)
+            {
+                lblAdminAvatar.Visible = true;
+            }
+        }
 
-            btnLogout.Left = 20;
-            btnLogout.Width = textWidth;
-            InitializeApplicationPolicies();
+        private void LayoutAdminHeader()
+        {
+            if (adminHeader == null) return;
+            adminPageTitle.Location = new Point(24, Math.Max(0, (adminHeader.ClientSize.Height - adminPageTitle.Height) / 2));
+            adminAccessBadge.Location = new Point(adminPageTitle.Right + 12, Math.Max(0, (adminHeader.ClientSize.Height - adminAccessBadge.Height) / 2));
+            if (facultyShell)
+            {
+                if (facultyHeaderAction.Visible)
+                {
+                    facultyHeaderAction.SetBounds(adminHeader.ClientSize.Width - 24 - 172, 14, 172, 36);
+                    adminTermButton.SetBounds(facultyHeaderAction.Left - 12 - 200, 14, 200, 36);
+                }
+                else adminTermButton.SetBounds(adminHeader.ClientSize.Width - 24 - 200, 14, 200, 36);
+                adminNotificationButton.Visible = false;
+            }
+            else
+            {
+                adminNotificationButton.SetBounds(adminHeader.ClientSize.Width - 24 - 36, 14, 36, 36);
+                adminTermButton.SetBounds(adminNotificationButton.Left - 16 - 200, 14, 200, 36);
+            }
+        }
 
-            string[] items = user.GetMenuItems();     // each role has its own menu
-            foreach (string item in items) flpMenu.Controls.Add(CreateMenuButton(item));
-            ShowPage(items[0]);
+        private static void SetRoundedButton(Button button, int radius)
+        {
+            Action update = () =>
+            {
+                if (button.Width < 2 || button.Height < 2) return;
+                using (var path = new GraphicsPath())
+                {
+                    int diameter = Math.Min(radius * 2, Math.Min(button.Width, button.Height));
+                    path.AddArc(0, 0, diameter, diameter, 180, 90);
+                    path.AddArc(button.Width - diameter, 0, diameter, diameter, 270, 90);
+                    path.AddArc(button.Width - diameter, button.Height - diameter, diameter, diameter, 0, 90);
+                    path.AddArc(0, button.Height - diameter, diameter, diameter, 90, 90);
+                    path.CloseFigure();
+                    if (button.Region != null) button.Region.Dispose();
+                    button.Region = new Region(path);
+                }
+            };
+            button.Resize += (s, e) => update();
+            update();
+        }
+
+        private static void DrawRoundedButtonBorder(Button button, Graphics graphics, int radius)
+        {
+            if (button.Width < 2 || button.Height < 2) return;
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var path = RoundedButtonPath(button.Width - 1, button.Height - 1, radius))
+            using (var pen = new Pen(Color.FromArgb(190, 204, 201), 1F))
+                graphics.DrawPath(pen, path);
+        }
+
+        private static void DrawNotificationButton(Button button, Graphics graphics)
+        {
+            DrawRoundedButtonBorder(button, graphics, 9);
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var bell = new GraphicsPath())
+            using (var pen = new Pen(Color.FromArgb(44, 61, 59), 1.6F))
+            using (var dotBrush = new SolidBrush(Color.FromArgb(176, 91, 20)))
+            {
+                bell.StartFigure();
+                bell.AddBezier(11, 22, 12, 20, 12, 18, 12, 16);
+                bell.AddBezier(12, 16, 12, 12, 14, 9, 18, 9);
+                bell.AddBezier(18, 9, 22, 9, 24, 12, 24, 16);
+                bell.AddBezier(24, 16, 24, 18, 24, 20, 25, 22);
+                bell.AddLine(25, 22, 27, 24);
+                bell.AddLine(27, 24, 9, 24);
+                bell.AddLine(9, 24, 11, 22);
+                graphics.DrawPath(pen, bell);
+                graphics.DrawArc(pen, 14, 25, 8, 5, 0, 180);
+                graphics.FillEllipse(dotBrush, 24, 6, 6, 6);
+            }
+        }
+
+        private static GraphicsPath RoundedButtonPath(int width, int height, int radius)
+        {
+            var path = new GraphicsPath();
+            if (width < 2 || height < 2) return path;
+            int diameter = Math.Min(radius * 2, Math.Min(width, height));
+            path.AddArc(0, 0, diameter, diameter, 180, 90);
+            path.AddArc(width - diameter, 0, diameter, diameter, 270, 90);
+            path.AddArc(width - diameter, height - diameter, diameter, diameter, 0, 90);
+            path.AddArc(0, height - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private void BuildAdminNavigation()
+        {
+            // All seven Admin links are defined in MainForm.Designer.cs.
+        }
+
+        private void BuildRegistrarNavigation()
+        {
+            flpMenu.Controls.Clear();
+            flpMenu.Controls.Add(adminRoleBadge);
+            flpMenu.Controls.SetChildIndex(adminRoleBadge, 0);
+            AddRegistrarLink("Dashboard", "▦");
+            AddRegistrarLink("Subject Management", "▤");
+            AddRegistrarLink("Subject Offerings", "⊞");
+            AddRegistrarLink("Section Management", "♟");
+            AddRegistrarLink("Faculty Management", "♙");
+            AddRegistrarLink("Faculty Loading", "▣");
+            AddRegistrarLink("Room Management", "◫");
+            AddRegistrarLink("Room Assignment", "▯");
+            AddRegistrarLink("Schedule Management", "▦");
+            AddRegistrarLink("Conflict Monitoring", "⚠", "2");
+            AddRegistrarLink("Requests & Approvals", "▧", "3");
+            AddRegistrarLink("Reports", "▥");
+        }
+
+        private void BuildFacultyNavigation()
+        {
+            flpMenu.Controls.Clear();
+            flpMenu.FlowDirection = FlowDirection.TopDown;
+            flpMenu.WrapContents = false;
+            flpMenu.AutoScroll = true;
+            flpMenu.Controls.Add(adminRoleBadge);
+            flpMenu.Controls.SetChildIndex(adminRoleBadge, 0);
+            AddFacultySection("MY TEACHING");
+            AddFacultyLink("Dashboard", "▦");
+            AddFacultyLink("My Teaching Load", "▤");
+            AddFacultyLink("My Class Schedule", "▥");
+            AddFacultySection("ROOMS");
+            AddFacultyLink("Room Assignments", "◫");
+            AddFacultyLink("Room Availability", "▣");
+            AddFacultySection("REQUESTS & ACCOUNT");
+            AddFacultyLink("Schedule Change Request", "▧");
+            AddFacultyLink("Overload Request", "⊕");
+            AddFacultyLink("Notifications", "♧", "2");
+            AddFacultyLink("My Profile", "◎");
+        }
+
+        private void FacultySidebar_Resize(object sender, EventArgs e)
+        {
+            if (!facultyShell || flpMenu == null || pnlSidebar == null) return;
+            flpMenu.SetBounds(4, 80, Math.Max(220, pnlSidebar.ClientSize.Width - 8), Math.Max(180, pnlSidebar.ClientSize.Height - 190));
+            pnlUser.SetBounds(0, Math.Max(0, pnlSidebar.ClientSize.Height - 112), pnlSidebar.ClientSize.Width, 108);
+            foreach (Control control in flpMenu.Controls)
+            {
+                Button button = control as Button;
+                if (button != null) button.Width = Math.Max(190, flpMenu.ClientSize.Width - flpMenu.Padding.Horizontal - 16);
+                Label section = control as Label;
+                if (section != null) section.Width = Math.Max(190, flpMenu.ClientSize.Width - flpMenu.Padding.Horizontal - 16);
+            }
+            LayoutAdminRoleBadge();
+        }
+
+        private void AddFacultySection(string text)
+        {
+            flpMenu.Controls.Add(new Label
+            {
+                Text = text,
+                ForeColor = Color.FromArgb(145, 195, 189),
+                Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                AutoSize = false,
+                Width = Math.Max(180, flpMenu.ClientSize.Width - 16),
+                Height = 20,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(12, 0, 0, 0),
+                Margin = new Padding(0, 8, 0, 1)
+            });
+        }
+
+        private void AddFacultyLink(string route, string glyph, string count = null)
+        {
+            Button button = CreateMenuButton(route);
+            button.Text = glyph + "   " + route + (count == null ? "" : "     " + count);
+            button.Width = Math.Max(180, flpMenu.ClientSize.Width - 16);
+            button.Height = 35;
+            button.Margin = new Padding(0, 0, 0, 2);
+            button.Padding = new Padding(12, 0, 8, 0);
+            button.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            button.AccessibleName = route;
+            flpMenu.Controls.Add(button);
+        }
+
+        private void AddRegistrarLink(string route, string glyph, string count = null)
+        {
+            Button button = CreateMenuButton(route);
+            button.Text = glyph + "   " + route + (count == null ? "" : "     " + count);
+            button.Width = Math.Max(180, flpMenu.ClientSize.Width - 16);
+            button.Height = 36;
+            button.Margin = new Padding(0, 0, 0, 2);
+            button.Padding = new Padding(12, 0, 8, 0);
+            button.AccessibleName = route;
+            button.Tag = false;
+            SetRoundedButton(button, 8);
+            flpMenu.Controls.Add(button);
+        }
+
+        private Button[] AdminNavButtons()
+        {
+            return new[] { btnAdminDashboard, btnAdminUsers, btnAdminDepartments, btnAdminTerms,
+                btnAdminConfiguration, btnAdminAudit, btnAdminReports };
         }
 
         private void InitializeApplicationPolicies()
@@ -170,6 +587,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             var button = new Button
             {
                 Text = text,
+                AccessibleName = text,
                 Width = flpMenu.Width,
                 Height = 44,
                 Margin = new Padding(0),
@@ -200,15 +618,61 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
         /// <summary>Highlights the menu item and shows its page in the content panel.</summary>
         private void ShowPage(string name)
         {
-            foreach (Button b in flpMenu.Controls)
+            activePageName = name;
+            foreach (Button b in flpMenu.Controls.OfType<Button>())
             {
-                bool active = b.Text == name;
+                string route = string.IsNullOrEmpty(b.AccessibleName) ? b.Text : b.AccessibleName;
+                bool active = route == name;
                 b.Tag = active;
-                b.BackColor = active ? ActiveColor : SidebarColor;
-                b.ForeColor = active ? Color.White : Color.FromArgb(213, 222, 236);
+                b.BackColor = active ? (adminShell == null ? ActiveColor : Color.White)
+                    : (adminShell == null ? SidebarColor : AdminSidebarColor);
+                b.ForeColor = active
+                    ? (adminShell == null ? Color.White : Color.FromArgb(0, 68, 63))
+                    : (adminShell == null ? Color.FromArgb(213, 222, 236) : Color.White);
                 b.Font = active ? MenuFontActive : MenuFont;
-                b.FlatAppearance.MouseOverBackColor = active ? ActiveColor : HoverColor;
+                b.FlatAppearance.MouseOverBackColor = active
+                    ? (adminShell == null ? ActiveColor : Color.White)
+                    : (adminShell == null ? HoverColor : AdminHoverColor);
                 b.Invalidate();
+            }
+
+            if (adminPageTitle != null)
+            {
+                switch (name)
+                {
+                    case "Dashboard": adminPageTitle.Text = facultyShell ? "Faculty Dashboard & Teaching Load" : registrarShell ? "Registrar Dashboard" : "Admin Dashboard"; break;
+                    case "My Teaching Load": adminPageTitle.Text = "My Teaching Load"; break;
+                    case "My Class Schedule": adminPageTitle.Text = "My Class Schedule & Room Viewer"; break;
+                    case "Room Assignments": adminPageTitle.Text = "Room Assignment Viewer"; break;
+                    case "Room Availability": adminPageTitle.Text = "Room Availability Viewer"; break;
+                    case "Schedule Change Request": adminPageTitle.Text = "Schedule Change & Overload Requests"; break;
+                    case "Overload Request": adminPageTitle.Text = "Overload Request"; break;
+                    case "Notifications": adminPageTitle.Text = "Notifications & My Profile"; break;
+                    case "My Profile": adminPageTitle.Text = "My Profile"; break;
+                    case "Room Management": adminPageTitle.Text = registrarShell ? "Room Management & Availability" : name; break;
+                    case "Schedule Management": adminPageTitle.Text = "Class Schedule & Conflict Monitor"; break;
+                    case "Conflict Monitoring": adminPageTitle.Text = "Schedule & Conflict Monitoring"; break;
+                    case "Requests & Approvals": adminPageTitle.Text = "Requests, Approvals & Reports"; break;
+                    case "Reports": adminPageTitle.Text = registrarShell ? "Registrar Reports & Export" : "Reports & Analytics"; break;
+                    case "User Management": adminPageTitle.Text = "Admin Dashboard & User Management"; break;
+                    case "Department Program": adminPageTitle.Text = "Departments & Programs"; break;
+                    case "Academic Term": adminPageTitle.Text = "Academic Term Management"; break;
+                    case "Audit Logs": adminPageTitle.Text = "Audit Logs & Activity Monitoring"; break;
+                    default: adminPageTitle.Text = name; break;
+                }
+                if (adminAccessBadge != null) adminAccessBadge.Left = adminPageTitle.Right + 16;
+                if (facultyShell && adminAccessBadge != null)
+                {
+                    string access = name == "My Profile" || name == "Notifications" ? "Faculty Account" :
+                        name == "Schedule Change Request" || name == "Overload Request" ? "Request Access" :
+                        name == "Dashboard" ? "Read & Request Access" : "Read-Only";
+                    adminAccessBadge.Text = access;
+                    adminAccessBadge.Left = adminPageTitle.Right + 12;
+                    string action = FacultyActionLabel(name);
+                    facultyHeaderAction.Visible = action != null;
+                    facultyHeaderAction.Text = action ?? "";
+                    LayoutAdminHeader();
+                }
             }
 
             while (pnlContent.Controls.Count > 0) pnlContent.Controls[0].Dispose();
@@ -216,24 +680,66 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             UserControl page;
             switch (name)
             {
-                case "Dashboard": page = new DashBoard(); break;
-                case "Faculty Loading": page = new AdminFacultyLoadingModule(); break;
-                case "Faculty Management": page = new AdminFacultyLoadingModule(); break;
-                case "User Management": page = new UserManagementControl(); break;
+                case "Dashboard": page = facultyShell ? (UserControl)new FacultyDashboardPageControl(ShowPage) : registrarShell ? (UserControl)new RegistrarDashboardControl() : new DashBoard(ShowPage); break;
+                case "Department Program": page = new DepartmentsProgramsControl(ShowPage); break;
+                case "Academic Term": page = new AcademicTermsAdminControl(); break;
+                case "Audit Logs": page = new AuditLogsAdminControl(); break;
+                case "Faculty Loading": page = registrarShell ? (UserControl)new RegistrarSubjectLoadingControl() : new AdminFacultyLoadingModule(); break;
+                case "Faculty Management": page = registrarShell ? (UserControl)new RegistrarFacultyManagementControl(ShowPage) : new AdminFacultyLoadingModule(); break;
+                case "User Management": page = new UserManagementControl(ShowPage); break;
                 case "Subjects": page = new AdminSubjectsControl(); break;
                 case "Rooms": page = new RoomManagementControl(); break;
                 case "Schedules": page = new AdminScheduleManagementControl(); break;
                 case "System Settings": page = new SystemSettings(); break;
-                case "My Schedule": page = new FacultyScheduleControl(); break;
-                case "Room Assignments": page = new FacultyRoomsControl(); break;
-                case "Request Schedule Change": page = new FacultyRequestChangeControl(); break;
+                case "System Configuration": page = new SystemSettings(); break;
+                case "My Teaching Load": page = new FacultyTeachingLoadPageControl(ShowPage); break;
+                case "My Class Schedule": page = new FacultyClassSchedulePageControl(ShowPage); break;
+                case "Room Assignments": page = new FacultyRoomAssignmentsPageControl(ShowPage); break;
+                case "Room Availability": page = new FacultyRoomAvailabilityPageControl(ShowPage); break;
+                case "Schedule Change Request": page = new FacultyScheduleChangePageControl(ShowPage); break;
+                case "Overload Request": page = new FacultyOverloadRequestPageControl(ShowPage); break;
+                case "Notifications": page = new FacultyNotificationsPageControl(ShowPage); break;
+                case "My Profile": page = new FacultyProfilePageControl(ShowPage); break;
                 case "Subject Loading": page = new RegistrarSubjectLoadingControl(); break;
                 case "Room Assignment": page = new RegistrarRoomAssignmentControl(); break;
-                case "Reports": page = new AdminReportsControl(); break;
+                case "Subject Management": page = registrarShell ? (UserControl)new RegistrarSubjectManagementControl() : new AdminSubjectsControl(); break;
+                case "Subject Offerings": page = new RegistrarSubjectOfferingsControl(); break;
+                case "Section Management": page = new RegistrarSectionManagementControl(); break;
+                case "Room Management": page = registrarShell ? (UserControl)new RegistrarRoomManagementControl() : new RoomManagementControl(); break;
+                case "Schedule Management": page = registrarShell ? (UserControl)new RegistrarScheduleManagementControl() : new AdminScheduleManagementControl(); break;
+                case "Conflict Monitoring": page = new RegistrarConflictMonitoringControl(); break;
+                case "Requests & Approvals": page = new RegistrarRequestsApprovalsControl(); break;
+                case "Reports": page = registrarShell ? (UserControl)new RegistrarReportsPageControl() : new AdminReportsControl(); break;
                 default: page = new PlaceholderControl(name); break;   // replace as each module is built
             }
             page.Dock = DockStyle.Fill;
+            if (adminShell != null && !(page is DashBoard) && !(page is FacultyPortalControl) &&
+                !(page is DepartmentsProgramsControl) && !(page is AcademicTermsAdminControl) &&
+                !(page is AuditLogsAdminControl) && !(page is RegistrarDashboardControl) &&
+                !(page is RegistrarSubjectOfferingsControl) &&
+                !(page is RegistrarSectionManagementControl) && !(page is RegistrarFacultyManagementControl) &&
+                !(page is RegistrarScheduleManagementControl) && !(page is RegistrarConflictMonitoringControl) &&
+                !(page is RegistrarRequestsApprovalsControl) && !(page is RegistrarReportsPageControl) &&
+                !(page is RegistrarRoomManagementControl) && !(page is RegistrarSubjectManagementControl))
+                AdminPageStyle.StyleExistingAdminPage(page);
             pnlContent.Controls.Add(page);
+        }
+
+        private static string FacultyActionLabel(string page)
+        {
+            switch (page)
+            {
+                case "Dashboard": return "Request Schedule Change";
+                case "My Teaching Load": return "Request Overload";
+                case "My Class Schedule": return "Request Change";
+                case "Room Assignments": return "Request Room Change";
+                default: return null;
+            }
+        }
+
+        private static string FacultyActionTarget(string page)
+        {
+            return page == "My Teaching Load" ? "Overload Request" : "Schedule Change Request";
         }
     }
 }
