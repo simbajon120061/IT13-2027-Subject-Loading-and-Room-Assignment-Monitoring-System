@@ -178,9 +178,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
                     string pairKey = first.ScheduleId + ":" + second.ScheduleId;
                     if (!seenPairs.Add(pairKey)) continue;
-                    IssueKind kind = sameSection ? IssueKind.SectionOverlap
-                        : sameRoom ? IssueKind.RoomCollision : IssueKind.FacultyOverlap;
-                    activeIssues.Add(CreateScheduleConflictIssue(first, second, kind));
+                    // A single pair can have more than one problem (for example,
+                    // the same section can also double-book a room). Keep each
+                    // conflict visible instead of hiding all but the first match.
+                    if (sameSection)
+                        activeIssues.Add(CreateScheduleConflictIssue(first, second, IssueKind.SectionOverlap));
+                    if (sameRoom)
+                        activeIssues.Add(CreateScheduleConflictIssue(first, second, IssueKind.RoomCollision));
+                    if (sameFaculty)
+                        activeIssues.Add(CreateScheduleConflictIssue(first, second, IssueKind.FacultyOverlap));
                     conflictingScheduleIds.Add(first.ScheduleId);
                     conflictingScheduleIds.Add(second.ScheduleId);
                 }

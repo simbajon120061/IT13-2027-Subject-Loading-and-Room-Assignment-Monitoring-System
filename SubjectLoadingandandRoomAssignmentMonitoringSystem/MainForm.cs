@@ -400,8 +400,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             AddRegistrarLink("Room Management", "◫");
             AddRegistrarLink("Room Assignment", "▯");
             AddRegistrarLink("Schedule Management", "▦");
-            AddRegistrarLink("Conflict Monitoring", "⚠", "2");
-            AddRegistrarLink("Requests & Approvals", "▧", "3");
+            AddRegistrarLink("Conflict Monitoring", "⚠");
+            AddRegistrarLink("Requests & Approvals", "▧");
             AddRegistrarLink("Reports", "▥");
         }
 
