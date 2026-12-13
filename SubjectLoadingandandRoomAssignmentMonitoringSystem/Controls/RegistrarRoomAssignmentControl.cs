@@ -20,6 +20,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private RoomRecord selectedRoom;
         private bool loading;
         private readonly ComboBox scheduleViewFilter = new ComboBox();
+        private readonly Button availabilityCalendarButton = new Button();
         private const string SearchHint = "Search subject, section, or room...";
 
         public RegistrarRoomAssignmentControl()
@@ -49,12 +50,28 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             scheduleViewFilter.Items.AddRange(new object[] { "Weekly view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
             scheduleViewFilter.SelectedIndex = 0;
             scheduleViewFilter.SelectedIndexChanged += (sender, e) => BindSchedules();
-            toolbarLayout.ColumnCount = 4;
-            toolbarLayout.ColumnStyles[2].SizeType = SizeType.Absolute;
-            toolbarLayout.ColumnStyles[2].Width = 140F;
+            availabilityCalendarButton.Text = "Room Calendar";
+            availabilityCalendarButton.FlatStyle = FlatStyle.Flat;
+            availabilityCalendarButton.FlatAppearance.BorderSize = 1;
+            availabilityCalendarButton.FlatAppearance.BorderColor = Color.FromArgb(193, 207, 204);
+            availabilityCalendarButton.BackColor = Color.White;
+            availabilityCalendarButton.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            availabilityCalendarButton.Click += (sender, e) => ShowAvailabilityCalendar();
+            toolbarLayout.ColumnCount = 5;
+            toolbarLayout.ColumnStyles.Clear();
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 236F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 152F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132F));
             toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            toolbarLayout.SetCellPosition(lblRoomCount, new TableLayoutPanelCellPosition(3, 0));
+            toolbarLayout.SetCellPosition(lblRoomCount, new TableLayoutPanelCellPosition(4, 0));
             toolbarLayout.Controls.Add(scheduleViewFilter, 2, 0);
+            toolbarLayout.Controls.Add(availabilityCalendarButton, 3, 0);
+        }
+
+        private void ShowAvailabilityCalendar()
+        {
+            using (var dialog = new RoomAvailabilityCalendarDialog(rooms, schedules)) dialog.ShowDialog(FindForm());
         }
 
         private void ConfigureControls()
@@ -535,6 +552,58 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 graphics.FillPath(brush, path);
                 graphics.SmoothingMode = SmoothingMode.Default;
             }
+        }
+
+        private sealed class RoomAvailabilityCalendarDialog : Form
+        {
+            private readonly List<RoomRecord> rooms;
+            private readonly List<Schedule> schedules;
+            private readonly ComboBox roomSelector = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            private readonly DataGridView calendar = new DataGridView();
+            private readonly TimeSpan[] slots = { new TimeSpan(7, 0, 0), new TimeSpan(8, 30, 0), new TimeSpan(10, 0, 0), new TimeSpan(13, 0, 0), new TimeSpan(14, 30, 0), new TimeSpan(16, 0, 0) };
+            private readonly string[] days = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" };
+
+            public RoomAvailabilityCalendarDialog(List<RoomRecord> rooms, List<Schedule> schedules)
+            {
+                this.rooms = rooms ?? new List<RoomRecord>(); this.schedules = schedules ?? new List<Schedule>();
+                Text = "Room Availability Calendar"; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(920, 510); MinimumSize = new Size(720, 400);
+                var title = new Label { Text = "Room Availability Calendar", Dock = DockStyle.Top, Height = 38, Padding = new Padding(16, 12, 0, 0), Font = new Font("Segoe UI", 12F, FontStyle.Bold) };
+                var toolbar = new Panel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(16, 6, 16, 6) };
+                toolbar.Controls.Add(new Label { Text = "Room:", AutoSize = true, Location = new Point(0, 11) }); roomSelector.SetBounds(50, 5, 280, 28); toolbar.Controls.Add(roomSelector);
+                roomSelector.DataSource = this.rooms; roomSelector.DisplayMember = "DisplayName"; roomSelector.ValueMember = "RoomId"; roomSelector.SelectedIndexChanged += (s, e) => BindCalendar();
+                calendar.Dock = DockStyle.Fill; calendar.AllowUserToAddRows = false; calendar.AllowUserToDeleteRows = false; calendar.AllowUserToResizeRows = false; calendar.ReadOnly = true; calendar.RowHeadersVisible = false; calendar.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill; calendar.BackgroundColor = Color.White;
+                calendar.Columns.Add("Time", "Time"); foreach (string day in days) calendar.Columns.Add(day, day); calendar.Columns[0].FillWeight = 62F;
+                calendar.CellPainting += PaintCalendarCell;
+                Controls.Add(calendar); Controls.Add(toolbar); Controls.Add(title); BindCalendar();
+            }
+
+            private void BindCalendar()
+            {
+                if (calendar.Columns.Count == 0) return;
+                calendar.Rows.Clear(); RoomRecord room = roomSelector.SelectedItem as RoomRecord; if (room == null) return;
+                for (int index = 0; index < slots.Length; index++)
+                {
+                    TimeSpan start = slots[index]; TimeSpan end = index == slots.Length - 1 ? new TimeSpan(17, 30, 0) : slots[index + 1];
+                    object[] cells = new object[days.Length + 1]; cells[0] = FormatTime(start) + "–" + FormatTime(end);
+                    for (int day = 0; day < days.Length; day++)
+                    {
+                        Schedule occupied = schedules.FirstOrDefault(schedule => string.Equals(schedule.Room, room.Name, StringComparison.OrdinalIgnoreCase) && schedule.DayTokens().Any(token => token.StartsWith(days[day].Substring(0, 3), StringComparison.OrdinalIgnoreCase)) && schedule.StartTime < end && schedule.EndTime > start);
+                        cells[day + 1] = occupied == null ? "Available" : occupied.SubjectCode + "\n" + occupied.Section;
+                    }
+                    calendar.Rows.Add(cells);
+                }
+            }
+
+            private void PaintCalendarCell(object sender, DataGridViewCellPaintingEventArgs e)
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex == 0) return; string text = Convert.ToString(e.FormattedValue); bool available = text == "Available";
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
+                using (var brush = new SolidBrush(available ? Color.FromArgb(220, 250, 231) : Color.FromArgb(255, 241, 204))) e.Graphics.FillRectangle(brush, new Rectangle(e.CellBounds.X + 3, e.CellBounds.Y + 4, e.CellBounds.Width - 6, e.CellBounds.Height - 8));
+                TextRenderer.DrawText(e.Graphics, text, new Font("Segoe UI", 7.5F, available ? FontStyle.Bold : FontStyle.Regular), new Rectangle(e.CellBounds.X + 7, e.CellBounds.Y + 7, e.CellBounds.Width - 14, e.CellBounds.Height - 14), available ? Color.FromArgb(21, 91, 55) : Color.FromArgb(128, 78, 9), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+                e.Handled = true;
+            }
+
+            private static string FormatTime(TimeSpan value) { int hour = value.Hours % 12; if (hour == 0) hour = 12; return hour + ":" + value.Minutes.ToString("00") + (value.Hours < 12 ? " AM" : " PM"); }
         }
 
         private sealed class ScheduleGridRow
