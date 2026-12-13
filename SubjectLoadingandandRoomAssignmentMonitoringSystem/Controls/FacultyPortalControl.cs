@@ -217,11 +217,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 UpdateDashboardRequest(recent.ChangeType + " — " + recent.SubjectCode + " · " + recent.Section,
                     "Submitted " + recent.SubmittedAt.ToString("MMM dd, yyyy") + " · " + recent.ProposedAssignment, recent.Status);
             else UpdateDashboardRequest("No requests submitted yet.", "Your schedule and overload requests will appear here.", "");
-            bool published = allSchedules.Any(item => string.Equals(item.Status, "Published", StringComparison.OrdinalIgnoreCase));
-            lblDashboardNotificationTitle.Text = published ? "1st Semester Schedule Published" :
+            bool published = facultySchedules.Count > 0;
+            lblDashboardNotificationTitle.Text = published ? "Official Schedule Published" :
                 currentUnits > unitLimit ? "Teaching Load Requires Review" : "Recent Schedule & Request Updates";
             lblDashboardNotification.Text = published
-                ? "The Registrar published your official class assignments for " + allSchedules.Count(item => string.Equals(item.Status, "Published", StringComparison.OrdinalIgnoreCase)) + " classes."
+                ? "The Registrar published your official class assignments for " + facultySchedules.Count +
+                  (facultySchedules.Count == 1 ? " class." : " classes.")
                 : currentUnits > unitLimit ? "Your current load is above the regular unit cap. Review your overload request status."
                 : recent == null && recentOverload == null ? "No new schedule or request updates."
                 : "Latest request status: " + (recentOverload != null && (recent == null || recentOverload.SubmittedAt > recent.SubmittedAt) ? recentOverload.Status : recent.Status) + ".";
