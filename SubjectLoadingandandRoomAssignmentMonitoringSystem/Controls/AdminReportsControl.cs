@@ -24,6 +24,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Label lblWeekHours;
         private Label lblOverloads;
         private List<DepartmentSummaryRow> departmentRows = new List<DepartmentSummaryRow>();
+        private List<RoomUtilizationRow> roomRows = new List<RoomUtilizationRow>();
+        private List<MasterScheduleRow> scheduleRows = new List<MasterScheduleRow>();
 
         public AdminReportsControl()
         {
@@ -55,6 +57,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             CreateSummaryLabels();
             cmbPerFaculty.Items.Add("Department Summary");
             cmbPerFaculty.Items.Add("Per Faculty");
+            cmbPerFaculty.Items.Add("Room Utilization");
+            cmbPerFaculty.Items.Add("Master Schedule");
             cmbPerFaculty.SelectedIndex = 0;
             cmbPerFaculty.SelectedIndexChanged += (sender, e) => { if (!loading && IsHandleCreated) ApplyReportView(); };
             cmbPerFaculty.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -114,6 +118,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         }
 
         private bool IsDepartmentSummary() { return string.Equals(Convert.ToString(cmbPerFaculty.SelectedItem), "Department Summary", StringComparison.OrdinalIgnoreCase); }
+        private bool IsRoomUtilization() { return string.Equals(Convert.ToString(cmbPerFaculty.SelectedItem), "Room Utilization", StringComparison.OrdinalIgnoreCase); }
+        private bool IsMasterSchedule() { return string.Equals(Convert.ToString(cmbPerFaculty.SelectedItem), "Master Schedule", StringComparison.OrdinalIgnoreCase); }
 
         private void ApplyReportView()
         {
@@ -123,6 +129,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 AddReportColumn("Department", "Department"); AddReportColumn("SubjectsOffered", "Subjects Offered");
                 AddReportColumn("FacultyLoaded", "Faculty Loaded"); AddReportColumn("AverageUnits", "Avg. Units"); AddReportColumn("Overloads", "Overloads");
                 dataGridView1.DataSource = departmentRows; lblFacultyLoadingReport.Text = "Departmental Faculty Loading & Room Summary";
+            }
+            else if (IsRoomUtilization())
+            {
+                AddReportColumn("Room", "Room"); AddReportColumn("Type", "Room Type"); AddReportColumn("Capacity", "Capacity");
+                AddReportColumn("ScheduledClasses", "Scheduled Classes"); AddReportColumn("WeeklyHours", "Weekly Hours"); AddReportColumn("Utilization", "Utilization");
+                dataGridView1.DataSource = roomRows; lblFacultyLoadingReport.Text = "Room Utilization Report";
+            }
+            else if (IsMasterSchedule())
+            {
+                AddReportColumn("Subject", "Subject"); AddReportColumn("Section", "Section"); AddReportColumn("Faculty", "Faculty");
+                AddReportColumn("Schedule", "Days & Time"); AddReportColumn("Room", "Room"); AddReportColumn("Status", "Status");
+                dataGridView1.DataSource = scheduleRows; lblFacultyLoadingReport.Text = "Master Class Schedule";
             }
             else
             {
@@ -219,6 +237,20 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 lblWeekHours.Text = "Week Hours: " + totalHours.ToString("0.0");
                 lblOverloads.Text = "Overloads: " + overloads;
                 departmentRows = BuildDepartmentRows(subjects);
+                List<RoomRecord> rooms = new RoomRepository(DbConnectionFactory.Default).GetAll().Where(room => room.IsActive).ToList();
+                roomRows = rooms.Select(room =>
+                {
+                    List<Schedule> assigned = schedules.Where(schedule => string.Equals(schedule.Room, room.Name, StringComparison.OrdinalIgnoreCase)).ToList();
+                    double weeklyHours = assigned.Sum(schedule => Math.Max(0, (schedule.EndTime - schedule.StartTime).TotalHours) * Math.Max(1, schedule.DayTokens().Count()));
+                    return new RoomUtilizationRow { Room = room.Name, Type = room.RoomType, Capacity = room.Capacity == 0 ? "Not set" : room.Capacity.ToString(), ScheduledClasses = assigned.Count, WeeklyHours = weeklyHours.ToString("0.0"), Utilization = (weeklyHours / 40.0 * 100).ToString("0") + "%" };
+                }).OrderBy(row => row.Room).ToList();
+                scheduleRows = schedules.Where(schedule => string.IsNullOrEmpty(department) ||
+                    (subjectById.ContainsKey(schedule.SubjectId) && string.Equals(subjectById[schedule.SubjectId].DepartmentName, department, StringComparison.OrdinalIgnoreCase)))
+                    .OrderBy(schedule => schedule.SubjectCode).ThenBy(schedule => schedule.Section).Select(schedule => new MasterScheduleRow
+                    {
+                        Subject = schedule.SubjectCode + " — " + schedule.SubjectTitle, Section = schedule.Section, Faculty = schedule.FacultyName,
+                        Schedule = schedule.Days + " " + schedule.TimeText, Room = schedule.RoomText, Status = schedule.StatusText
+                    }).ToList();
                 UpdateReportMetrics(schedules);
                 ApplyReportView();
 
@@ -269,16 +301,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 html.Append("<html><head><meta charset='utf-8'></head><body>");
                 html.Append("<h2>").Append(HtmlEncode(lblFacultyLoadingReport.Text)).Append("</h2>");
                 html.Append("<p>").Append(HtmlEncode(lblFacultyLoadingReportResult.Text)).Append("</p>");
-                if (IsDepartmentSummary())
-                {
-                    html.Append("<table border='1'><tr><th>Department</th><th>Subjects Offered</th><th>Faculty Loaded</th><th>Avg. Units</th><th>Overloads</th></tr>");
-                    foreach (DepartmentSummaryRow row in departmentRows) html.Append("<tr><td>").Append(HtmlEncode(row.Department)).Append("</td><td>").Append(row.SubjectsOffered).Append("</td><td>").Append(HtmlEncode(row.FacultyLoaded)).Append("</td><td>").Append(HtmlEncode(row.AverageUnits)).Append("</td><td>").Append(row.Overloads).Append("</td></tr>");
-                }
-                else
-                {
-                    html.Append("<table border='1'><tr><th>Faculty</th><th>Department</th><th>Subjects</th><th>Units</th><th>Hours/week</th><th>Max Units</th><th>Status</th></tr>");
-                    foreach (ReportRow row in reportRows) html.Append("<tr><td>").Append(HtmlEncode(row.Faculty)).Append("</td><td>").Append(HtmlEncode(row.Department)).Append("</td><td>").Append(row.Subjects).Append("</td><td>").Append(row.Units).Append("</td><td>").Append(row.Hours).Append("</td><td>").Append(row.MaxUnits).Append("</td><td>").Append(row.Status).Append("</td></tr>");
-                }
+                html.Append("<table border='1'><tr>");
+                foreach (string header in ExportHeaders()) html.Append("<th>").Append(HtmlEncode(header)).Append("</th>");
+                html.Append("</tr>");
+                foreach (string[] row in ExportRows()) { html.Append("<tr>"); foreach (string cell in row) html.Append("<td>").Append(HtmlEncode(cell)).Append("</td>"); html.Append("</tr>"); }
 
                 html.Append("</table></body></html>");
                 File.WriteAllText(dialog.FileName, html.ToString(), Encoding.UTF8);
@@ -297,12 +323,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     lblFacultyLoadingReport.Text,
                     lblFacultyLoadingReportResult.Text,
                     "",
-                    IsDepartmentSummary() ? "Department | Subjects Offered | Faculty Loaded | Avg Units | Overloads" : "Faculty | Department | Subjects | Units | Hours/week | Max units | Status"
+                    string.Join(" | ", ExportHeaders())
                 };
-                if (IsDepartmentSummary())
-                    lines.AddRange(departmentRows.Select(row => string.Format("{0} | {1} | {2} | {3} | {4}", row.Department, row.SubjectsOffered, row.FacultyLoaded, row.AverageUnits, row.Overloads)));
-                else
-                    lines.AddRange(reportRows.Select(row => string.Format("{0} | {1} | {2} | {3} | {4} | {5} | {6}", row.Faculty, row.Department, row.Subjects, row.Units, row.Hours, row.MaxUnits, row.Status)));
+                lines.AddRange(ExportRows().Select(row => string.Join(" | ", row)));
                 File.WriteAllBytes(dialog.FileName, CreatePdf(lines));
                 MessageBox.Show("PDF report exported successfully.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -310,9 +333,25 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private bool EnsureRowsForExport()
         {
-            if (reportRows.Count > 0) return true;
+            if (ExportRows().Count > 0) return true;
             MessageBox.Show("Generate a report before exporting.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return false;
+        }
+
+        private string[] ExportHeaders()
+        {
+            if (IsDepartmentSummary()) return new[] { "Department", "Subjects Offered", "Faculty Loaded", "Avg. Units", "Overloads" };
+            if (IsRoomUtilization()) return new[] { "Room", "Room Type", "Capacity", "Scheduled Classes", "Weekly Hours", "Utilization" };
+            if (IsMasterSchedule()) return new[] { "Subject", "Section", "Faculty", "Days & Time", "Room", "Status" };
+            return new[] { "Faculty", "Department", "Subjects", "Units", "Hours/week", "Max Units", "Status" };
+        }
+
+        private List<string[]> ExportRows()
+        {
+            if (IsDepartmentSummary()) return departmentRows.Select(row => new[] { row.Department, row.SubjectsOffered.ToString(), row.FacultyLoaded, row.AverageUnits, row.Overloads }).ToList();
+            if (IsRoomUtilization()) return roomRows.Select(row => new[] { row.Room, row.Type, row.Capacity, row.ScheduledClasses.ToString(), row.WeeklyHours, row.Utilization }).ToList();
+            if (IsMasterSchedule()) return scheduleRows.Select(row => new[] { row.Subject, row.Section, row.Faculty, row.Schedule, row.Room, row.Status }).ToList();
+            return reportRows.Select(row => new[] { row.Faculty, row.Department, row.Subjects.ToString(), row.Units, row.Hours, row.MaxUnits, row.Status }).ToList();
         }
 
         private static string HtmlEncode(string value)
@@ -448,6 +487,26 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             public string Units { get; set; }
             public string Hours { get; set; }
             public string MaxUnits { get; set; }
+            public string Status { get; set; }
+        }
+
+        private sealed class RoomUtilizationRow
+        {
+            public string Room { get; set; }
+            public string Type { get; set; }
+            public string Capacity { get; set; }
+            public int ScheduledClasses { get; set; }
+            public string WeeklyHours { get; set; }
+            public string Utilization { get; set; }
+        }
+
+        private sealed class MasterScheduleRow
+        {
+            public string Subject { get; set; }
+            public string Section { get; set; }
+            public string Faculty { get; set; }
+            public string Schedule { get; set; }
+            public string Room { get; set; }
             public string Status { get; set; }
         }
     }
