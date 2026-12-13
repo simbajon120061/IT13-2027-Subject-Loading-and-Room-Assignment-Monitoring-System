@@ -187,7 +187,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void dgvSubjects_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvSubjects.SelectedRows.Count == 0) return;
+            if (loading || dgvSubjects.SelectedRows.Count == 0) return;
             Subject subject = dgvSubjects.SelectedRows[0].DataBoundItem as Subject;
             if (subject != null) ShowSubject(subject);
         }
@@ -195,6 +195,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void ShowSubject(Subject subject)
         {
             selectedSubject = subject;
+            btnDelete.Enabled = true;
             lblFormTitle.Text = "Edit Subject";
             lblFormSubtitle.Text = subject.DisplayId;
             txtCode.Text = subject.Code;
@@ -311,21 +312,29 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void ClearForm()
         {
-            selectedSubject = null;
-            lblFormTitle.Text = "Add New Subject";
-            lblFormSubtitle.Text = "Register a subject into the master curriculum catalog.";
-            txtCode.Clear();
-            txtTitle.Clear();
-            nudUnits.Value = nudUnits.Minimum;
-            nudLecHours.Value = 0;
-            nudLabHours.Value = 0;
-            if (cboDepartment.Items.Count > 0) cboDepartment.SelectedIndex = 0;
-            cboYear.SelectedIndex = -1;
-            cboPrerequisite.SelectedIndex = -1;
-            chkRequiresLab.Checked = false;
-            chkActiveThisTerm.Checked = true;
-            dgvSubjects.CurrentCell = null;
-            dgvSubjects.ClearSelection();
+            bool wasLoading = loading;
+            loading = true;
+            try
+            {
+                dgvSubjects.CurrentCell = null;
+                dgvSubjects.ClearSelection();
+                selectedSubject = null;
+                lblFormTitle.Text = "Add New Subject";
+                lblFormSubtitle.Text = "Register a subject into the master curriculum catalog.";
+                txtCode.Clear();
+                txtTitle.Clear();
+                nudUnits.Value = nudUnits.Minimum;
+                nudLecHours.Value = 0;
+                nudLabHours.Value = 0;
+                cboDepartment.SelectedIndex = -1;
+                cboYear.SelectedIndex = -1;
+                LoadPrerequisites();
+                cboPrerequisite.SelectedIndex = -1;
+                chkRequiresLab.Checked = false;
+                chkActiveThisTerm.Checked = true;
+                btnDelete.Enabled = false;
+            }
+            finally { loading = wasLoading; }
         }
 
         private void ConfigureSubjectGrid()

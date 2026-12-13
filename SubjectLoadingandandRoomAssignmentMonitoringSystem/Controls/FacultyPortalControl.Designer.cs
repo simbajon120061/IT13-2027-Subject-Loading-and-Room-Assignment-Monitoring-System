@@ -309,9 +309,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void BuildSchedule()
         {
-            var root = Rows(3, 260, 78);
+            var root = Rows(2);
+            root.RowStyles[0].SizeType = SizeType.Percent;
+            root.RowStyles[0].Height = 100;
+            root.RowStyles[1].SizeType = SizeType.Absolute;
+            root.RowStyles[1].Height = 78;
             var calendar = new RoundedPanel { Dock = DockStyle.Fill, Padding = new Padding(8), BackColor = Color.White,
-                BorderColor = Color.FromArgb(193, 207, 203), CornerRadius = 8, Margin = new Padding(0, 0, 0, 19) };
+                BorderColor = Color.FromArgb(193, 207, 203), CornerRadius = 8, Margin = new Padding(0, 0, 0, 12) };
             var calendarLayout = Rows(2, 48);
             var calendarHeader = Columns(2, 70, 30);
             var scheduleCopy = Rows(2, 22);
@@ -321,7 +325,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblScheduleUnits = TextLabel("0 Units · 0 Weekly Hours", 8F); lblScheduleUnits.Dock = DockStyle.Fill; lblScheduleUnits.TextAlign = ContentAlignment.MiddleRight; lblScheduleUnits.ForeColor = Color.FromArgb(83, 98, 95);
             scheduleCopy.Controls.Add(lblScheduleCalendarTitle, 0, 0); scheduleCopy.Controls.Add(scheduleDescription, 0, 1);
             calendarHeader.Controls.Add(scheduleCopy, 0, 0); calendarHeader.Controls.Add(lblScheduleUnits, 1, 0);
-            gridSchedule = Grid("Time", "Mon", "Tue", "Wed", "Thu", "Fri");
+            gridSchedule = Grid("Time", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat");
             gridSchedule.Columns[0].FillWeight = 72F;
             for (int i = 1; i < gridSchedule.Columns.Count; i++) gridSchedule.Columns[i].FillWeight = 145F;
             gridSchedule.Columns[0].DefaultCellStyle.Font = new Font("Consolas", 8F);
@@ -348,11 +352,32 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void BuildRoomAssignments()
         {
-            combinedRoomsRoot = Rows(2, 248);
+            combinedRoomsRoot = Rows(2, 280);
+            roomPageViewport = new Panel { Dock = DockStyle.Fill, AutoScroll = false, Margin = Padding.Empty,
+                BackColor = Color.FromArgb(247, 249, 247) };
+            roomPageViewport.Controls.Add(combinedRoomsRoot);
+            roomPageViewport.ClientSizeChanged += (sender, args) => LayoutRoomAssignments();
             var assigned = Card("My Room Assignments", "Published classrooms and laboratories for your assigned subjects.");
-            assigned.Margin = new Padding(0, 0, 0, 16);
-            roomCards = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight,
+            assigned.Margin = new Padding(0, 0, 0, 12);
+            assigned.Padding = new Padding(12);
+            ((TableLayoutPanel)assigned.Controls[0]).RowStyles[1].Height = 20;
+            roomCards = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = false, WrapContents = false, FlowDirection = FlowDirection.LeftToRight,
                 BackColor = Color.FromArgb(247, 249, 247), Padding = new Padding(0), Margin = Padding.Empty };
+            roomCards.ClientSizeChanged += (sender, args) => LayoutRoomAssignments();
+            roomCardPager = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = false, Margin = Padding.Empty, Padding = Padding.Empty, Visible = false };
+            previousRoomPage = new Button { Text = "Previous rooms", AutoSize = true, FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 8F), Margin = new Padding(8, 2, 0, 0) };
+            nextRoomPage = new Button { Text = "Next rooms", AutoSize = true, FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 8F), Margin = new Padding(8, 2, 0, 0) };
+            roomCardPageLabel = TextLabel("", 8F);
+            roomCardPageLabel.Margin = new Padding(0, 7, 0, 0);
+            previousRoomPage.Click += (sender, args) => { roomCardPage--; LayoutRoomAssignments(); };
+            nextRoomPage.Click += (sender, args) => { roomCardPage++; LayoutRoomAssignments(); };
+            roomCardPager.Controls.Add(nextRoomPage);
+            roomCardPager.Controls.Add(previousRoomPage);
+            roomCardPager.Controls.Add(roomCardPageLabel);
             if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
             {
                 int previewWidth = Math.Max(300, (Size.Width - 32) / 2);
@@ -369,17 +394,24 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     "CS 307 — Software Engineering I (BSCS-3B)\nFri · 08:30–11:30 AM", previewWidth,
                     "Main Academic Building · 3rd Floor", "Equipment: HDMI Projector, Movable Collaborative Tables"));
             }
-            Body(assigned).Controls.Add(roomCards);
+            var assignmentBody = Rows(2);
+            assignmentBody.BackColor = Color.White;
+            assignmentBody.RowStyles[0].SizeType = SizeType.Percent;
+            assignmentBody.RowStyles[0].Height = 100;
+            assignmentBody.RowStyles[1].SizeType = SizeType.AutoSize;
+            assignmentBody.Controls.Add(roomCards, 0, 0);
+            assignmentBody.Controls.Add(roomCardPager, 0, 1);
+            Body(assigned).Controls.Add(assignmentBody);
             combinedRoomsRoot.Controls.Add(assigned, 0, 0);
-            tabRoomAssignments.Controls.Add(combinedRoomsRoot);
+            tabRoomAssignments.Controls.Add(roomPageViewport);
         }
 
         private void BuildRoomAvailability()
         {
-            var root = Rows(3, 64, 16);
+            var root = Rows(3, 52, 12);
             var filter = new RoundedPanel
             {
-                Name = "availabilityFilterBar", Dock = DockStyle.Fill, Margin = Padding.Empty, Padding = new Padding(16, 12, 16, 12),
+                Name = "availabilityFilterBar", Dock = DockStyle.Fill, Margin = Padding.Empty, Padding = new Padding(12, 8, 12, 8),
                 BackColor = Color.White, BorderColor = Color.FromArgb(193, 207, 203), CornerRadius = 8
             };
             var line = new TableLayoutPanel
@@ -387,33 +419,39 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 Name = "availabilityFilterLayout", Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1,
                 Margin = Padding.Empty, Padding = Padding.Empty, BackColor = Color.White
             };
-            line.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
-            line.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+            line.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 180));
+            line.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 210));
             line.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             line.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             cboAvailabilityDay = new ComboBox
             {
-                Name = "cboAvailabilityDay", Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList,
+                Name = "cboAvailabilityDay", Anchor = AnchorStyles.Left | AnchorStyles.Right, DropDownStyle = ComboBoxStyle.DropDownList,
+                DropDownWidth = 190,
                 Font = new Font("Segoe UI", 9F), BackColor = Color.FromArgb(248, 250, 249), Margin = new Padding(0, 1, 12, 1),
                 Items = { "All Days (Mon–Fri)", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" }, SelectedIndex = 0
             };
             cboAvailabilityType = new ComboBox
             {
-                Name = "cboAvailabilityType", Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList,
+                Name = "cboAvailabilityType", Anchor = AnchorStyles.Left | AnchorStyles.Right, DropDownStyle = ComboBoxStyle.DropDownList,
+                DropDownWidth = 220,
                 Font = new Font("Segoe UI", 9F), BackColor = Color.FromArgb(248, 250, 249), Margin = new Padding(0, 1, 0, 1),
                 Items = { "All Room Types", "Lecture Room", "Computer Lab", "Hardware Lab" }, SelectedIndex = 0
             };
             lblRoomCount = TextLabel("Showing 0 open room slots", 8.5F);
+            lblRoomCount.AutoSize = false;
+            lblRoomCount.AutoEllipsis = true;
             lblRoomCount.Dock = DockStyle.Fill; lblRoomCount.TextAlign = ContentAlignment.MiddleRight; lblRoomCount.ForeColor = Color.FromArgb(83, 98, 95);
             line.Controls.Add(cboAvailabilityDay, 0, 0); line.Controls.Add(cboAvailabilityType, 1, 0); line.Controls.Add(lblRoomCount, 2, 0);
             filter.Controls.Add(line); root.Controls.Add(filter, 0, 0);
 
             var list = Card("Open Campus Rooms", "Check available rooms before submitting a schedule change request to the Registrar.");
             list.Name = "openCampusRoomsCard";
+            list.Padding = new Padding(12);
+            ((TableLayoutPanel)list.Controls[0]).RowStyles[1].Height = 22;
             gridAvailability = Grid("Room", "Type & Wing", "Capacity", "Open Time Slots", "Status", "Action");
             gridAvailability.Name = "gridAvailability";
             gridAvailability.ColumnHeadersHeight = 36;
-            gridAvailability.RowTemplate.Height = 46;
+            gridAvailability.RowTemplate.Height = 38;
             gridAvailability.Columns[0].FillWeight = 12F;
             gridAvailability.Columns[1].FillWeight = 25F;
             gridAvailability.Columns[2].FillWeight = 12F;
@@ -714,18 +752,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             var root = new TableLayoutPanel
             {
-                Name = "notificationsPageLayout", Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 2,
-                Padding = new Padding(24, 24, 24, 0), Margin = Padding.Empty, BackColor = Color.FromArgb(247, 249, 247)
+                Name = "notificationsPageLayout", Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1,
+                Padding = new Padding(24), Margin = Padding.Empty, BackColor = Color.FromArgb(247, 249, 247)
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 59F));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 20F));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 41F));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 403F));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             var notes = new RoundedPanel
             {
-                Name = "notificationsCard", Dock = DockStyle.Top, Height = 212, Margin = Padding.Empty, Padding = Padding.Empty,
+                Name = "notificationsCard", Dock = DockStyle.Fill, Margin = Padding.Empty, Padding = Padding.Empty,
                 BackColor = Color.White, BorderColor = Color.FromArgb(193, 207, 203), CornerRadius = 8
             };
             var notesLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
@@ -813,18 +850,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             var root = new TableLayoutPanel
             {
-                Name = "facultyProfileLayout", Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 2,
-                Padding = new Padding(24, 24, 24, 0), Margin = Padding.Empty, BackColor = Color.FromArgb(247, 249, 247)
+                Name = "facultyProfileLayout", Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1,
+                Padding = new Padding(24), Margin = Padding.Empty, BackColor = Color.FromArgb(247, 249, 247)
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 41F));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 20F));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 59F));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 390F));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             var summary = new RoundedPanel
             {
-                Name = "facultyProfileSummaryCard", Dock = DockStyle.Top, Height = 221, Margin = Padding.Empty, Padding = new Padding(18),
+                Name = "facultyProfileSummaryCard", Dock = DockStyle.Top, Height = 240, Margin = Padding.Empty, Padding = new Padding(18),
                 BackColor = Color.White, BorderColor = Color.FromArgb(193, 207, 203), CornerRadius = 8
             };
             var summaryLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
@@ -839,8 +875,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             summaryIdentity.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             summaryIdentity.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             profileAvatar = new RoundedPanel { Name = "profileAvatar", Width = 56, Height = 56, Anchor = AnchorStyles.None,
-                CornerRadius = 28, BackColor = Color.FromArgb(153, 83, 0), BorderColor = Color.FromArgb(153, 83, 0), Margin = Padding.Empty };
-            lblProfileInitials = TextLabel("ER", 12F, true); lblProfileInitials.Dock = DockStyle.Fill;
+                CornerRadius = 28, BackColor = Color.FromArgb(153, 83, 0), BorderColor = Color.FromArgb(153, 83, 0), Margin = Padding.Empty, Padding = Padding.Empty };
+            lblProfileInitials = TextLabel("ER", 12F, true); lblProfileInitials.Dock = DockStyle.Fill; lblProfileInitials.AutoSize = false;
             lblProfileInitials.TextAlign = ContentAlignment.MiddleCenter; lblProfileInitials.ForeColor = Color.White;
             profileAvatar.Controls.Add(lblProfileInitials);
             var identityText = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
@@ -852,22 +888,26 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblProfileName = TextLabel("Dr. Elena Reyes", 11F, true); lblProfileName.Dock = DockStyle.Fill; lblProfileName.TextAlign = ContentAlignment.MiddleLeft;
             lblProfileRole = TextLabel("Associate Professor · Computer Science", 8.5F); lblProfileRole.Dock = DockStyle.Fill;
             lblProfileRole.TextAlign = ContentAlignment.MiddleLeft; lblProfileRole.ForeColor = Color.FromArgb(82, 98, 94);
+            lblProfileName.AutoSize = false; lblProfileName.AutoEllipsis = true;
+            lblProfileRole.AutoSize = false; lblProfileRole.AutoEllipsis = true;
             lblProfileId = TextLabel("FAC-2019", 8F); lblProfileId.Dock = DockStyle.Fill; lblProfileId.TextAlign = ContentAlignment.MiddleLeft;
             lblProfileId.Font = new Font("Consolas", 8F); lblProfileId.ForeColor = Color.FromArgb(0, 75, 69);
             identityText.Controls.Add(lblProfileName, 0, 0); identityText.Controls.Add(lblProfileRole, 0, 1); identityText.Controls.Add(lblProfileId, 0, 2);
             summaryIdentity.Controls.Add(profileAvatar, 0, 0); summaryIdentity.Controls.Add(identityText, 1, 0);
             var summaryDivider = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(193, 207, 203), Margin = Padding.Empty };
-            var summaryDetails = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 3,
+            var summaryDetails = new TableLayoutPanel { Dock = DockStyle.Top, Height = 116, ColumnCount = 2, RowCount = 3,
                 BackColor = Color.White, Margin = Padding.Empty, Padding = new Padding(0, 8, 0, 0) };
             summaryDetails.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             summaryDetails.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            summaryDetails.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
-            summaryDetails.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
-            summaryDetails.RowStyles.Add(new RowStyle(SizeType.Percent, 33.34F));
+            summaryDetails.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            summaryDetails.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            summaryDetails.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             var employmentCaption = TextLabel("Employment Status", 8.5F, true); employmentCaption.Dock = DockStyle.Fill; employmentCaption.TextAlign = ContentAlignment.MiddleLeft; employmentCaption.ForeColor = Color.FromArgb(74, 90, 86);
-            profileStatusBadge = new RoundedPanel { Name = "profileStatusBadge", Width = 76, Height = 22, Anchor = AnchorStyles.Right,
-                BackColor = Color.FromArgb(218, 250, 231), BorderColor = Color.FromArgb(218, 250, 231), CornerRadius = 11, Margin = new Padding(0, 0, 0, 0) };
-            lblProfileStatus = TextLabel("Full-Time", 7.5F, true); lblProfileStatus.Dock = DockStyle.Fill; lblProfileStatus.TextAlign = ContentAlignment.MiddleCenter;
+            profileStatusBadge = new RoundedPanel { Name = "profileStatusBadge", Width = 80, Height = 28, Anchor = AnchorStyles.Right,
+                BackColor = Color.FromArgb(218, 250, 231), BorderColor = Color.FromArgb(218, 250, 231), CornerRadius = 14,
+                Margin = Padding.Empty, Padding = Padding.Empty };
+            lblProfileStatus = TextLabel("Active", 8F, true); lblProfileStatus.Dock = DockStyle.Fill;
+            lblProfileStatus.AutoSize = false; lblProfileStatus.Margin = Padding.Empty; lblProfileStatus.TextAlign = ContentAlignment.MiddleCenter;
             lblProfileStatus.ForeColor = Color.FromArgb(21, 101, 57); profileStatusBadge.Controls.Add(lblProfileStatus);
             var unitCaption = TextLabel("Regular Unit Cap", 8.5F, true); unitCaption.Dock = DockStyle.Fill; unitCaption.TextAlign = ContentAlignment.MiddleLeft; unitCaption.ForeColor = Color.FromArgb(74, 90, 86);
             lblProfileUnitCap = TextLabel("21 Units", 8.5F); lblProfileUnitCap.Dock = DockStyle.Fill; lblProfileUnitCap.TextAlign = ContentAlignment.MiddleRight;
@@ -880,7 +920,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             var contact = new RoundedPanel
             {
-                Name = "facultyProfileContactCard", Dock = DockStyle.Top, Height = 390, Margin = Padding.Empty, Padding = new Padding(20),
+                Name = "facultyProfileContactCard", Dock = DockStyle.Fill, Margin = Padding.Empty, Padding = new Padding(20),
                 BackColor = Color.White, BorderColor = Color.FromArgb(193, 207, 203), CornerRadius = 8
             };
             var contactLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
@@ -910,7 +950,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             preferences.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
             preferences.RowStyles.Add(new RowStyle(SizeType.Absolute, 12F));
             preferences.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
-            preferences.RowStyles.Add(new RowStyle(SizeType.Absolute, 12F));
+            preferences.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             preferences.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             Control emailField = Field("Institutional Email", txtProfileEmail); emailField.Dock = DockStyle.Fill; emailField.Margin = Padding.Empty;
             Control phoneField = Field("Contact Number", txtProfilePhone); phoneField.Dock = DockStyle.Fill; phoneField.Margin = Padding.Empty;

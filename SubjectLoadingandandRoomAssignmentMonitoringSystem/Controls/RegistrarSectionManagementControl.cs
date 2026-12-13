@@ -63,7 +63,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             bool stacked = width < 880;
             splitLayout.SuspendLayout();
-            splitLayout.Dock = DockStyle.Top;
+            splitLayout.Dock = stacked ? DockStyle.Top : DockStyle.Fill;
             splitLayout.Margin = Padding.Empty;
             splitLayout.Width = width;
             splitLayout.ColumnStyles.Clear();
@@ -74,11 +74,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 splitLayout.ColumnCount = 1;
                 splitLayout.RowCount = 2;
                 splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-                splitLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 320F));
+                int tableHeight = Math.Max(320, ClientSize.Height - 399);
+                splitLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, tableHeight));
                 splitLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 399F));
                 splitLayout.SetCellPosition(listCard, new TableLayoutPanelCellPosition(0, 0));
                 splitLayout.SetCellPosition(detailCard, new TableLayoutPanelCellPosition(0, 1));
-                splitLayout.Height = 719;
+                splitLayout.Height = tableHeight + 399;
                 listCard.Margin = new Padding(0, 0, 0, 16);
             }
             else
@@ -87,15 +88,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 splitLayout.RowCount = 1;
                 splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 68F));
                 splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32F));
-                splitLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 399F));
+                splitLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
                 splitLayout.SetCellPosition(listCard, new TableLayoutPanelCellPosition(0, 0));
                 splitLayout.SetCellPosition(detailCard, new TableLayoutPanelCellPosition(1, 0));
-                splitLayout.Height = 399;
                 listCard.Margin = new Padding(0, 0, 24, 0);
             }
 
-            listCard.Dock = DockStyle.Top;
-            listCard.Height = 304;
+            listCard.Dock = DockStyle.Fill;
             detailCard.Dock = DockStyle.Top;
             detailCard.Height = 399;
             splitLayout.ResumeLayout(true);

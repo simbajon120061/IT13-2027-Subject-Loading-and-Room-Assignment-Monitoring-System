@@ -78,6 +78,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             this.pageLayout.BackColor = this.BackColor;
             this.pageLayout.ColumnCount = 1;
+            this.pageLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.pageLayout.Controls.Add(this.splitLayout, 0, 0);
             this.pageLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pageLayout.Location = new System.Drawing.Point(0, 0);
@@ -96,7 +97,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.splitLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 32F));
             this.splitLayout.Controls.Add(this.listCard, 0, 0);
             this.splitLayout.Controls.Add(this.detailCard, 1, 0);
-            this.splitLayout.Dock = System.Windows.Forms.DockStyle.Top;
+            this.splitLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitLayout.Location = new System.Drawing.Point(0, 0);
             this.splitLayout.Margin = new System.Windows.Forms.Padding(0);
             this.splitLayout.Name = "splitLayout";
@@ -122,6 +123,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // listLayout
             // 
             this.listLayout.ColumnCount = 1;
+            this.listLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.listLayout.Controls.Add(this.toolbarCard, 0, 0);
             this.listLayout.Controls.Add(this.grid, 0, 1);
             this.listLayout.Dock = System.Windows.Forms.DockStyle.Fill;

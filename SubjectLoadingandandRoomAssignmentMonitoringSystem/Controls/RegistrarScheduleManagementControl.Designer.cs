@@ -447,24 +447,32 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             selector.BackColor = Color.FromArgb(241, 244, 243);
             selector.BorderColor = Color.FromArgb(160, 184, 179);
             selector.CornerRadius = 15;
-            selector.Dock = DockStyle.Fill;
-            selector.Margin = new Padding(2, 4, 2, 4);
-            selector.Padding = new Padding(2, 1, 2, 1);
+            selector.Anchor = AnchorStyles.Left;
+            selector.Size = new Size(198, 40);
+            selector.Margin = new Padding(12, 0, 0, 0);
+            selector.Padding = new Padding(3);
 
-            var buttons = new FlowLayoutPanel();
+            var buttons = new TableLayoutPanel();
             buttons.BackColor = selector.BackColor;
             buttons.Dock = DockStyle.Fill;
-            buttons.FlowDirection = FlowDirection.LeftToRight;
+            buttons.ColumnCount = 2;
+            buttons.RowCount = 1;
+            buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            buttons.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             buttons.Margin = Padding.Empty;
-            buttons.Padding = new Padding(3, 3, 3, 0);
-            buttons.WrapContents = false;
-            buttons.Controls.Add(this.btnWeekly);
-            buttons.Controls.Add(this.btnMaster);
+            buttons.Padding = Padding.Empty;
+            buttons.Controls.Add(this.btnWeekly, 0, 0);
+            buttons.Controls.Add(this.btnMaster, 1, 0);
             selector.Controls.Add(buttons);
 
             this.StyleModeButton(this.btnWeekly, "Weekly Grid", true);
             this.btnWeekly.Name = "btnWeekly";
             this.StyleModeButton(this.btnMaster, "Master List", false);
+            this.btnWeekly.Dock = DockStyle.Fill;
+            this.btnMaster.Dock = DockStyle.Fill;
+            this.btnWeekly.Margin = new Padding(0, 0, 2, 0);
+            this.btnMaster.Margin = new Padding(2, 0, 0, 0);
             this.btnMaster.Name = "btnMaster";
             return selector;
         }

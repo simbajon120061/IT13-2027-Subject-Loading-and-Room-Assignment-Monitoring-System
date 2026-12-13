@@ -40,6 +40,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             columnHeader.Controls.Add(CreateHeaderLabel("Request Type"), 1, 0);
             columnHeader.Controls.Add(CreateHeaderLabel("Details & Reason"), 2, 0);
             columnHeader.Controls.Add(CreateHeaderLabel("Decision", ContentAlignment.MiddleCenter), 3, 0);
+            columnHeader.ColumnStyles[3].SizeType = SizeType.Absolute;
+            columnHeader.ColumnStyles[3].Width = 164F;
             reportLayout.Controls.Add(CreateReportCard("Faculty Loading Report",
                 "Units, contact hours, and overload breakdown per faculty."), 0, 0);
             reportLayout.Controls.Add(CreateReportCard("Room Utilization Report",
@@ -66,8 +68,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void ResizeContentCards()
         {
             int width = Math.Max(0, pageLayout.ClientSize.Width);
-            queueCard.SetBounds(0, 0, width, 216);
-            reportLayout.SetBounds(0, 240, width, 160);
+            int queueHeight = Math.Max(216, pageLayout.ClientSize.Height - 184);
+            queueCard.SetBounds(0, 0, width, queueHeight);
+            reportLayout.SetBounds(0, queueHeight + 24, width, 160);
         }
 
         private void RegistrarRequestsApprovalsControl_Load(object sender, EventArgs e)
@@ -218,7 +221,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cells.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 21F));
             cells.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18F));
             cells.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
-            cells.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15F));
+            cells.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 164F));
             cells.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             var facultyLabel = new Label

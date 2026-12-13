@@ -44,7 +44,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 UpdateWorkflow(schedules, loadedFaculty, faculty.Count, rooms.Count, conflictCount);
                 BindRequests(changeRequests, overloadRequests);
                 BindRooms(rooms, schedules);
-                btnPublishSchedules.Enabled = schedules.Count > 0 && conflictCount == 0;
             }
             catch (Exception ex)
             {
