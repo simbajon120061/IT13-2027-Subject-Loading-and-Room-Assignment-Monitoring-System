@@ -24,10 +24,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
         public LoginForm()
         {
             InitializeComponent();
-            AcceptButton = btnLogin;            // Enter key signs in
+            AcceptButton = btnLogin;
             txtPassword.UseSystemPasswordChar = true;
             lblError.Text = "";
-
+            ApplyRoundedRegion(card, 16);
+            ApplyRoundedRegion(btnLogin, 8);
+            ApplyRoundedRegion(brandMark, 14);
+            lblEmailIcon.BringToFront();
+            lblPasswordIcon.BringToFront();
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
@@ -58,16 +62,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             }
         }
 
-        private void btnLogin_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void lblQuote1_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void cbShowHide_CheckedChanged(object sender, EventArgs e)
         {
             txtPassword.UseSystemPasswordChar = !cbShowHide.Checked;
@@ -75,11 +69,52 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
 
         private void card_Paint(object sender, PaintEventArgs e)
         {
-            using (var pen = new Pen(Color.FromArgb(54, 155, 151), 1.5f))
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var pen = new Pen(Color.FromArgb(210, 222, 218), 1F))
+            using (var path = RoundedPath(new Rectangle(0, 0, card.Width - 1, card.Height - 1), 16))
             {
-                pen.DashStyle = DashStyle.Dot;
-                e.Graphics.DrawRectangle(pen, 1, 1, card.Width - 3, card.Height - 3);
+                e.Graphics.DrawPath(pen, path);
             }
+        }
+
+        private void card_Resize(object sender, EventArgs e)
+        {
+            ApplyRoundedRegion(card, 16);
+            card.Invalidate();
+        }
+
+        private void brandPanel_Paint(object sender, PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var wash = new SolidBrush(Color.FromArgb(20, 255, 255, 255)))
+            {
+                e.Graphics.FillEllipse(wash, 250, -90, 260, 260);
+                e.Graphics.FillEllipse(wash, -145, 405, 310, 310);
+            }
+            using (var line = new Pen(Color.FromArgb(65, 211, 234, 228), 1F))
+                e.Graphics.DrawLine(line, 43, 356, 325, 356);
+        }
+
+        private static void ApplyRoundedRegion(Control control, int radius)
+        {
+            if (control == null || control.Width < 2 || control.Height < 2) return;
+            using (var path = RoundedPath(new Rectangle(0, 0, control.Width, control.Height), radius))
+            {
+                if (control.Region != null) control.Region.Dispose();
+                control.Region = new Region(path);
+            }
+        }
+
+        private static GraphicsPath RoundedPath(Rectangle bounds, int radius)
+        {
+            int diameter = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
+            var path = new GraphicsPath();
+            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
     }
