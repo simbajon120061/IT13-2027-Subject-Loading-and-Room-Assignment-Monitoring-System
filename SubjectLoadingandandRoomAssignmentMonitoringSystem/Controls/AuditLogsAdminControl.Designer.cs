@@ -13,7 +13,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private ComboBox cboModule;
         private Button export;
         private Label note;
-        private DataGridViewTextBoxColumn colTimestamp, colActor, colModule, colDetails, colOutcome;
 
         private void InitializeComponent()
         {

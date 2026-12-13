@@ -2,7 +2,6 @@ using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data.SqlClient;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
@@ -326,22 +325,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             using (var dialog = new SaveFileDialog
             {
-                Filter = "SQL Server backup (*.bak)|*.bak",
-                FileName = "SubjectLoadingDB_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".bak",
+                Filter = "MySQL backup (*.sql)|*.sql",
+                FileName = "SubjectLoadingDB_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".sql",
                 AddExtension = true,
-                DefaultExt = "bak"
+                DefaultExt = "sql"
             })
             {
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
                 try
                 {
-                    using (var connection = DbConnectionFactory.Default.CreateConnection())
-                    using (var command = new SqlCommand("BACKUP DATABASE [SubjectLoadingDB] TO DISK = @path WITH INIT", connection))
-                    {
-                        command.Parameters.AddWithValue("@path", dialog.FileName);
-                        connection.Open();
-                        command.ExecuteNonQuery();
-                    }
+                    DatabaseBackup.Create(DbConnectionFactory.Default, dialog.FileName);
                     string timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
                     settingsStore.Save(new Dictionary<string, string>
                     {

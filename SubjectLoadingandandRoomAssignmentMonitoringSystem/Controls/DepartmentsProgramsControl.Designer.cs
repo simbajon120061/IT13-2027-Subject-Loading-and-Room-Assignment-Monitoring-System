@@ -11,7 +11,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private ListBox departmentList;
         private Label deptHeading, departmentSub, rightTitle, programsSub, statusMessage;
         private DataGridView programGrid;
-        private DataGridViewTextBoxColumn colCode, colTitle, colSections, colStatus;
         private DataGridViewButtonColumn colActions;
         private Button addDepartment, editDepartment, refresh, manageCatalog;
 
