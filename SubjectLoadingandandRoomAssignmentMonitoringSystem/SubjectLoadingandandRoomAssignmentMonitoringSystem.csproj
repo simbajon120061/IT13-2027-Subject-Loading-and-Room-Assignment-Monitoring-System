@@ -308,6 +308,7 @@
     <Compile Include="Models\Enums.cs" />
     <Compile Include="Models\AcademicTerm.cs" />
     <Compile Include="Models\AcademicProgram.cs" />
+    <Compile Include="Models\AcademicMajor.cs" />
     <Compile Include="Models\AuditLog.cs" />
     <Compile Include="Models\FacultyLoad.cs" />
     <Compile Include="Models\Subject.cs" />

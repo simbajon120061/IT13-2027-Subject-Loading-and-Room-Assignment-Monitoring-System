@@ -330,9 +330,68 @@ public sealed partial class DepartmentsProgramsControl : UserControl
                 var save = new Button { Text = "Save", Bounds = new Rectangle(172, 196, 80, 32) }; var cancel = new Button { Text = "Cancel", Bounds = new Rectangle(260, 196, 80, 32), DialogResult = DialogResult.Cancel };
                 save.Click += (s, e) => { if (string.IsNullOrWhiteSpace(code.Text) || string.IsNullOrWhiteSpace(name.Text)) { MessageBox.Show("Enter a program code and name.", "Programs"); return; } dialog.DialogResult = DialogResult.OK; };
                 dialog.Controls.Add(save); dialog.Controls.Add(cancel); dialog.AcceptButton = save; dialog.CancelButton = cancel;
+                if (existing != null)
+                {
+                    var majors = new Button { Text = "Manage Majors / Specializations", Bounds = new Rectangle(20, 196, 145, 32) };
+                    majors.Click += (s, e) => { using (var majorDialog = new MajorManagementDialog(existing)) majorDialog.ShowDialog(dialog); };
+                    dialog.Controls.Add(majors);
+                }
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
                 try { new AcademicProgramRepository(DbConnectionFactory.Default).Save(new AcademicProgram { ProgramId = existing == null ? 0 : existing.ProgramId, DepartmentId = selected.Department.DepartmentId, Code = code.Text, Name = name.Text, IsActive = active.Checked }); BindSelectedDepartment(); }
                 catch (Exception ex) { MessageBox.Show("Unable to save the program.\n\n" + ex.Message, "Programs", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            }
+        }
+
+        private sealed class MajorManagementDialog : Form
+        {
+            private readonly AcademicProgram program;
+            private readonly AcademicMajorRepository repository = new AcademicMajorRepository(DbConnectionFactory.Default);
+            private readonly DataGridView grid = new DataGridView();
+
+            public MajorManagementDialog(AcademicProgram program)
+            {
+                this.program = program;
+                Text = "Majors / Specializations — " + program.Code;
+                StartPosition = FormStartPosition.CenterParent;
+                ClientSize = new Size(640, 390);
+                MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
+                var explanation = new Label { Text = "Majors are optional. Archive a major instead of deleting it when it may be referenced by student records.", Dock = DockStyle.Top, Height = 42, Padding = new Padding(14, 12, 14, 0), AutoEllipsis = true };
+                var add = new Button { Text = "+ Add Major", Dock = DockStyle.Top, Height = 38 };
+                add.Click += (s, e) => EditMajor(null);
+                grid.Dock = DockStyle.Fill; grid.ReadOnly = true; grid.AllowUserToAddRows = false; grid.RowHeadersVisible = false; grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect; grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                grid.Columns.Add("Code", "Code"); grid.Columns.Add("Name", "Major / Specialization"); grid.Columns.Add("Status", "Status");
+                grid.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) EditMajor(grid.Rows[e.RowIndex].Tag as AcademicMajor); };
+                Controls.Add(grid); Controls.Add(add); Controls.Add(explanation);
+                LoadMajors();
+            }
+
+            private void LoadMajors()
+            {
+                grid.Rows.Clear();
+                foreach (AcademicMajor major in repository.GetByProgram(program.ProgramId))
+                { int row = grid.Rows.Add(major.Code, major.Name, major.StatusText); grid.Rows[row].Tag = major; }
+            }
+
+            private void EditMajor(AcademicMajor existing)
+            {
+                using (var dialog = new Form { Text = existing == null ? "Add Major / Specialization" : "Edit Major / Specialization", StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog, ClientSize = new Size(360, 220), MinimizeBox = false, MaximizeBox = false })
+                {
+                    var code = new TextBox { Bounds = new Rectangle(145, 24, 195, 28), MaxLength = 20, Text = existing == null ? "" : existing.Code };
+                    var parent = new ComboBox { Bounds = new Rectangle(145, 70, 195, 28), DropDownStyle = ComboBoxStyle.DropDownList };
+                    var name = new TextBox { Bounds = new Rectangle(145, 116, 195, 28), MaxLength = 120, Text = existing == null ? "" : existing.Name };
+                    var active = new CheckBox { Text = "Active", Bounds = new Rectangle(145, 150, 100, 24), Checked = existing == null || existing.IsActive };
+                    List<AcademicProgram> allPrograms = new AcademicProgramRepository(DbConnectionFactory.Default).GetAll();
+                    parent.DataSource = allPrograms; parent.DisplayMember = "Name"; parent.ValueMember = "ProgramId"; parent.SelectedValue = existing == null ? program.ProgramId : existing.ProgramId;
+                    dialog.Controls.Add(new Label { Text = "Major code", Location = new Point(18, 30), AutoSize = true }); dialog.Controls.Add(code);
+                    dialog.Controls.Add(new Label { Text = "Parent program", Location = new Point(18, 76), AutoSize = true }); dialog.Controls.Add(parent);
+                    dialog.Controls.Add(new Label { Text = "Major name", Location = new Point(18, 122), AutoSize = true }); dialog.Controls.Add(name); dialog.Controls.Add(active);
+                    var save = new Button { Text = "Save", Bounds = new Rectangle(172, 182, 80, 32) }; var cancel = new Button { Text = "Cancel", Bounds = new Rectangle(260, 182, 80, 32), DialogResult = DialogResult.Cancel };
+                    save.Click += (s, e) => { if (string.IsNullOrWhiteSpace(code.Text) || string.IsNullOrWhiteSpace(name.Text)) { MessageBox.Show("Enter both a major code and name.", "Majors"); return; } dialog.DialogResult = DialogResult.OK; };
+                    dialog.Controls.Add(save); dialog.Controls.Add(cancel); dialog.AcceptButton = save; dialog.CancelButton = cancel;
+                    if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                    try { repository.Save(new AcademicMajor { MajorId = existing == null ? 0 : existing.MajorId, ProgramId = Convert.ToInt32(parent.SelectedValue), Code = code.Text, Name = name.Text, IsActive = active.Checked }); LoadMajors(); }
+                    catch (Exception ex) { MessageBox.Show("Unable to save major.\n\n" + ex.Message, "Majors", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+                }
             }
         }
 
