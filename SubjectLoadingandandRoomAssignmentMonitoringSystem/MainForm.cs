@@ -642,7 +642,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                     case "Rooms": adminPageTitle.Text = facultyShell ? "Rooms: Assignments & Availability" : "Room Management"; break;
                     case "Room Assignments": adminPageTitle.Text = "Rooms: Assignments & Availability"; break;
                     case "Room Availability": adminPageTitle.Text = "Rooms: Assignments & Availability"; break;
-                    case "Schedule Change Request": adminPageTitle.Text = "Schedule Change & Overload Requests"; break;
+                    case "Schedule Change Request": adminPageTitle.Text = "Schedule Change Request"; break;
                     case "Overload Request": adminPageTitle.Text = "Overload Request"; break;
                     case "Notifications": adminPageTitle.Text = "Notifications & My Profile"; break;
                     case "My Profile": adminPageTitle.Text = "My Profile"; break;

@@ -472,9 +472,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
             formLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            var formTitle = TextLabel("Submit New Request", 11F, true);
+            var formTitle = TextLabel("Schedule Change Request", 11F, true);
             formTitle.Dock = DockStyle.Fill; formTitle.TextAlign = ContentAlignment.MiddleLeft;
-            var formSubtitle = TextLabel("Faculty cannot edit official schedules directly; submit a request for Registrar review.", 8.5F);
+            var formSubtitle = TextLabel("Submit requests for changes in class schedules.", 8.5F);
             formSubtitle.Dock = DockStyle.Fill; formSubtitle.ForeColor = Color.FromArgb(83, 98, 95); formSubtitle.TextAlign = ContentAlignment.TopLeft;
             var formDivider = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(193, 207, 203), Margin = new Padding(0, 0, 0, 8) };
             var formBody = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = Padding.Empty, Padding = new Padding(0, 10, 0, 0) };
@@ -609,9 +609,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             formLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
             formLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            var formTitle = TextLabel("Request Additional Teaching Units", 11F, true);
+            var formTitle = TextLabel("Overload Request", 11F, true);
             formTitle.Dock = DockStyle.Fill; formTitle.TextAlign = ContentAlignment.MiddleLeft;
-            var formSubtitle = TextLabel("Current load and unit caps are reviewed by the Registrar before additional teaching is approved.", 8.5F);
+            var formSubtitle = TextLabel("Submit a request for an additional teaching load, if applicable.", 8.5F);
             formSubtitle.Dock = DockStyle.Fill; formSubtitle.ForeColor = Color.FromArgb(83, 98, 95); formSubtitle.TextAlign = ContentAlignment.TopLeft;
             var formDivider = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(193, 207, 203), Margin = new Padding(0, 0, 0, 8) };
             var formBody = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = Padding.Empty, Padding = new Padding(0, 10, 0, 0) };
