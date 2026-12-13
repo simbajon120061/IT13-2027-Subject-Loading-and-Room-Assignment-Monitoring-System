@@ -1,5 +1,6 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -289,6 +290,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 }
                 else if (row.IsOverload) facultyLoadRepository.SetOverloadStatus(row.FacultyId, status);
                 else requestRepository.SetStatus(row.RequestId, status);
+                if (row.IsOverload)
+                {
+                    User user = Session.CurrentUser;
+                    new AuditLogRepository(DbConnectionFactory.Default).Write(user == null ? (int?)null : user.UserId,
+                        user == null ? "System" : user.FullName + " (" + user.RoleName + ")", "Overload Management",
+                        status + " overload authorization for " + row.Faculty + ".", "Success");
+                }
                 RefreshData();
             }
             catch (Exception ex)
