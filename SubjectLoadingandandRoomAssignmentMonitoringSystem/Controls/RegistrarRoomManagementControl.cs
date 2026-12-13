@@ -16,6 +16,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private List<RoomRecord> rooms = new List<RoomRecord>();
         private List<Schedule> schedules = new List<Schedule>();
         private bool loading;
+        private readonly ComboBox scheduleViewFilter = new ComboBox();
         private const string SearchHint = "Search room code or building...";
 
         public RegistrarRoomManagementControl()
@@ -25,9 +26,28 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             search.Leave += SearchLeave;
             search.TextChanged += (sender, e) => ApplyFilters();
             filter.SelectedIndexChanged += (sender, e) => ApplyFilters();
+            ConfigureScheduleViewFilter();
             btnAddRoom.Click += (sender, e) => AddRoom();
             grid.CellPainting += PaintMatrixCell;
             Load += (sender, e) => LoadData();
+        }
+
+        private void ConfigureScheduleViewFilter()
+        {
+            scheduleViewFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            scheduleViewFilter.Font = new Font("Segoe UI", 9F);
+            scheduleViewFilter.Dock = DockStyle.Fill;
+            scheduleViewFilter.Items.AddRange(new object[] { "Weekly overview", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
+            scheduleViewFilter.SelectedIndex = 0;
+            scheduleViewFilter.SelectedIndexChanged += (sender, e) => ApplyFilters();
+            toolbarLayout.ColumnCount = 5;
+            toolbarLayout.ColumnStyles[2].SizeType = SizeType.Absolute;
+            toolbarLayout.ColumnStyles[2].Width = 150F;
+            toolbarLayout.ColumnStyles[3].SizeType = SizeType.Percent;
+            toolbarLayout.ColumnStyles[3].Width = 100F;
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            toolbarLayout.SetCellPosition(btnAddRoom, new TableLayoutPanelCellPosition(4, 0));
+            toolbarLayout.Controls.Add(scheduleViewFilter, 2, 0);
         }
 
         private void LoadData()
@@ -112,8 +132,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             Schedule assigned = schedules.FirstOrDefault(schedule =>
                 string.Equals(schedule.Room, room.Name, StringComparison.OrdinalIgnoreCase) &&
-                IsScheduledMonday(schedule) && schedule.StartTime < end && schedule.EndTime > start);
+                MatchesScheduleView(schedule) && schedule.StartTime < end && schedule.EndTime > start);
             return assigned == null ? "" : (assigned.SubjectCode ?? "Class");
+        }
+
+        private bool MatchesScheduleView(Schedule schedule)
+        {
+            string selected = Convert.ToString(scheduleViewFilter.SelectedItem);
+            return selected == "Weekly overview" || schedule.DayTokens().Any(day =>
+                day.StartsWith(selected.Substring(0, 3), StringComparison.OrdinalIgnoreCase));
         }
 
         private static bool IsScheduledMonday(Schedule schedule)

@@ -19,12 +19,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private bool loading;
         private Schedule selectedSchedule;
         private HashSet<int> conflictingScheduleIds = new HashSet<int>();
+        private readonly ComboBox scheduleViewFilter = new ComboBox();
 
         public RegistrarScheduleManagementControl()
         {
             InitializeComponent();
 
             this.toolbarLayout.Controls.Add(this.CreateViewSelector(), 1, 0);
+            ConfigureScheduleViewFilter();
             this.timetableLayout.Controls.Add(this.CreateTimetableHeader(), 0, 0);
             this.StyleToolbarButton(this.btnCheckConflicts, "☷  Run Conflict Check", false);
             this.StyleToolbarButton(this.btnPublish, "↑  Publish Schedule", true);
@@ -54,6 +56,25 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             CenterSectionPicker();
 
             Load += RegistrarScheduleManagementControl_Load;
+        }
+
+        private void ConfigureScheduleViewFilter()
+        {
+            scheduleViewFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            scheduleViewFilter.Dock = DockStyle.Fill;
+            scheduleViewFilter.Font = new Font("Segoe UI", 8.5F);
+            scheduleViewFilter.Items.AddRange(new object[] { "Weekly view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
+            scheduleViewFilter.SelectedIndex = 0;
+            scheduleViewFilter.SelectedIndexChanged += (sender, e) => { if (!loading) RefreshPage(); };
+            toolbarLayout.ColumnCount = 6;
+            toolbarLayout.ColumnStyles[2].SizeType = SizeType.Absolute;
+            toolbarLayout.ColumnStyles[2].Width = 130F;
+            toolbarLayout.ColumnStyles[3].SizeType = SizeType.Percent;
+            toolbarLayout.ColumnStyles[3].Width = 100F;
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 164F));
+            toolbarLayout.SetCellPosition(btnCheckConflicts, new TableLayoutPanelCellPosition(4, 0));
+            toolbarLayout.SetCellPosition(btnPublish, new TableLayoutPanelCellPosition(5, 0));
+            toolbarLayout.Controls.Add(scheduleViewFilter, 2, 0);
         }
 
         private void RegistrarScheduleManagementControl_Load(object sender, EventArgs e)
@@ -150,6 +171,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             string section = choice == null ? "" : choice.Section;
             List<Schedule> sectionSchedules = allSchedules
                 .Where(schedule => string.Equals(schedule.Section, section, StringComparison.OrdinalIgnoreCase))
+                .Where(MatchesScheduleView)
                 .OrderBy(schedule => schedule.StartTime)
                 .ThenBy(schedule => schedule.SubjectCode)
                 .ToList();
@@ -185,6 +207,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnPublish.BackColor = btnPublish.Enabled ? Color.FromArgb(0, 75, 69) : Color.FromArgb(151, 174, 171);
             masterList.Visible = masterMode;
             if (weeklyGrid != null) weeklyGrid.Visible = !masterMode;
+        }
+
+        private bool MatchesScheduleView(Schedule schedule)
+        {
+            string selected = Convert.ToString(scheduleViewFilter.SelectedItem);
+            return selected == "Weekly view" || schedule.DayTokens().Any(day =>
+                day.StartsWith(selected.Substring(0, 3), StringComparison.OrdinalIgnoreCase));
         }
 
         private string SectionTitleSuffix()

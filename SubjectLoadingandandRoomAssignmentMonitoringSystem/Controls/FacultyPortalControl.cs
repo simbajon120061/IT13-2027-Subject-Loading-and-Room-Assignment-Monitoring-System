@@ -31,6 +31,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private int currentUnits;
         private int loadProgressPercent;
         private bool loaded;
+        private ComboBox scheduleViewFilter;
+        private ComboBox roomAssignmentViewFilter;
 
         public FacultyPortalControl() : this("Dashboard", null) { }
 
@@ -46,6 +48,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             BuildSchedule();
             BuildRoomAssignments();
             BuildRoomAvailability();
+            AddScheduleAndRoomViewFilters();
             BuildChangeRequest();
             BuildOverloadRequest();
             BuildNotifications();
@@ -80,6 +83,39 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 cboAvailabilityDay.SelectedIndexChanged += (sender, args) => BindAvailability();
                 cboAvailabilityType.SelectedIndexChanged += (sender, args) => BindAvailability();
             }
+        }
+
+        private void AddScheduleAndRoomViewFilters()
+        {
+            scheduleViewFilter = CreateScheduleViewFilter();
+            scheduleViewFilter.SelectedIndexChanged += (sender, e) =>
+            {
+                if (loaded) BindSchedule(subjects.GroupBy(item => item.SubjectId).ToDictionary(group => group.Key, group => group.First().Units));
+            };
+            AddViewFilter(tabSchedule, scheduleViewFilter, "Schedule view");
+
+            roomAssignmentViewFilter = CreateScheduleViewFilter();
+            roomAssignmentViewFilter.SelectedIndexChanged += (sender, e) => { if (loaded) BindRoomAssignments(); };
+            AddViewFilter(tabRoomAssignments, roomAssignmentViewFilter, "Room assignment view");
+        }
+
+        private static ComboBox CreateScheduleViewFilter()
+        {
+            var filter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 155, Font = new Font("Segoe UI", 8.5F) };
+            filter.Items.AddRange(new object[] { "Weekly view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
+            filter.SelectedIndex = 0;
+            return filter;
+        }
+
+        private static void AddViewFilter(TabPage page, ComboBox filter, string label)
+        {
+            var bar = new Panel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(12, 8, 12, 4), BackColor = Color.FromArgb(247, 249, 247) };
+            var caption = new Label { Text = label, AutoSize = true, Location = new Point(0, 11), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold), ForeColor = Color.FromArgb(45, 57, 54) };
+            filter.Location = new Point(118, 6);
+            bar.Controls.Add(caption);
+            bar.Controls.Add(filter);
+            page.Controls.Add(bar);
+            bar.BringToFront();
         }
 
         private void SelectPage(string name)
@@ -293,7 +329,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblScheduleCalendarTitle.Text = "Weekly Teaching Calendar — " + (faculty == null ? "Faculty" : faculty.FullName);
             lblScheduleUnits.Text = currentUnits + " Units · " + facultySchedules.Sum(item => GetWeeklyHours(item, unitsBySubject)) + " Weekly Hours";
             gridSchedule.Rows.Clear();
-            var timeRows = facultySchedules.GroupBy(item => FormatClock(item.StartTime) + "–" + FormatClock(item.EndTime))
+            var visibleSchedules = facultySchedules.Where(MatchesScheduleView).ToList();
+            var timeRows = visibleSchedules.GroupBy(item => FormatClock(item.StartTime) + "–" + FormatClock(item.EndTime))
                 .OrderBy(group => group.Min(item => item.StartTime));
             foreach (var group in timeRows)
             {
@@ -368,7 +405,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             roomCards.Controls.Clear();
             int availableWidth = Math.Max(640, ClientSize.Width - SystemInformation.VerticalScrollBarWidth);
             int width = Math.Max(300, (availableWidth - 32) / 2);
-            foreach (var group in facultySchedules.Where(item => !string.IsNullOrWhiteSpace(item.Room))
+            foreach (var group in facultySchedules.Where(item => !string.IsNullOrWhiteSpace(item.Room) && MatchesRoomAssignmentView(item))
                 .GroupBy(item => item.Room, StringComparer.OrdinalIgnoreCase).OrderBy(group => group.Key))
             {
                 RoomRecord room = rooms.FirstOrDefault(roomRow => string.Equals(roomRow.Name, group.Key, StringComparison.OrdinalIgnoreCase));
@@ -392,6 +429,23 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 roomCards.Controls.Add(CreateRoomAssignmentCard(group.Key, room, assignmentDetails, width));
             }
             if (roomCards.Controls.Count == 0) roomCards.Controls.Add(EmptyMessage("No room assignments have been published for your classes."));
+        }
+
+        private bool MatchesScheduleView(Schedule schedule)
+        {
+            return MatchesSelectedDay(schedule, scheduleViewFilter);
+        }
+
+        private bool MatchesRoomAssignmentView(Schedule schedule)
+        {
+            return MatchesSelectedDay(schedule, roomAssignmentViewFilter);
+        }
+
+        private static bool MatchesSelectedDay(Schedule schedule, ComboBox filter)
+        {
+            string selected = filter == null ? "Weekly view" : Convert.ToString(filter.SelectedItem);
+            return selected == "Weekly view" || schedule.DayTokens().Any(day =>
+                day.StartsWith(selected.Substring(0, 3), StringComparison.OrdinalIgnoreCase));
         }
 
         private RoundedPanel CreateRoomAssignmentCard(string roomName, RoomRecord room, string assignmentDetails, int width,
