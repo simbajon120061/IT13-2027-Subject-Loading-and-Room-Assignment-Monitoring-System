@@ -890,9 +890,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             contactLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
             contactLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
             contactLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            var contactTitle = TextLabel("Contact & Consultation Preferences", 11F, true);
+            var contactTitle = TextLabel("My Profile", 11F, true);
             contactTitle.Dock = DockStyle.Fill; contactTitle.TextAlign = ContentAlignment.MiddleLeft; contactTitle.UseMnemonic = false;
-            var contactSubtitle = TextLabel("Department and unit caps are managed by the System Admin.", 8.5F);
+            var contactSubtitle = TextLabel("View and update permitted personal information.", 8.5F);
             contactSubtitle.Dock = DockStyle.Fill; contactSubtitle.ForeColor = Color.FromArgb(83, 98, 95); contactSubtitle.TextAlign = ContentAlignment.TopLeft;
             var contactDivider = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(193, 207, 203), Margin = new Padding(0, 0, 0, 8) };
             var contactBody = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = Padding.Empty, Padding = new Padding(0, 12, 0, 0) };
