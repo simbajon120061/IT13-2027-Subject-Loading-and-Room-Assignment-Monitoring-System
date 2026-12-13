@@ -165,10 +165,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             candidate.StartTime = startTime;
             candidate.EndTime = endTime;
             candidate.Room = room;
+            RoomRepository rooms = new RoomRepository(factory);
+            rooms.EnsureRoom(room);
+            new ScheduleConflictChecker().ValidateRoomCapacity(candidate, rooms.GetAll());
             List<Schedule> conflicts = FindConflicts(candidate, scheduleId);
             if (conflicts.Count > 0)
                 throw new InvalidOperationException("This assignment conflicts with another class under the current Admin conflict settings.");
-            new RoomRepository(factory).EnsureRoom(room);
             const string status = "Draft";
             using (var connection = factory.CreateConnection())
             using (var command = new MySqlCommand(@"UPDATE Schedules SET Days = @days, StartTime = @start,
