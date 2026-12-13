@@ -155,7 +155,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 var overloadRequestRepository = new FacultyOverloadRequestRepository(factory);
                 var loadRepository = new FacultyLoadRepository(factory);
                 allSchedules = scheduleRepository.GetAll();
-                facultySchedules = allSchedules.Where(item => item.FacultyId == faculty.UserId).ToList();
+                // Faculty receive their official load only after the Registrar has
+                // completed validation and published the schedule for the term.
+                // Draft and conflict records remain available to Registrar workflows
+                // but are not exposed as finalized faculty assignments.
+                facultySchedules = allSchedules.Where(item => item.FacultyId == faculty.UserId &&
+                    string.Equals(item.Status, "Published", StringComparison.OrdinalIgnoreCase)).ToList();
                 subjects = subjectRepository.Search("", "", "", "");
                 rooms = roomRepository.GetAll().Where(item => item.IsActive).ToList();
                 cboAvailabilityType.Items.Clear();
