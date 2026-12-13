@@ -26,6 +26,20 @@ BEGIN
 END;
 GO
 
+IF OBJECT_ID(N'dbo.Programs', N'U') IS NULL
+BEGIN
+	CREATE TABLE dbo.Programs
+	(
+		ProgramId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Programs PRIMARY KEY,
+		DepartmentId INT NOT NULL,
+		Code NVARCHAR(20) NOT NULL CONSTRAINT UQ_Programs_Code UNIQUE,
+		Name NVARCHAR(120) NOT NULL,
+		IsActive BIT NOT NULL CONSTRAINT DF_Programs_IsActive DEFAULT 1,
+		CONSTRAINT FK_Programs_Departments FOREIGN KEY (DepartmentId) REFERENCES dbo.Departments(DepartmentId)
+	);
+END;
+GO
+
 IF OBJECT_ID(N'dbo.AcademicSections', N'U') IS NULL
 BEGIN
 	CREATE TABLE dbo.AcademicSections
@@ -73,6 +87,21 @@ BEGIN
 		CONSTRAINT FK_Users_Roles FOREIGN KEY (RoleId) REFERENCES dbo.Roles(RoleId),
 		CONSTRAINT FK_Users_Departments FOREIGN KEY (DepartmentId) REFERENCES dbo.Departments(DepartmentId),
 		CONSTRAINT CK_Users_Status CHECK (Status IN (N'Active', N'Inactive', N'Locked'))
+	);
+END;
+GO
+
+IF OBJECT_ID(N'dbo.AuditLogs', N'U') IS NULL
+BEGIN
+	CREATE TABLE dbo.AuditLogs
+	(
+		AuditLogId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_AuditLogs PRIMARY KEY,
+		ActorUserId INT NULL,
+		Actor NVARCHAR(150) NOT NULL,
+		Module NVARCHAR(80) NOT NULL,
+		Details NVARCHAR(1000) NOT NULL,
+		Outcome NVARCHAR(30) NOT NULL,
+		LoggedAt DATETIME NOT NULL CONSTRAINT DF_AuditLogs_LoggedAt DEFAULT GETDATE()
 	);
 END;
 GO
@@ -149,6 +178,24 @@ BEGIN
 		CONSTRAINT FK_Schedules_AcademicTerms FOREIGN KEY (AcademicTermId) REFERENCES dbo.AcademicTerms(AcademicTermId),
 		CONSTRAINT CK_Schedules_TimeRange CHECK (EndTime > StartTime),
 		CONSTRAINT CK_Schedules_Enrollment CHECK (ExpectedEnrollment >= 0)
+	);
+END;
+GO
+
+IF OBJECT_ID(N'dbo.SubjectOfferings', N'U') IS NULL
+BEGIN
+	CREATE TABLE dbo.SubjectOfferings
+	(
+		SubjectOfferingId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_SubjectOfferings PRIMARY KEY,
+		SubjectId INT NOT NULL,
+		AcademicTermId INT NOT NULL,
+		ProgramId INT NOT NULL,
+		YearLevel NVARCHAR(30) NOT NULL,
+		Sections NVARCHAR(400) NOT NULL CONSTRAINT DF_SubjectOfferings_Sections DEFAULT N'',
+		Status NVARCHAR(20) NOT NULL CONSTRAINT DF_SubjectOfferings_Status DEFAULT N'Active',
+		CONSTRAINT FK_SubjectOfferings_Subjects FOREIGN KEY (SubjectId) REFERENCES dbo.Subjects(SubjectId),
+		CONSTRAINT FK_SubjectOfferings_AcademicTerms FOREIGN KEY (AcademicTermId) REFERENCES dbo.AcademicTerms(AcademicTermId),
+		CONSTRAINT FK_SubjectOfferings_Programs FOREIGN KEY (ProgramId) REFERENCES dbo.Programs(ProgramId)
 	);
 END;
 GO

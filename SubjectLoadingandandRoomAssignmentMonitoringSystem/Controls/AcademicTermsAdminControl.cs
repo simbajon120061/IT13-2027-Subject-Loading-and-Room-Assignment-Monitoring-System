@@ -13,6 +13,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
 public sealed partial class AcademicTermsAdminControl : UserControl
     {
+        private int editingTermId;
         public AcademicTermsAdminControl()
         {
             InitializeComponent();
@@ -21,9 +22,13 @@ public sealed partial class AcademicTermsAdminControl : UserControl
             {
                 if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && grid.Columns[e.ColumnIndex].Name == "Action")
                 {
-                    LoadTerm();
-                    error.Text = "Current academic term loaded for editing.";
-                    error.ForeColor = AdminPageStyle.Teal;
+                    if (e.RowIndex < grid.Rows.Count)
+                    {
+                        editingTermId = Convert.ToInt32(grid.Rows[e.RowIndex].Tag);
+                        LoadSelectedTerm();
+                        error.Text = "Academic term loaded for editing.";
+                        error.ForeColor = AdminPageStyle.Teal;
+                    }
                 }
             };
             Resize += (s, e) => LayoutCards();
@@ -76,20 +81,16 @@ public sealed partial class AcademicTermsAdminControl : UserControl
         {
             try
             {
-                var settings = new SystemSettingsStore(DbConnectionFactory.Default);
-                Dictionary<string, string> values = settings.GetAll();
-                string current = Get(values, "CurrentTerm", "1st Sem 2026-2027");
-                string sem = current.StartsWith("2nd", StringComparison.OrdinalIgnoreCase) ? "2nd Sem" : "1st Sem";
-                cboSemester.SelectedItem = sem;
-                string year = current.IndexOf(' ') >= 0 ? current.Substring(current.LastIndexOf(' ') + 1) : "2026-2027";
-                academicYear.Text = year;
-                DateTime start, end;
-                if (DateTime.TryParse(Get(values, "TermStart", "2026-08-10"), out start)) startDate.Value = start;
-                if (DateTime.TryParse(Get(values, "TermEnd", "2026-12-18"), out end)) endDate.Value = end;
+                var terms = new AcademicTermRepository(DbConnectionFactory.Default).GetAll();
                 grid.Rows.Clear();
-                grid.Rows.Add(year, sem == "1st Sem" ? "1st Semester" : "2nd Semester",
-                    startDate.Value.ToString("MMM dd, yyyy") + " – " + endDate.Value.ToString("MMM dd, yyyy"),
-                    Get(values, "TermStatus", "Active"), "Configure");
+                foreach (AcademicTerm term in terms)
+                {
+                    int index = grid.Rows.Add(term.Name, "Academic Term", term.StartDate.ToString("MMM dd, yyyy") + " – " + term.EndDate.ToString("MMM dd, yyyy"), term.IsCurrent ? "Active" : "Inactive", "Configure");
+                    grid.Rows[index].Tag = term.AcademicTermId;
+                }
+                AcademicTerm current = terms.FirstOrDefault(term => term.IsCurrent) ?? terms.FirstOrDefault();
+                if (current != null) PopulateEditor(current);
+                else { editingTermId = 0; academicYear.Text = ""; cboSemester.SelectedIndex = 0; }
                 LayoutCards();
             }
             catch (Exception ex) { error.Text = "Unable to load term settings: " + ex.Message; }
@@ -101,14 +102,9 @@ public sealed partial class AcademicTermsAdminControl : UserControl
             if (endDate.Value.Date <= startDate.Value.Date) { error.Text = "End date must be after start date."; return; }
             try
             {
-                var settings = new SystemSettingsStore(DbConnectionFactory.Default);
-                settings.Save(new Dictionary<string, string>
-                {
-                    { "CurrentTerm", Convert.ToString(cboSemester.SelectedItem) + " " + year },
-                    { "TermStart", startDate.Value.ToString("yyyy-MM-dd") },
-                    { "TermEnd", endDate.Value.ToString("yyyy-MM-dd") },
-                    { "TermStatus", "Active" }
-                });
+                string name = Convert.ToString(cboSemester.SelectedItem) + " " + year;
+                new AcademicTermRepository(DbConnectionFactory.Default).Save(new AcademicTerm { AcademicTermId = editingTermId, Name = name, StartDate = startDate.Value.Date, EndDate = endDate.Value.Date, IsCurrent = true });
+                new SystemSettingsStore(DbConnectionFactory.Default).Save(new Dictionary<string, string> { { "CurrentTerm", name } });
                 error.ForeColor = AdminPageStyle.Teal;
                 error.Text = "Current academic term saved.";
                 LoadTerm();
@@ -116,10 +112,19 @@ public sealed partial class AcademicTermsAdminControl : UserControl
             catch (Exception ex) { error.ForeColor = Color.Firebrick; error.Text = "Unable to save: " + ex.Message; }
         }
 
-        private static string Get(Dictionary<string, string> values, string key, string fallback)
+        private void LoadSelectedTerm()
         {
-            string value;
-            return values.TryGetValue(key, out value) ? value : fallback;
+            AcademicTerm term = new AcademicTermRepository(DbConnectionFactory.Default).GetAll().FirstOrDefault(item => item.AcademicTermId == editingTermId);
+            if (term != null) PopulateEditor(term);
+        }
+
+        private void PopulateEditor(AcademicTerm term)
+        {
+            editingTermId = term.AcademicTermId;
+            cboSemester.SelectedItem = term.Name.StartsWith("2nd", StringComparison.OrdinalIgnoreCase) ? "2nd Sem" : "1st Sem";
+            academicYear.Text = term.Name.StartsWith("2nd Sem ", StringComparison.OrdinalIgnoreCase) ? term.Name.Substring(8) :
+                term.Name.StartsWith("1st Sem ", StringComparison.OrdinalIgnoreCase) ? term.Name.Substring(8) : term.Name;
+            startDate.Value = term.StartDate; endDate.Value = term.EndDate;
         }
     }
 }

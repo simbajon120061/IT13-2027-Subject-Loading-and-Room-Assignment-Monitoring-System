@@ -16,7 +16,7 @@ public sealed partial class DepartmentsProgramsControl : UserControl
         private readonly Action<string> navigate;
         private List<Department> departmentData = new List<Department>();
         private List<Subject> subjectData = new List<Subject>();
-        private List<Schedule> scheduleData = new List<Schedule>();
+        private List<AcademicProgram> programData = new List<AcademicProgram>();
 
         public DepartmentsProgramsControl() : this(null) { }
 
@@ -29,7 +29,7 @@ public sealed partial class DepartmentsProgramsControl : UserControl
             addDepartment.Click += (s, e) => ShowDepartmentEditor(null);
             editDepartment.Click += (s, e) => ShowSelectedDepartmentEditor();
             refresh.Click += (s, e) => LoadData();
-            manageCatalog.Click += (s, e) => { if (this.navigate != null) this.navigate("Subjects"); };
+            manageCatalog.Click += (s, e) => ShowProgramEditor(null);
             departmentList.DrawItem += DrawDepartmentItem;
             departmentList.SelectedIndexChanged += (s, e) => BindSelectedDepartment();
             departmentList.DoubleClick += (s, e) => ShowSelectedDepartmentEditor();
@@ -100,8 +100,8 @@ public sealed partial class DepartmentsProgramsControl : UserControl
         private void ProgramGrid_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0 && e.ColumnIndex >= 0 &&
-                programGrid.Columns[e.ColumnIndex].Name == "colActions" && navigate != null)
-                navigate("Subjects");
+                programGrid.Columns[e.ColumnIndex].Name == "colActions" && e.RowIndex < programData.Count)
+                ShowProgramEditor(programData[e.RowIndex]);
         }
 
         private void ProgramGrid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
@@ -152,9 +152,7 @@ public sealed partial class DepartmentsProgramsControl : UserControl
             int width = Math.Max(620, availableWidth);
             bool stacked = width < 850;
             int departmentHeight = Math.Max(150, 22 + 74 + departmentData.Count * 68);
-            int programCount = departmentList.SelectedItem is DepartmentListItem
-                ? subjectData.Count(s => s.DepartmentId == ((DepartmentListItem)departmentList.SelectedItem).Department.DepartmentId)
-                : 0;
+            int programCount = programData.Count;
             int programHeight = Math.Max(210, 22 + 74 + 40 + programCount * 62);
 
             cardsLayout.SuspendLayout();
@@ -210,9 +208,6 @@ public sealed partial class DepartmentsProgramsControl : UserControl
             foreach (Department department in departmentData)
                 departmentList.Items.Add(new DepartmentListItem(department, 4, 3));
             departmentList.EndUpdate();
-            programGrid.Rows.Add("BSCS", "B.S. in Computer Science", "8 sections", "Active", "Edit");
-            programGrid.Rows.Add("BSCS-AI", "B.S. in Computer Science (AI Track)", "4 sections", "Active", "Edit");
-            programGrid.Rows.Add("MSCS", "M.S. in Computer Science", "2 sections", "Active", "Edit");
         }
 
         private void LayoutHeaders()
@@ -281,12 +276,10 @@ public sealed partial class DepartmentsProgramsControl : UserControl
                 var departments = new DepartmentRepository(DbConnectionFactory.Default);
                 var users = new UserRepository(DbConnectionFactory.Default);
                 var subjects = new SubjectRepository(DbConnectionFactory.Default);
-                var schedules = new ScheduleRepository(DbConnectionFactory.Default);
                 int selectedId = (departmentList.SelectedItem as DepartmentListItem)?.Department.DepartmentId ?? -1;
                 departmentData = departments.GetAll();
                 deptHeading.Text = "Departments (" + departmentData.Count + ")";
                 subjectData = subjects.Search("", "", "", "");
-                scheduleData = schedules.GetAll();
                 List<User> faculty = users.Search("", UserRole.Faculty, null);
                 departmentList.BeginUpdate(); departmentList.Items.Clear();
                 foreach (Department department in departmentData)
@@ -317,12 +310,30 @@ public sealed partial class DepartmentsProgramsControl : UserControl
             rightTitle.Text = "Academic Programs — " + department.Name;
             programGrid.Rows.Clear();
             programGrid.RowTemplate.Height = 62;
-            foreach (Subject subject in subjectData.Where(s => s.DepartmentId == department.DepartmentId).OrderBy(s => s.Code))
-            {
-                int sections = scheduleData.Where(s => s.SubjectId == subject.SubjectId).Select(s => s.Section).Distinct(StringComparer.OrdinalIgnoreCase).Count();
-                programGrid.Rows.Add(subject.Code, subject.Title, sections + (sections == 1 ? " section" : " sections"), subject.StatusText, "Edit");
-            }
+            programData = new AcademicProgramRepository(DbConnectionFactory.Default).GetByDepartment(department.DepartmentId);
+            foreach (AcademicProgram program in programData)
+                programGrid.Rows.Add(program.Code, program.Name, "—", program.StatusText, "Edit");
             LayoutDepartmentPage();
+        }
+
+        private void ShowProgramEditor(AcademicProgram existing)
+        {
+            DepartmentListItem selected = departmentList.SelectedItem as DepartmentListItem;
+            if (selected == null) { MessageBox.Show("Select a department first.", "Programs", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            using (var dialog = new Form { Text = existing == null ? "Add Program" : "Edit Program", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(360, 250), MaximizeBox = false, MinimizeBox = false })
+            {
+                var code = new TextBox { Bounds = new Rectangle(20, 42, 320, 28), MaxLength = 20, Text = existing == null ? "" : existing.Code };
+                var name = new TextBox { Bounds = new Rectangle(20, 106, 320, 28), MaxLength = 120, Text = existing == null ? "" : existing.Name };
+                var active = new CheckBox { Text = "Active", Bounds = new Rectangle(20, 148, 100, 26), Checked = existing == null || existing.IsActive };
+                dialog.Controls.Add(new Label { Text = "Program code", Location = new Point(20, 20), AutoSize = true }); dialog.Controls.Add(code);
+                dialog.Controls.Add(new Label { Text = "Program name", Location = new Point(20, 84), AutoSize = true }); dialog.Controls.Add(name); dialog.Controls.Add(active);
+                var save = new Button { Text = "Save", Bounds = new Rectangle(172, 196, 80, 32) }; var cancel = new Button { Text = "Cancel", Bounds = new Rectangle(260, 196, 80, 32), DialogResult = DialogResult.Cancel };
+                save.Click += (s, e) => { if (string.IsNullOrWhiteSpace(code.Text) || string.IsNullOrWhiteSpace(name.Text)) { MessageBox.Show("Enter a program code and name.", "Programs"); return; } dialog.DialogResult = DialogResult.OK; };
+                dialog.Controls.Add(save); dialog.Controls.Add(cancel); dialog.AcceptButton = save; dialog.CancelButton = cancel;
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                try { new AcademicProgramRepository(DbConnectionFactory.Default).Save(new AcademicProgram { ProgramId = existing == null ? 0 : existing.ProgramId, DepartmentId = selected.Department.DepartmentId, Code = code.Text, Name = name.Text, IsActive = active.Checked }); BindSelectedDepartment(); }
+                catch (Exception ex) { MessageBox.Show("Unable to save the program.\n\n" + ex.Message, "Programs", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            }
         }
 
         private sealed class DepartmentListItem

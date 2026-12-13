@@ -18,7 +18,7 @@ public sealed partial class AuditLogsAdminControl : UserControl
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr SendMessage(IntPtr hWnd, int message, IntPtr wParam, string lParam);
 
-        private readonly UserRepository users = new UserRepository(DbConnectionFactory.Default);
+        private readonly AuditLogRepository auditLogs = new AuditLogRepository(DbConnectionFactory.Default);
         private List<AuditRow> rows = new List<AuditRow>();
 
         public AuditLogsAdminControl()
@@ -38,7 +38,7 @@ public sealed partial class AuditLogsAdminControl : UserControl
                 grid.Rows.Add("2026-12-10 09:30:42", "Arthur Dizon (Admin)", "System Configuration", "Updated Max Regular Units from 18 to 21", "Success");
                 grid.Rows.Add("2026-12-09 16:45:19", "Dr. Elena Reyes (Faculty)", "Overload Request", "Submitted overload request for CS 402 (+3 units)", "Pending");
                 grid.Rows.Add("2026-12-09 14:12:03", "Unknown IP (192.168.14.88)", "Authentication", "3 failed login attempts for account EMP-1004", "Blocked");
-                note.Text = "Showing each account’s latest successful sign-in. The application does not currently persist a full transaction audit history.";
+                note.Text = "Persistent audit history is shown below.";
             }
             LayoutToolbar();
         }
@@ -52,18 +52,15 @@ public sealed partial class AuditLogsAdminControl : UserControl
         {
             try
             {
-                rows = users.GetAll().Where(u => u.LastLogin.HasValue).Select(u => new AuditRow
+                rows = auditLogs.GetAll().Select(item => new AuditRow
                 {
-                    Timestamp = u.LastLogin.Value,
-                    Actor = u.FullName + " (" + u.RoleName + ")",
-                    Module = "Authentication",
-                    Details = "Most recent successful sign-in for " + u.Username,
-                    Outcome = "Success"
-                }).OrderByDescending(r => r.Timestamp).ToList();
-                note.Text = "Showing each account’s latest successful sign-in. The application does not currently persist a full transaction audit history.";
+                    Timestamp = item.LoggedAt, Actor = item.Actor, Module = item.Module,
+                    Details = item.Details, Outcome = item.Outcome
+                }).ToList();
+                note.Text = rows.Count == 0 ? "No audited transactions have been recorded yet." : "Persistent audit history is shown below.";
                 BindRows();
             }
-            catch (Exception ex) { note.Text = "Unable to load sign-in activity: " + ex.Message; }
+            catch (Exception ex) { note.Text = "Unable to load audit activity: " + ex.Message; }
         }
 
         private void BindRows()

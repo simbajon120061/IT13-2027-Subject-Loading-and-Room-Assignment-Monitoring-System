@@ -34,9 +34,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
             }
 
             User user = repository.GetByUsername(username);
-            if (user == null) { error = "Invalid username or password."; return null; }
-            if (user.Status == UserStatus.Locked) { error = "This account is locked. Ask an administrator to unlock it."; return null; }
-            if (user.Status == UserStatus.Inactive) { error = "This account is inactive."; return null; }
+            if (user == null) { Audit(null, username, "Authentication", "Failed sign-in for unknown username", "Blocked"); error = "Invalid username or password."; return null; }
+            if (user.Status == UserStatus.Locked) { Audit(user.UserId, user.FullName, "Authentication", "Sign-in denied because the account is locked", "Blocked"); error = "This account is locked. Ask an administrator to unlock it."; return null; }
+            if (user.Status == UserStatus.Inactive) { Audit(user.UserId, user.FullName, "Authentication", "Sign-in denied because the account is inactive", "Blocked"); error = "This account is inactive."; return null; }
 
             if (!PasswordHasher.Verify(password, user.PasswordHash))
             {
@@ -44,10 +44,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
                 if (attempts >= ReadSecuritySetting("FailedLoginLimit", 5))
                 {
                     repository.SetStatus(user.UserId, UserStatus.Locked);
+                    Audit(user.UserId, user.FullName, "Authentication", "Account locked after failed sign-in attempts", "Blocked");
                     error = "Too many failed attempts. The account is now locked.";
                 }
                 else
                 {
+                    Audit(user.UserId, user.FullName, "Authentication", "Invalid password", "Failed");
                     error = "Invalid username or password.";
                 }
                 return null;
@@ -55,6 +57,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
 
             repository.RecordLoginSuccess(user.UserId);
             user.LastLogin = DateTime.Now;
+            Audit(user.UserId, user.FullName + " (" + user.RoleName + ")", "Authentication", "Signed in as " + user.RoleName, "Success");
             return user;
         }
 
@@ -70,7 +73,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
             Validate(user);
             ValidatePassword(password);
             user.PasswordHash = PasswordHasher.Hash(password);
-            return Save(() => repository.Add(user));
+            int id = Save(() => repository.Add(user));
+            Audit(id, user.FullName, "User Management", "Created " + user.GetRole() + " account", "Success");
+            return id;
         }
 
         /// <summary>Updates an account. Leave newPassword empty to keep the current password.</summary>
@@ -81,6 +86,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
                 throw new ValidationException("You cannot deactivate, lock or demote your own account.");
 
             Save(() => repository.Update(user) ? 1 : 0);
+            Audit(user.UserId, user.FullName, "User Management", "Updated account details", "Success");
 
             if (!string.IsNullOrEmpty(newPassword))
             {
@@ -94,16 +100,22 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
         {
             string temporary = "Temp@" + Guid.NewGuid().ToString("N").Substring(0, 6);
             repository.UpdatePassword(userId, PasswordHasher.Hash(temporary));
+            Audit(userId, "User " + userId, "User Management", "Password reset", "Success");
             return temporary;
         }
 
-        public void SetStatus(int userId, UserStatus status) { repository.SetStatus(userId, status); }
+        public void SetStatus(int userId, UserStatus status)
+        {
+            repository.SetStatus(userId, status);
+            Audit(userId, "User " + userId, "User Management", "Account status changed to " + status, "Success");
+        }
 
         public void DeleteUser(int userId, int currentUserId)
         {
             if (userId == currentUserId)
                 throw new ValidationException("You cannot delete the account you are signed in with.");
             repository.Delete(userId);
+            Audit(userId, "User " + userId, "User Management", "Deleted account", "Success");
         }
 
         /// <summary>Creates the first admin account when the Users table is empty.</summary>
@@ -147,6 +159,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
             {
                 throw new ValidationException("That username or email is already used by another account.");
             }
+        }
+
+        private static void Audit(int? actorId, string actor, string module, string details, string outcome)
+        {
+            try { new AuditLogRepository(DbConnectionFactory.Default).Write(actorId, actor, module, details, outcome); }
+            catch { /* auditing must not make authentication or account recovery unavailable */ }
         }
     }
 }

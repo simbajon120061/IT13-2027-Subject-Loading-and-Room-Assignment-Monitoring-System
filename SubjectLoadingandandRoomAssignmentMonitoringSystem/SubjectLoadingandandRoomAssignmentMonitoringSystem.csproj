@@ -283,9 +283,12 @@
     </Compile>
     <Compile Include="Data\DbConnectionFactory.cs" />
     <Compile Include="Data\DepartmentRepository.cs" />
+    <Compile Include="Data\AcademicCatalogRepositories.cs" />
+    <Compile Include="Data\AuditLogRepository.cs" />
     <Compile Include="Data\AcademicSectionRepository.cs" />
     <Compile Include="Data\IRepository.cs" />
     <Compile Include="Data\SubjectRepository.cs" />
+    <Compile Include="Data\SubjectOfferingRepository.cs" />
     <Compile Include="Data\ScheduleRepository.cs" />
     <Compile Include="Data\UserRepository .cs" />
     <Compile Include="LoginForm.cs">
@@ -304,8 +307,11 @@
     <Compile Include="Models\AcademicSection.cs" />
     <Compile Include="Models\Enums.cs" />
     <Compile Include="Models\AcademicTerm.cs" />
+    <Compile Include="Models\AcademicProgram.cs" />
+    <Compile Include="Models\AuditLog.cs" />
     <Compile Include="Models\FacultyLoad.cs" />
     <Compile Include="Models\Subject.cs" />
+    <Compile Include="Models\SubjectOffering.cs" />
     <Compile Include="Models\Schedule.cs" />
     <Compile Include="Models\TimeSlot.cs" />
     <Compile Include="Models\User.cs" />
