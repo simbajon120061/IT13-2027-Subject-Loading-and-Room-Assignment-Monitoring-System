@@ -50,7 +50,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             tabTeachingLoad.BackColor = Color.FromArgb(247, 249, 247);
             tabTeachingLoad.Padding = Padding.Empty;
             tabSchedule = new TabPage();
-            tabSchedule.Text = "My Class Schedule & Room Viewer";
+            tabSchedule.Text = "My Class Schedule";
             tabSchedule.BackColor = Color.FromArgb(247, 249, 247);
             tabSchedule.Padding = Padding.Empty;
             tabRoomAssignments = new TabPage();
@@ -312,11 +312,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             var root = Rows(3, 260, 78);
             var calendar = new RoundedPanel { Dock = DockStyle.Fill, Padding = new Padding(8), BackColor = Color.White,
                 BorderColor = Color.FromArgb(193, 207, 203), CornerRadius = 8, Margin = new Padding(0, 0, 0, 19) };
-            var calendarLayout = Rows(2, 32);
+            var calendarLayout = Rows(2, 48);
             var calendarHeader = Columns(2, 70, 30);
-            lblScheduleCalendarTitle = TextLabel("Weekly Teaching Calendar", 11F, true); lblScheduleCalendarTitle.Dock = DockStyle.Fill; lblScheduleCalendarTitle.TextAlign = ContentAlignment.MiddleLeft;
+            var scheduleCopy = Rows(2, 22);
+            lblScheduleCalendarTitle = TextLabel("My Class Schedule", 11F, true); lblScheduleCalendarTitle.Dock = DockStyle.Fill; lblScheduleCalendarTitle.TextAlign = ContentAlignment.MiddleLeft;
+            var scheduleDescription = TextLabel("View personal teaching schedules by day, week, or semester.", 8F);
+            scheduleDescription.Dock = DockStyle.Fill; scheduleDescription.TextAlign = ContentAlignment.TopLeft; scheduleDescription.ForeColor = Color.FromArgb(83, 98, 95);
             lblScheduleUnits = TextLabel("0 Units · 0 Weekly Hours", 8F); lblScheduleUnits.Dock = DockStyle.Fill; lblScheduleUnits.TextAlign = ContentAlignment.MiddleRight; lblScheduleUnits.ForeColor = Color.FromArgb(83, 98, 95);
-            calendarHeader.Controls.Add(lblScheduleCalendarTitle, 0, 0); calendarHeader.Controls.Add(lblScheduleUnits, 1, 0);
+            scheduleCopy.Controls.Add(lblScheduleCalendarTitle, 0, 0); scheduleCopy.Controls.Add(scheduleDescription, 0, 1);
+            calendarHeader.Controls.Add(scheduleCopy, 0, 0); calendarHeader.Controls.Add(lblScheduleUnits, 1, 0);
             gridSchedule = Grid("Time", "Mon", "Tue", "Wed", "Thu", "Fri");
             gridSchedule.Columns[0].FillWeight = 72F;
             for (int i = 1; i < gridSchedule.Columns.Count; i++) gridSchedule.Columns[i].FillWeight = 145F;

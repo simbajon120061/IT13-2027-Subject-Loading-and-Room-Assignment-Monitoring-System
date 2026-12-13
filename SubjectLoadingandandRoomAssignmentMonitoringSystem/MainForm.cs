@@ -638,7 +638,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 {
                     case "Dashboard": adminPageTitle.Text = facultyShell ? "Faculty Dashboard & Teaching Load" : registrarShell ? "Registrar Dashboard" : "Admin Dashboard"; break;
                     case "My Teaching Load": adminPageTitle.Text = "My Teaching Load"; break;
-                    case "My Class Schedule": adminPageTitle.Text = "My Class Schedule & Room Viewer"; break;
+                    case "My Class Schedule": adminPageTitle.Text = "My Class Schedule"; break;
                     case "Rooms": adminPageTitle.Text = facultyShell ? "Rooms: Assignments & Availability" : "Room Management"; break;
                     case "Room Assignments": adminPageTitle.Text = "Rooms: Assignments & Availability"; break;
                     case "Room Availability": adminPageTitle.Text = "Rooms: Assignments & Availability"; break;

@@ -103,7 +103,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private static ComboBox CreateScheduleViewFilter()
         {
             var filter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 155, Font = new Font("Segoe UI", 8.5F) };
-            filter.Items.AddRange(new object[] { "Weekly view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
+            filter.Items.AddRange(new object[] { "Week view", "Semester view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
             filter.SelectedIndex = 0;
             return filter;
         }
@@ -333,7 +333,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void BindSchedule(Dictionary<int, int> unitsBySubject)
         {
-            lblScheduleCalendarTitle.Text = "Weekly Teaching Calendar — " + (faculty == null ? "Faculty" : faculty.FullName);
+            lblScheduleCalendarTitle.Text = "My Class Schedule";
             lblScheduleUnits.Text = currentUnits + " Units · " + facultySchedules.Sum(item => GetWeeklyHours(item, unitsBySubject)) + " Weekly Hours";
             gridSchedule.Rows.Clear();
             var visibleSchedules = facultySchedules.Where(MatchesScheduleView).ToList();
@@ -450,8 +450,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private static bool MatchesSelectedDay(Schedule schedule, ComboBox filter)
         {
-            string selected = filter == null ? "Weekly view" : Convert.ToString(filter.SelectedItem);
-            return selected == "Weekly view" || schedule.DayTokens().Any(day =>
+            string selected = filter == null ? "Week view" : Convert.ToString(filter.SelectedItem);
+            return selected == "Week view" || selected == "Semester view" || schedule.DayTokens().Any(day =>
                 day.StartsWith(selected.Substring(0, 3), StringComparison.OrdinalIgnoreCase));
         }
 
