@@ -418,8 +418,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             AddFacultyLink("My Teaching Load", "▤");
             AddFacultyLink("My Class Schedule", "▥");
             AddFacultySection("ROOMS");
-            AddFacultyLink("Room Assignments", "◫");
-            AddFacultyLink("Room Availability", "▣");
+            AddFacultyLink("Rooms", "◫");
             AddFacultySection("REQUESTS & ACCOUNT");
             AddFacultyLink("Schedule Change Request", "▧");
             AddFacultyLink("Overload Request", "⊕");
@@ -641,8 +640,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                     case "Dashboard": adminPageTitle.Text = facultyShell ? "Faculty Dashboard & Teaching Load" : registrarShell ? "Registrar Dashboard" : "Admin Dashboard"; break;
                     case "My Teaching Load": adminPageTitle.Text = "My Teaching Load"; break;
                     case "My Class Schedule": adminPageTitle.Text = "My Class Schedule & Room Viewer"; break;
-                    case "Room Assignments": adminPageTitle.Text = "Room Assignment Viewer"; break;
-                    case "Room Availability": adminPageTitle.Text = "Room Availability Viewer"; break;
+                    case "Rooms": adminPageTitle.Text = facultyShell ? "Rooms: Assignments & Availability" : "Room Management"; break;
+                    case "Room Assignments": adminPageTitle.Text = "Rooms: Assignments & Availability"; break;
+                    case "Room Availability": adminPageTitle.Text = "Rooms: Assignments & Availability"; break;
                     case "Schedule Change Request": adminPageTitle.Text = "Schedule Change & Overload Requests"; break;
                     case "Overload Request": adminPageTitle.Text = "Overload Request"; break;
                     case "Notifications": adminPageTitle.Text = "Notifications & My Profile"; break;
@@ -686,14 +686,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 case "Faculty Management": page = registrarShell ? (UserControl)new RegistrarFacultyManagementControl(ShowPage) : new AdminFacultyLoadingModule(); break;
                 case "User Management": page = new UserManagementControl(ShowPage); break;
                 case "Subjects": page = new AdminSubjectsControl(); break;
-                case "Rooms": page = new RoomManagementControl(); break;
+                case "Rooms": page = facultyShell ? (UserControl)new FacultyRoomAssignmentsPageControl(ShowPage) : new RoomManagementControl(); break;
                 case "Schedules": page = new AdminScheduleManagementControl(); break;
                 case "System Settings": page = new SystemSettings(); break;
                 case "System Configuration": page = new SystemSettings(); break;
                 case "My Teaching Load": page = new FacultyTeachingLoadPageControl(ShowPage); break;
                 case "My Class Schedule": page = new FacultyClassSchedulePageControl(ShowPage); break;
                 case "Room Assignments": page = new FacultyRoomAssignmentsPageControl(ShowPage); break;
-                case "Room Availability": page = new FacultyRoomAvailabilityPageControl(ShowPage); break;
+                case "Room Availability": page = new FacultyRoomAssignmentsPageControl(ShowPage); break;
                 case "Schedule Change Request": page = new FacultyScheduleChangePageControl(ShowPage); break;
                 case "Overload Request": page = new FacultyOverloadRequestPageControl(ShowPage); break;
                 case "Notifications": page = new FacultyNotificationsPageControl(ShowPage); break;
@@ -730,6 +730,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 case "Dashboard": return "Request Schedule Change";
                 case "My Teaching Load": return "Request Overload";
                 case "My Class Schedule": return "Request Change";
+                case "Rooms": return "Request Room Change";
                 case "Room Assignments": return "Request Room Change";
                 default: return null;
             }

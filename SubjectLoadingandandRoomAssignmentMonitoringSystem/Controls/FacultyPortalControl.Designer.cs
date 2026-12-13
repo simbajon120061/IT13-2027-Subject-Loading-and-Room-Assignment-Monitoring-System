@@ -79,7 +79,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             tabProfile.Padding = Padding.Empty;
             facultyTabs.Dock = DockStyle.Fill;
             facultyTabs.Controls.AddRange(new Control[] { tabDashboard, tabTeachingLoad, tabSchedule, tabRoomAssignments,
-                tabRoomAvailability, tabChangeRequest, tabOverloadRequest, tabNotifications, tabProfile });
+                tabChangeRequest, tabOverloadRequest, tabNotifications, tabProfile });
             facultyTabs.Name = "facultyTabs";
             facultyTabs.SelectedIndex = 0;
             Controls.Add(facultyTabs);
@@ -344,6 +344,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void BuildRoomAssignments()
         {
+            combinedRoomsRoot = Rows(2, 248);
+            var assigned = Card("My Room Assignments", "Published classrooms and laboratories for your assigned subjects.");
+            assigned.Margin = new Padding(0, 0, 0, 16);
             roomCards = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight,
                 BackColor = Color.FromArgb(247, 249, 247), Padding = new Padding(0), Margin = Padding.Empty };
             if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
@@ -362,7 +365,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     "CS 307 — Software Engineering I (BSCS-3B)\nFri · 08:30–11:30 AM", previewWidth,
                     "Main Academic Building · 3rd Floor", "Equipment: HDMI Projector, Movable Collaborative Tables"));
             }
-            tabRoomAssignments.Controls.Add(roomCards);
+            Body(assigned).Controls.Add(roomCards);
+            combinedRoomsRoot.Controls.Add(assigned, 0, 0);
+            tabRoomAssignments.Controls.Add(combinedRoomsRoot);
         }
 
         private void BuildRoomAvailability()
@@ -434,7 +439,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 gridAvailability.Rows.Add("LAB-108", "Embedded Lab · Eng. Wing", "35 workstations", "Thu 02:30–04:30 PM", "Available", "Request Slot");
                 gridAvailability.Rows.Add("AUD-101", "Auditorium · Ground Floor", "120 seats", "Fri 01:00–05:00 PM", "Available", "Request Slot");
             }
-            tabRoomAvailability.Controls.Add(root);
+            // Availability is deliberately read-only. A faculty member may submit a
+            // request for an open slot, but cannot alter an existing room assignment.
+            combinedRoomsRoot.Controls.Add(root, 0, 1);
         }
 
         private void BuildChangeRequest()

@@ -26,6 +26,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private List<RoomRecord> rooms = new List<RoomRecord>();
         private List<ScheduleChangeRequest> changeRequests = new List<ScheduleChangeRequest>();
         private List<FacultyOverloadRequest> overloadRequests = new List<FacultyOverloadRequest>();
+        private TableLayoutPanel combinedRoomsRoot;
         private User faculty;
         private int unitLimit = 21;
         private int currentUnits;
