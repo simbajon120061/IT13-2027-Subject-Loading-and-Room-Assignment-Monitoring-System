@@ -1,5 +1,6 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.ComponentModel;
 using System.Collections.Generic;
@@ -105,6 +106,10 @@ public sealed partial class AcademicTermsAdminControl : UserControl
                 string name = Convert.ToString(cboSemester.SelectedItem) + " " + year;
                 new AcademicTermRepository(DbConnectionFactory.Default).Save(new AcademicTerm { AcademicTermId = editingTermId, Name = name, StartDate = startDate.Value.Date, EndDate = endDate.Value.Date, IsCurrent = true });
                 new SystemSettingsStore(DbConnectionFactory.Default).Save(new Dictionary<string, string> { { "CurrentTerm", name } });
+                var user = Session.CurrentUser;
+                new AuditLogRepository(DbConnectionFactory.Default).Write(user == null ? (int?)null : user.UserId,
+                    user == null ? "System" : user.FullName + " (" + user.RoleName + ")", "Academic Term Management",
+                    "Configured active academic term: " + name, "Success");
                 error.ForeColor = AdminPageStyle.Teal;
                 error.Text = "Current academic term saved.";
                 LoadTerm();

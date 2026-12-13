@@ -1,4 +1,5 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -296,6 +297,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     { "MinimumPasswordLength", Convert.ToString(cmbMinPasswordLength.SelectedItem) },
                     { "BackupSchedule", Convert.ToString(cmbBackupSched.SelectedItem) }
                 });
+                WriteAudit("System Configuration", "Updated teaching-load, scheduling, academic-term, and security settings.");
                 MessageBox.Show("System settings saved.", "System Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -342,6 +344,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                         { "BackupDirectory", System.IO.Path.GetDirectoryName(dialog.FileName) }
                     });
                     lblLastBackDateTime.Text = "Last backup: " + timestamp;
+                    WriteAudit("Database Operations", "Created database backup: " + System.IO.Path.GetFileName(dialog.FileName));
                     MessageBox.Show("Database backup created successfully.", "Backup", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
@@ -493,6 +496,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cmbBackupSched.SetBounds(right, 180, col, 38);
             lblLastBackDateTime.Location = new Point(20, 238);
             btnBackupNow.SetBounds(Math.Max(20, panelWidth - 20 - 168), 228, 168, 36);
+        }
+
+        private static void WriteAudit(string module, string details)
+        {
+            try
+            {
+                var user = Session.CurrentUser;
+                new AuditLogRepository(DbConnectionFactory.Default).Write(user == null ? (int?)null : user.UserId,
+                    user == null ? "System" : user.FullName + " (" + user.RoleName + ")", module, details, "Success");
+            }
+            catch { }
         }
     }
 }
