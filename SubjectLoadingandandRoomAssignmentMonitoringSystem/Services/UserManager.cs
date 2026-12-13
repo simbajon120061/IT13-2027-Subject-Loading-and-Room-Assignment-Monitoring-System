@@ -2,7 +2,7 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using MySqlConnector;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -155,7 +155,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
         private static int Save(Func<int> action)
         {
             try { return action(); }
-            catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+            catch (MySqlException ex) when (ex.Number == 1062)
             {
                 throw new ValidationException("That username or email is already used by another account.");
             }

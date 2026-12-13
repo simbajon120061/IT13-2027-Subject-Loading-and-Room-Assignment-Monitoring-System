@@ -4,7 +4,7 @@ using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.ComponentModel;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using MySqlConnector;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -1002,9 +1002,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             try
             {
                 using (var connection = DbConnectionFactory.Default.CreateConnection())
-                using (var command = new SqlCommand(@"IF OBJECT_ID('dbo.FacultyProfilePreferences','U') IS NULL
-                    CREATE TABLE dbo.FacultyProfilePreferences (FacultyId INT NOT NULL PRIMARY KEY REFERENCES dbo.Users(UserId), ContactNumber NVARCHAR(40) NOT NULL DEFAULT '', ConsultationHours NVARCHAR(160) NOT NULL DEFAULT '')
-                    SELECT ContactNumber, ConsultationHours FROM dbo.FacultyProfilePreferences WHERE FacultyId = @id", connection))
+                using (var command = new MySqlCommand(@"SELECT ContactNumber, ConsultationHours FROM FacultyProfilePreferences WHERE FacultyId = @id", connection))
                 {
                     command.Parameters.AddWithValue("@id", faculty.UserId); connection.Open();
                     using (var reader = command.ExecuteReader())
@@ -1033,11 +1031,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 edited.Email = emailBox.Text.Trim();
                 if (!new UserRepository(DbConnectionFactory.Default).Update(edited)) throw new InvalidOperationException("Your profile could not be saved.");
                 using (var connection = DbConnectionFactory.Default.CreateConnection())
-                using (var command = new SqlCommand(@"IF OBJECT_ID('dbo.FacultyProfilePreferences','U') IS NULL
-                    CREATE TABLE dbo.FacultyProfilePreferences (FacultyId INT NOT NULL PRIMARY KEY REFERENCES dbo.Users(UserId), ContactNumber NVARCHAR(40) NOT NULL DEFAULT '', ConsultationHours NVARCHAR(160) NOT NULL DEFAULT '')
-                    IF EXISTS (SELECT 1 FROM dbo.FacultyProfilePreferences WHERE FacultyId=@id)
-                        UPDATE dbo.FacultyProfilePreferences SET ContactNumber=@phone, ConsultationHours=@hours WHERE FacultyId=@id
-                    ELSE INSERT INTO dbo.FacultyProfilePreferences (FacultyId,ContactNumber,ConsultationHours) VALUES (@id,@phone,@hours)", connection))
+                using (var command = new MySqlCommand(@"INSERT INTO FacultyProfilePreferences (FacultyId,ContactNumber,ConsultationHours) VALUES (@id,@phone,@hours)
+                    ON DUPLICATE KEY UPDATE ContactNumber=@phone, ConsultationHours=@hours", connection))
                 {
                     command.Parameters.AddWithValue("@id", faculty.UserId); command.Parameters.AddWithValue("@phone", phoneBox.Text.Trim());
                     command.Parameters.AddWithValue("@hours", hoursBox.Text.Trim()); connection.Open(); command.ExecuteNonQuery();

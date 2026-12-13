@@ -40,6 +40,20 @@ BEGIN
 END;
 GO
 
+IF OBJECT_ID(N'dbo.Majors', N'U') IS NULL
+BEGIN
+	CREATE TABLE dbo.Majors
+	(
+		MajorId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Majors PRIMARY KEY,
+		ProgramId INT NOT NULL,
+		Code NVARCHAR(20) NOT NULL CONSTRAINT UQ_Majors_Code UNIQUE,
+		Name NVARCHAR(120) NOT NULL,
+		IsActive BIT NOT NULL CONSTRAINT DF_Majors_IsActive DEFAULT 1,
+		CONSTRAINT FK_Majors_Programs FOREIGN KEY (ProgramId) REFERENCES dbo.Programs(ProgramId)
+	);
+END;
+GO
+
 IF OBJECT_ID(N'dbo.AcademicSections', N'U') IS NULL
 BEGIN
 	CREATE TABLE dbo.AcademicSections

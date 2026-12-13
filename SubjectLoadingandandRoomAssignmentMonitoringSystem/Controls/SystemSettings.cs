@@ -1,8 +1,8 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data.SqlClient;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
@@ -297,6 +297,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     { "MinimumPasswordLength", Convert.ToString(cmbMinPasswordLength.SelectedItem) },
                     { "BackupSchedule", Convert.ToString(cmbBackupSched.SelectedItem) }
                 });
+                WriteAudit("System Configuration", "Updated teaching-load, scheduling, academic-term, and security settings.");
                 MessageBox.Show("System settings saved.", "System Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -326,22 +327,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             using (var dialog = new SaveFileDialog
             {
-                Filter = "SQL Server backup (*.bak)|*.bak",
-                FileName = "SubjectLoadingDB_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".bak",
+                Filter = "MySQL backup (*.sql)|*.sql",
+                FileName = "SubjectLoadingDB_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".sql",
                 AddExtension = true,
-                DefaultExt = "bak"
+                DefaultExt = "sql"
             })
             {
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
                 try
                 {
-                    using (var connection = DbConnectionFactory.Default.CreateConnection())
-                    using (var command = new SqlCommand("BACKUP DATABASE [SubjectLoadingDB] TO DISK = @path WITH INIT", connection))
-                    {
-                        command.Parameters.AddWithValue("@path", dialog.FileName);
-                        connection.Open();
-                        command.ExecuteNonQuery();
-                    }
+                    DatabaseBackup.Create(DbConnectionFactory.Default, dialog.FileName);
                     string timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
                     settingsStore.Save(new Dictionary<string, string>
                     {
@@ -349,6 +344,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                         { "BackupDirectory", System.IO.Path.GetDirectoryName(dialog.FileName) }
                     });
                     lblLastBackDateTime.Text = "Last backup: " + timestamp;
+                    WriteAudit("Database Operations", "Created database backup: " + System.IO.Path.GetFileName(dialog.FileName));
                     MessageBox.Show("Database backup created successfully.", "Backup", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
@@ -500,6 +496,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cmbBackupSched.SetBounds(right, 180, col, 38);
             lblLastBackDateTime.Location = new Point(20, 238);
             btnBackupNow.SetBounds(Math.Max(20, panelWidth - 20 - 168), 228, 168, 36);
+        }
+
+        private static void WriteAudit(string module, string details)
+        {
+            try
+            {
+                var user = Session.CurrentUser;
+                new AuditLogRepository(DbConnectionFactory.Default).Write(user == null ? (int?)null : user.UserId,
+                    user == null ? "System" : user.FullName + " (" + user.RoleName + ")", module, details, "Success");
+            }
+            catch { }
         }
     }
 }

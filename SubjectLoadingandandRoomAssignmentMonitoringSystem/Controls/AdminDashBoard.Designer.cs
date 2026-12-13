@@ -749,13 +749,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Label activityTitle;
         private Button quickActionCreate, quickActionTerm, quickActionPolicy;
         private DataGridView activityGrid;
-        private DataGridViewTextBoxColumn colActivity, colActivityDetail, colActivityTime;
         private Label lblCatalogSummary, lblRoomsSummary, lblSchedulesSummary;
         private Label lblAlertRooms, lblAlertRoomsDetail, lblAlertSubjects, lblAlertSubjectsDetail;
         private Label lblTitle;
         private DataGridView dataGridView1;
         private RoundedPanel panel1, panel2, panel3, panel4, panel5;
-        private DataGridViewTextBoxColumn colRoom, colClasses, colHours, colUtilization;
         private Label lblNumber1, lblNumber2, lblNumber3, lblNumber4;
         private Label lblDescription1, lblDescription2, lblDescription3, lblDescription4;
         private Label lblRoomUtilizationThisWeek, lblNotification;
