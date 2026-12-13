@@ -468,7 +468,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     faculty.Enabled = false;
                 }
                 room.DropDownStyle = ComboBoxStyle.DropDownList;
-                room.DisplayMember = "Name";
+                room.DisplayMember = "DisplayName";
                 room.DataSource = new RoomRepository(DbConnectionFactory.Default).GetAll()
                     .Where(availableRoom => availableRoom.IsActive).ToList();
                 AddRow("Subject", subject, 12);
@@ -557,7 +557,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     Days = days.Text.Trim(),
                     StartTime = start.Value.TimeOfDay,
                     EndTime = end.Value.TimeOfDay,
-                    Room = room.Text.Trim(),
+                    Room = ((RoomRecord)room.SelectedItem).Name,
                     ExpectedEnrollment = (int)enrollment.Value
                 };
                 string settingsError = ValidateScheduleSettings(candidate);

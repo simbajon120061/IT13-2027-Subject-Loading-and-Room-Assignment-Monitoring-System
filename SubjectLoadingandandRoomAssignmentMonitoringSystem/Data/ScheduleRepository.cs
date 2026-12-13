@@ -17,6 +17,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             this.factory = factory;
             new SubjectRepository(factory);
             EnsureTable();
+            // Searches join the room inventory to expose its building details.
+            new RoomRepository(factory);
         }
 
         public bool IsOverloadApproved(int facultyId)
@@ -52,10 +54,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             const string sql = @"
                 SELECT s.ScheduleId, s.SubjectId, sub.Code AS SubjectCode, sub.Title AS SubjectTitle,
                        s.FacultyId, u.FullName AS FacultyName, s.Section, s.Days,
-                       s.StartTime, s.EndTime, s.Room, s.ExpectedEnrollment, s.Status
+                       s.StartTime, s.EndTime, s.Room, ISNULL(r.Building, '') AS Building, s.ExpectedEnrollment, s.Status
                 FROM Schedules s
                 INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId
                 INNER JOIN Users u ON u.UserId = s.FacultyId
+                LEFT JOIN Rooms r ON r.Name = s.Room
                 WHERE (@keyword = '' OR sub.Code LIKE @likeKeyword OR sub.Title LIKE @likeKeyword
                        OR s.Section LIKE @likeKeyword OR u.FullName LIKE @likeKeyword)
                   AND (@facultyId = 0 OR s.FacultyId = @facultyId)
@@ -268,6 +271,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 StartTime = (TimeSpan)reader["StartTime"],
                 EndTime = (TimeSpan)reader["EndTime"],
                 Room = Convert.ToString(reader["Room"]),
+                Building = Convert.ToString(reader["Building"]),
                 ExpectedEnrollment = Convert.ToInt32(reader["ExpectedEnrollment"]),
                 Status = Convert.ToString(reader["Status"])
             };
@@ -308,7 +312,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             var rooms = new List<RoomRecord>();
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT RoomId, Name, Capacity, RoomType, IsActive FROM dbo.Rooms ORDER BY Name", connection))
+            using (var command = new SqlCommand("SELECT RoomId, Name, Building, Capacity, RoomType, IsActive FROM dbo.Rooms ORDER BY Building, Name", connection))
             {
                 connection.Open();
                 using (var reader = command.ExecuteReader())
@@ -319,9 +323,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                         {
                             RoomId = reader.GetInt32(0),
                             Name = reader.GetString(1),
-                            Capacity = reader.GetInt32(2),
-                            RoomType = reader.GetString(3),
-                            IsActive = reader.GetBoolean(4)
+                            Building = reader.GetString(2),
+                            Capacity = reader.GetInt32(3),
+                            RoomType = reader.GetString(4),
+                            IsActive = reader.GetBoolean(5)
                         });
                     }
                 }
@@ -333,8 +338,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             Validate(room);
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"INSERT INTO dbo.Rooms (Name, Capacity, RoomType, IsActive)
-                OUTPUT INSERTED.RoomId VALUES (@name, @capacity, @type, @active)", connection))
+            using (var command = new SqlCommand(@"INSERT INTO dbo.Rooms (Name, Building, Capacity, RoomType, IsActive)
+                OUTPUT INSERTED.RoomId VALUES (@name, @building, @capacity, @type, @active)", connection))
             {
                 AddParameters(command, room);
                 connection.Open();
@@ -363,7 +368,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                             transaction.Commit();
                             return false;
                         }
-                        using (var update = new SqlCommand(@"UPDATE dbo.Rooms SET Name = @name, Capacity = @capacity,
+                        using (var update = new SqlCommand(@"UPDATE dbo.Rooms SET Name = @name, Building = @building, Capacity = @capacity,
                             RoomType = @type, IsActive = @active WHERE RoomId = @id", connection, transaction))
                         {
                             AddParameters(update, room);
@@ -409,7 +414,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             if (string.IsNullOrWhiteSpace(name)) return;
             using (var connection = factory.CreateConnection())
             using (var command = new SqlCommand(@"IF NOT EXISTS (SELECT 1 FROM dbo.Rooms WHERE Name = @name)
-                INSERT INTO dbo.Rooms (Name, Capacity, RoomType, IsActive) VALUES (@name, 0, 'General', 1)", connection))
+                INSERT INTO dbo.Rooms (Name, Building, Capacity, RoomType, IsActive) VALUES (@name, '', 0, 'General', 1)", connection))
             {
                 command.Parameters.AddWithValue("@name", name.Trim());
                 connection.Open();
@@ -419,26 +424,49 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private void EnsureTable()
         {
-            const string sql = @"IF OBJECT_ID('dbo.Rooms', 'U') IS NULL
-                CREATE TABLE dbo.Rooms
-                (
-                    RoomId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                    Name NVARCHAR(50) NOT NULL UNIQUE,
-                    Capacity INT NOT NULL DEFAULT 0,
-                    RoomType NVARCHAR(50) NOT NULL DEFAULT 'General',
-                    IsActive BIT NOT NULL DEFAULT 1
-                );
-                IF OBJECT_ID('dbo.Schedules', 'U') IS NOT NULL
-                    INSERT INTO dbo.Rooms (Name, Capacity, RoomType, IsActive)
-                    SELECT DISTINCT LTRIM(RTRIM(s.Room)), 0, 'General', 1
-                    FROM dbo.Schedules s
-                    WHERE NULLIF(LTRIM(RTRIM(s.Room)), '') IS NOT NULL
-                      AND NOT EXISTS (SELECT 1 FROM dbo.Rooms r WHERE r.Name = LTRIM(RTRIM(s.Room)))";
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(sql, connection))
             {
                 connection.Open();
-                command.ExecuteNonQuery();
+
+                // Create table if it doesn't exist
+                const string createTableSql = @"IF OBJECT_ID('dbo.Rooms', 'U') IS NULL
+                    CREATE TABLE dbo.Rooms
+                    (
+                        RoomId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                        Name NVARCHAR(50) NOT NULL UNIQUE,
+                        Building NVARCHAR(100) NOT NULL DEFAULT '',
+                        Capacity INT NOT NULL DEFAULT 0,
+                        RoomType NVARCHAR(50) NOT NULL DEFAULT 'General',
+                        IsActive BIT NOT NULL DEFAULT 1
+                    );";
+
+                using (var command = new SqlCommand(createTableSql, connection))
+                {
+                    command.ExecuteNonQuery();
+                }
+
+                // Add Building column if it doesn't exist
+                const string addColumnSql = @"IF COL_LENGTH('dbo.Rooms', 'Building') IS NULL
+                    ALTER TABLE dbo.Rooms ADD Building NVARCHAR(100) NOT NULL DEFAULT '';";
+
+                using (var command = new SqlCommand(addColumnSql, connection))
+                {
+                    command.ExecuteNonQuery();
+                }
+
+                // Insert from Schedules table if it exists and Building column now exists
+                const string insertDataSql = @"IF OBJECT_ID('dbo.Schedules', 'U') IS NOT NULL
+                    AND COL_LENGTH('dbo.Rooms', 'Building') IS NOT NULL
+                    INSERT INTO dbo.Rooms (Name, Building, Capacity, RoomType, IsActive)
+                    SELECT DISTINCT LTRIM(RTRIM(s.Room)), '', 0, 'General', 1
+                    FROM dbo.Schedules s
+                    WHERE NULLIF(LTRIM(RTRIM(s.Room)), '') IS NOT NULL
+                      AND NOT EXISTS (SELECT 1 FROM dbo.Rooms r WHERE r.Name = LTRIM(RTRIM(s.Room)));";
+
+                using (var command = new SqlCommand(insertDataSql, connection))
+                {
+                    command.ExecuteNonQuery();
+                }
             }
         }
 
@@ -447,6 +475,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             if (room == null) throw new ArgumentNullException("room");
             if (string.IsNullOrWhiteSpace(room.Name)) throw new ArgumentException("Room name is required.");
             if (room.Name.Trim().Length > 50) throw new ArgumentException("Room name must be 50 characters or fewer.");
+            if ((room.Building ?? "").Trim().Length > 100) throw new ArgumentException("Building must be 100 characters or fewer.");
             if (room.Capacity < 0) throw new ArgumentException("Room capacity cannot be negative.");
             if (string.IsNullOrWhiteSpace(room.RoomType)) throw new ArgumentException("Room type is required.");
         }
@@ -454,6 +483,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         private static void AddParameters(SqlCommand command, RoomRecord room)
         {
             command.Parameters.AddWithValue("@name", room.Name.Trim());
+            command.Parameters.AddWithValue("@building", (room.Building ?? "").Trim());
             command.Parameters.AddWithValue("@capacity", room.Capacity);
             command.Parameters.AddWithValue("@type", room.RoomType.Trim());
             command.Parameters.AddWithValue("@active", room.IsActive);

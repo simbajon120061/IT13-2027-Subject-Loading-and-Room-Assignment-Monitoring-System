@@ -274,7 +274,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 ForeColor = choice.IsEligible ? Color.FromArgb(31, 40, 39) : Color.FromArgb(86, 96, 94),
                 Location = new Point(40, 10),
                 Size = new Size(cardWidth - badgeWidth - 54, 18),
-                Text = (choice.Room.Name ?? "") + "  •  " + (choice.Room.RoomType ?? "Room")
+                Text = (choice.Room.Name ?? "") + "  •  " + (choice.Room.RoomType ?? "Room") +
+                    (string.IsNullOrWhiteSpace(choice.Room.Building) ? "" : " · " + choice.Room.Building)
             };
             var detail = new Label
             {
@@ -371,11 +372,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private static string BuildingFor(RoomRecord room)
         {
-            string code = (room.Name ?? "").Trim();
-            string building = code.Equals("LAB-204", StringComparison.OrdinalIgnoreCase) ||
-                code.Equals("LAB-206", StringComparison.OrdinalIgnoreCase) ? "Tech Wing" :
-                code.Equals("LAB-108", StringComparison.OrdinalIgnoreCase) ? "Eng Bldg" :
-                code.Equals("RM-302", StringComparison.OrdinalIgnoreCase) ? "Main Bldg" : "";
+            string building = (room.Building ?? "").Trim();
             return string.IsNullOrEmpty(building) ? "" : building + " · ";
         }
 
@@ -530,7 +527,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
             public string TimeText { get { return FormatScheduleSlot(Schedule); } }
             public string RequiredType { get; private set; }
-            public string AssignedRoom { get { return Schedule.Room; } }
+            public string AssignedRoom { get { return Schedule.RoomText; } }
 
             public ScheduleGridRow(Schedule schedule, string requiredType)
             {

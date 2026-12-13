@@ -17,12 +17,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }
         public string Room { get; set; }
+        // Filled from the room inventory when schedules are read.
+        public string Building { get; set; }
         public int ExpectedEnrollment { get; set; }
         public string Status { get; set; }
 
         public string DisplayId { get { return "CLS-" + ScheduleId.ToString("000"); } }
         public string SubjectText { get { return SubjectCode + " - " + SubjectTitle; } }
         public string TimeText { get { return StartTime.ToString(@"hh\:mm") + " - " + EndTime.ToString(@"hh\:mm"); } }
+        public string RoomText { get { return string.IsNullOrWhiteSpace(Building) ? Room : Building + " · " + Room; } }
         public string StatusText { get { return string.IsNullOrEmpty(Status) ? "Draft" : Status; } }
 
         public IEnumerable<string> DayTokens()
@@ -47,9 +50,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
     {
         public int RoomId { get; set; }
         public string Name { get; set; }
+        public string Building { get; set; }
         public int Capacity { get; set; }
         public string RoomType { get; set; }
         public bool IsActive { get; set; }
+        public string DisplayName { get { return string.IsNullOrWhiteSpace(Building) ? Name : Building + " · " + Name; } }
     }
 
     public sealed class ScheduleChangeRequest

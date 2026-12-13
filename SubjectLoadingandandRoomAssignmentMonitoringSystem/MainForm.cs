@@ -950,6 +950,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             public RoomRecord Room { get; set; }
             public string Name { get { return Room.Name; } }
+            public string Building { get { return Room.Building; } }
             public string CapacityText { get { return Room.Capacity == 0 ? "Not set" : Room.Capacity.ToString(); } }
             public string RoomType { get { return Room.RoomType; } }
             public string StatusText { get { return Room.IsActive ? "Active" : "Inactive"; } }
@@ -963,6 +964,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private sealed class RoomEditorDialog : Form
         {
             private readonly TextBox txtName = new TextBox();
+            private readonly TextBox txtBuilding = new TextBox();
             private readonly NumericUpDown nudCapacity = new NumericUpDown();
             private readonly TextBox txtType = new TextBox();
             private readonly CheckBox chkActive = new CheckBox();
@@ -977,25 +979,28 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 FormBorderStyle = FormBorderStyle.FixedDialog;
                 MaximizeBox = false;
                 MinimizeBox = false;
-                ClientSize = new Size(390, 230);
+                ClientSize = new Size(390, 266);
                 AddRow("Room name", txtName, 18);
-                AddRow("Capacity (0 = unknown)", nudCapacity, 54);
-                AddRow("Room type", txtType, 90);
+                AddRow("Building", txtBuilding, 54);
+                AddRow("Capacity (0 = unknown)", nudCapacity, 90);
+                AddRow("Room type", txtType, 126);
                 chkActive.Text = "Active and available for scheduling";
-                chkActive.Location = new Point(145, 128);
+                chkActive.Location = new Point(145, 164);
                 chkActive.AutoSize = true;
                 Controls.Add(chkActive);
                 nudCapacity.Minimum = 0;
                 nudCapacity.Maximum = 10000;
                 txtName.MaxLength = 50;
+                txtBuilding.MaxLength = 100;
                 txtType.MaxLength = 50;
                 txtName.Text = room == null ? "" : room.Name;
+                txtBuilding.Text = room == null ? "" : room.Building;
                 nudCapacity.Value = room == null ? 0 : room.Capacity;
                 txtType.Text = room == null ? "General" : room.RoomType;
                 chkActive.Checked = room == null || room.IsActive;
-                var save = new Button { Text = "Save", Location = new Point(194, 174), Size = new Size(82, 32), DialogResult = DialogResult.None };
+                var save = new Button { Text = "Save", Location = new Point(194, 210), Size = new Size(82, 32), DialogResult = DialogResult.None };
                 save.Click += Save_Click;
-                var cancel = new Button { Text = "Cancel", Location = new Point(286, 174), Size = new Size(82, 32), DialogResult = DialogResult.Cancel };
+                var cancel = new Button { Text = "Cancel", Location = new Point(286, 210), Size = new Size(82, 32), DialogResult = DialogResult.Cancel };
                 Controls.Add(save);
                 Controls.Add(cancel);
                 AcceptButton = save;
@@ -1021,6 +1026,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     RoomId = editing == null ? 0 : editing.RoomId,
                     Name = txtName.Text.Trim(),
+                    Building = txtBuilding.Text.Trim(),
                     Capacity = (int)nudCapacity.Value,
                     RoomType = txtType.Text.Trim(),
                     IsActive = chkActive.Checked

@@ -683,7 +683,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             public string Faculty { get { return Schedule.FacultyName; } }
             public string Days { get { return Schedule.Days; } }
             public string Time { get { return Schedule.TimeText; } }
-            public string Room { get { return Schedule.Room; } }
+            public string Room { get { return Schedule.RoomText; } }
             public string Status { get { return Schedule.StatusText; } }
             public ScheduleRow(Schedule schedule) { Schedule = schedule; }
         }

@@ -145,15 +145,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             return string.IsNullOrWhiteSpace(building) ? type : type + " · " + building;
         }
 
-        // The Rooms table stores room code, type and capacity. These known codes
-        // use the campus building names shown in the registrar's availability view.
         private static string BuildingFor(RoomRecord room)
         {
-            string code = (room.Name ?? "").Trim();
-            if (code.Equals("RM-302", StringComparison.OrdinalIgnoreCase)) return "Main Bldg";
-            if (code.Equals("LAB-204", StringComparison.OrdinalIgnoreCase)) return "Tech Wing";
-            if (code.Equals("LAB-108", StringComparison.OrdinalIgnoreCase)) return "Eng Bldg";
-            return "";
+            return (room.Building ?? "").Trim();
         }
 
         private void SearchEnter(object sender, EventArgs e)
@@ -185,6 +179,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     roomRepository.Add(new RoomRecord
                     {
                         Name = dialog.RoomName,
+                        Building = dialog.Building,
                         RoomType = dialog.RoomType,
                         Capacity = dialog.Capacity,
                         IsActive = true
@@ -287,10 +282,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private sealed class AddRoomDialog : Form
         {
             private readonly TextBox roomNameInput = new TextBox();
+            private readonly TextBox buildingInput = new TextBox();
             private readonly ComboBox roomTypeInput = new ComboBox();
             private readonly NumericUpDown capacityInput = new NumericUpDown();
 
             public string RoomName { get { return roomNameInput.Text.Trim(); } }
+            public string Building { get { return buildingInput.Text.Trim(); } }
             public string RoomType { get { return Convert.ToString(roomTypeInput.SelectedItem); } }
             public int Capacity { get { return (int)capacityInput.Value; } }
 
@@ -302,7 +299,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 MinimizeBox = false;
                 MaximizeBox = false;
                 ShowInTaskbar = false;
-                ClientSize = new Size(380, 300);
+                ClientSize = new Size(380, 370);
                 BackColor = Color.FromArgb(247, 249, 247);
                 Font = new Font("Segoe UI", 9F);
 
@@ -319,15 +316,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 roomNameInput.Font = Font;
                 roomNameInput.BorderStyle = BorderStyle.FixedSingle;
 
-                var typeLabel = MakeLabel("Room Type", 24, 136);
-                roomTypeInput.SetBounds(22, 157, 336, 34);
+                var buildingLabel = MakeLabel("Building", 24, 136);
+                buildingInput.SetBounds(22, 157, 336, 34);
+                buildingInput.MaxLength = 100;
+
+                var typeLabel = MakeLabel("Room Type", 24, 204);
+                roomTypeInput.SetBounds(22, 225, 336, 34);
                 roomTypeInput.DropDownStyle = ComboBoxStyle.DropDownList;
                 roomTypeInput.Font = Font;
                 roomTypeInput.Items.AddRange(new object[] { "Lecture", "Computer Lab", "Hardware Lab", "Science Lab", "Seminar", "General" });
                 roomTypeInput.SelectedIndex = 0;
 
-                var capacityLabel = MakeLabel("Capacity", 24, 204);
-                capacityInput.SetBounds(22, 225, 130, 30);
+                var capacityLabel = MakeLabel("Capacity", 24, 272);
+                capacityInput.SetBounds(22, 293, 130, 30);
                 capacityInput.Minimum = 1;
                 capacityInput.Maximum = 300;
                 capacityInput.Value = 40;
@@ -338,7 +339,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     DialogResult = DialogResult.Cancel,
                     FlatStyle = FlatStyle.Flat,
                     BackColor = Color.White,
-                    Location = new Point(166, 222),
+                    Location = new Point(166, 312),
                     Size = new Size(88, 34)
                 };
                 var save = new Button
@@ -347,7 +348,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     FlatStyle = FlatStyle.Flat,
                     BackColor = Color.FromArgb(0, 69, 65),
                     ForeColor = Color.White,
-                    Location = new Point(270, 222),
+                    Location = new Point(270, 312),
                     Size = new Size(88, 34)
                 };
                 save.FlatAppearance.BorderSize = 0;
@@ -365,7 +366,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 };
                 AcceptButton = save;
                 CancelButton = cancel;
-                Controls.AddRange(new Control[] { heading, codeLabel, roomNameInput, typeLabel,
+                Controls.AddRange(new Control[] { heading, codeLabel, roomNameInput, buildingLabel, buildingInput, typeLabel,
                     roomTypeInput, capacityLabel, capacityInput, cancel, save });
             }
 
