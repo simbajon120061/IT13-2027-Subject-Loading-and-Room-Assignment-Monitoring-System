@@ -70,7 +70,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             tabOverloadRequest.BackColor = Color.FromArgb(247, 249, 247);
             tabOverloadRequest.Padding = Padding.Empty;
             tabNotifications = new TabPage();
-            tabNotifications.Text = "Notifications & My Profile";
+            tabNotifications.Text = "Notifications";
             tabNotifications.BackColor = Color.FromArgb(247, 249, 247);
             tabNotifications.Padding = Padding.Empty;
             tabProfile = new TabPage();
@@ -731,12 +731,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             var notesLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
                 BackColor = Color.White, Margin = Padding.Empty, Padding = Padding.Empty };
             notesLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            notesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58F)); notesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            var notesHeader = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1,
+            notesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 66F)); notesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            var notesHeader = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2,
                 BackColor = Color.White, Padding = new Padding(16, 8, 16, 8), Margin = Padding.Empty };
             notesHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 76F)); notesHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24F));
-            var notesTitle = TextLabel("Schedule & Request Notifications", 11F, true);
+            notesHeader.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); notesHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            var notesTitle = TextLabel("Notifications", 11F, true);
             notesTitle.Dock = DockStyle.Fill; notesTitle.TextAlign = ContentAlignment.MiddleLeft; notesTitle.UseMnemonic = false;
+            var notesSubtitle = TextLabel("Receive announcements, schedule updates, and request status notifications.", 8F);
+            notesSubtitle.Dock = DockStyle.Fill; notesSubtitle.TextAlign = ContentAlignment.TopLeft; notesSubtitle.ForeColor = Color.FromArgb(83, 98, 95);
             btnMarkNotificationsRead = new Button
             {
                 Name = "btnMarkNotificationsRead", Text = "Mark all as read", Dock = DockStyle.Fill, FlatStyle = FlatStyle.Flat,
@@ -744,7 +747,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 TextAlign = ContentAlignment.MiddleRight, Cursor = Cursors.Hand, Margin = Padding.Empty,
                 UseVisualStyleBackColor = false, FlatAppearance = { BorderSize = 0, MouseOverBackColor = Color.FromArgb(244, 248, 247) }
             };
-            notesHeader.Controls.Add(notesTitle, 0, 0); notesHeader.Controls.Add(btnMarkNotificationsRead, 1, 0);
+            notesHeader.Controls.Add(notesTitle, 0, 0); notesHeader.Controls.Add(notesSubtitle, 0, 1);
+            notesHeader.Controls.Add(btnMarkNotificationsRead, 1, 0); notesHeader.SetRowSpan(btnMarkNotificationsRead, 2);
             var notesBody = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = Padding.Empty, Padding = new Padding(16, 0, 16, 10) };
             notificationCards = new FlowLayoutPanel
             {
