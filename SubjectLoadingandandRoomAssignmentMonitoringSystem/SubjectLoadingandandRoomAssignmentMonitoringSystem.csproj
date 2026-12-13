@@ -10,6 +10,7 @@
     <RootNamespace>SubjectLoadingandandRoomAssignmentMonitoringSystem</RootNamespace>
     <AssemblyName>SubjectLoadingandandRoomAssignmentMonitoringSystem</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <RuntimeIdentifier>win</RuntimeIdentifier>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
