@@ -1,5 +1,14 @@
 using System.Drawing;
 using System.Windows.Forms;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
+using System;
+using System.ComponentModel;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -14,7 +23,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DateTimePicker startDate, endDate;
         private Button save;
         private DataGridView grid;
-
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -114,12 +122,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.grid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.grid.ColumnHeadersHeight = 42;
             this.grid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.Year,
-            this.Semester,
-            this.Dates,
-            this.Status,
-            this.Action});
+            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.Year, this.Semester, this.Dates, this.Status, this.Action });
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -298,9 +301,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             this.cboSemester.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboSemester.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.cboSemester.Items.AddRange(new object[] {
-            "1st Sem",
-            "2nd Sem"});
+            this.cboSemester.Items.AddRange(new object[] { "1st Sem", "2nd Sem" });
             this.cboSemester.Location = new System.Drawing.Point(0, 182);
             this.cboSemester.Name = "cboSemester";
             this.cboSemester.Size = new System.Drawing.Size(260, 28);
@@ -353,8 +354,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // save
             // 
-            this.save.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.save.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.save.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(69)))), ((int)(((byte)(65)))));
             this.save.FlatAppearance.BorderSize = 0;
             this.save.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -382,7 +382,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.createCard.ResumeLayout(false);
             this.createCard.PerformLayout();
             this.ResumeLayout(false);
-
         }
 
         private DataGridViewTextBoxColumn Year;
@@ -390,5 +389,43 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DataGridViewTextBoxColumn Dates;
         private DataGridViewTextBoxColumn Status;
         private DataGridViewButtonColumn Action;
+#region Presentation and responsive layout
+        private void LayoutCards()
+        {
+            int width = pageLayout.ClientSize.Width;
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime && width <= 0)
+                width = ClientSize.Width;
+            int gap = 24;
+            int leftWidth = Math.Max(420, (int)((width - gap) * .68));
+            int rightWidth = Math.Max(300, width - leftWidth);
+            pageLayout.ColumnStyles[0].SizeType = SizeType.Absolute;
+            pageLayout.ColumnStyles[0].Width = leftWidth;
+            pageLayout.ColumnStyles[1].SizeType = SizeType.Percent;
+            pageLayout.ColumnStyles[1].Width = 100;
+            listCard.Dock = DockStyle.Top;
+            createCard.Dock = DockStyle.Top;
+            listCard.Height = 138 + Math.Max(1, grid.Rows.Count) * 52;
+            createCard.Height = 395;
+            const int inset = 20;
+            int innerWidth = Math.Max(220, rightWidth - inset * 2);
+            createTitle.Location = new Point(inset, 18);
+            createSub.Location = new Point(inset, 49);
+            createSub.Width = innerWidth;
+            academicYearLabel.Location = new Point(inset, 84);
+            academicYear.Location = new Point(inset, 106);
+            academicYear.Width = innerWidth;
+            semesterLabel.Location = new Point(inset, 160);
+            cboSemester.Location = new Point(inset, 182);
+            cboSemester.Width = innerWidth;
+            save.SetBounds(inset, 342, innerWidth, 40);
+            error.SetBounds(inset, 298, innerWidth, 30);
+            error.Width = innerWidth;
+            int half = (innerWidth - 12) / 2;
+            startLabel.Location = new Point(inset, 236);
+            endLabel.Location = new Point(inset + half + 12, 236);
+            startDate.SetBounds(inset, 258, half, 34);
+            endDate.SetBounds(inset + half + 12, 258, half, 34);
+        }
+#endregion
     }
 }

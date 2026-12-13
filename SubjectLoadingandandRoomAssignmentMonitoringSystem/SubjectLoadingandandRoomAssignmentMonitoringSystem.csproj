@@ -51,6 +51,12 @@
   <ItemGroup>
     <PackageReference Include="MySqlConnector" Version="3.0.0" />
     <Compile Include="Data\DatabaseBackup.cs" />
+    <Compile Include="Controls\RoomManagementControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RoomManagementControl.Designer.cs">
+      <DependentUpon>RoomManagementControl.cs</DependentUpon>
+    </Compile>
     <EmbeddedResource Include="Database\MySqlSchema.sql">
       <LogicalName>Database.MySqlSchema.sql</LogicalName>
     </EmbeddedResource>

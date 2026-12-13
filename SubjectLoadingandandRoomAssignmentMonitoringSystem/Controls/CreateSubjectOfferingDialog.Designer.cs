@@ -1,3 +1,7 @@
+using System;
+using System.Linq;
+using System.Windows.Forms;
+
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class CreateSubjectOfferingDialog
@@ -17,10 +21,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private System.Windows.Forms.CheckedListBox checkedSections;
         private System.Windows.Forms.Button btnCancel;
         private System.Windows.Forms.Button btnCreate;
-
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+                components.Dispose();
             base.Dispose(disposing);
         }
 
@@ -85,10 +89,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.subjectLabel.Text = "Catalog Subject";
             this.cboSubject.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboSubject.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.cboSubject.Items.AddRange(new object[] {
-                "CS 301 — Algorithms & Complexity",
-                "CS 402 — Machine Learning",
-                "CS 105 — Discrete Structures"});
+            this.cboSubject.Items.AddRange(new object[] { "CS 301 — Algorithms & Complexity", "CS 402 — Machine Learning", "CS 105 — Discrete Structures" });
             this.cboSubject.Location = new System.Drawing.Point(22, 123);
             this.cboSubject.Size = new System.Drawing.Size(456, 28);
             this.cboSubject.SelectedIndex = 0;
@@ -98,10 +99,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.programLabel.Text = "Academic Program";
             this.cboProgram.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboProgram.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.cboProgram.Items.AddRange(new object[] {
-                "B.S. Computer Science (BSCS)",
-                "B.S. Information Technology (BSIT)",
-                "B.S. Computer Engineering (BSCPE)"});
+            this.cboProgram.Items.AddRange(new object[] { "B.S. Computer Science (BSCS)", "B.S. Information Technology (BSIT)", "B.S. Computer Engineering (BSCPE)" });
             this.cboProgram.Location = new System.Drawing.Point(22, 189);
             this.cboProgram.Size = new System.Drawing.Size(456, 28);
             this.cboProgram.SelectedIndex = 0;
@@ -121,8 +119,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.sectionsLabel.Text = "Sections";
             this.checkedSections.CheckOnClick = true;
             this.checkedSections.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.checkedSections.Items.AddRange(new object[] {
-                "BSCS-1A", "BSCS-1B", "BSCS-3A", "BSCS-3B", "BSCS-4A", "BSIT-2A", "BSCPE-3A"});
+            this.checkedSections.Items.AddRange(new object[] { "BSCS-1A", "BSCS-1B", "BSCS-3A", "BSCS-3B", "BSCS-4A", "BSIT-2A", "BSCPE-3A" });
             this.checkedSections.Location = new System.Drawing.Point(22, 321);
             this.checkedSections.Size = new System.Drawing.Size(456, 148);
             this.btnCancel.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;

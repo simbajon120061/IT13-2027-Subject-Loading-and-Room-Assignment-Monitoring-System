@@ -1,5 +1,12 @@
 using System.Drawing;
 using System.Windows.Forms;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing.Drawing2D;
+using System.Linq;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -27,7 +34,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private NumericUpDown capacityInput;
         private Panel separator;
         private Button actionButton;
-
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -157,11 +163,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             this.filter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.filter.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.filter.Items.AddRange(new object[] {
-            "All Programs",
-            "BSCS",
-            "BSIT",
-            "BSCPE"});
+            this.filter.Items.AddRange(new object[] { "All Programs", "BSCS", "BSIT", "BSCPE" });
             this.filter.Location = new System.Drawing.Point(252, 16);
             this.filter.Name = "filter";
             this.filter.Size = new System.Drawing.Size(110, 28);
@@ -201,12 +203,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.grid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.grid.ColumnHeadersHeight = 40;
             this.grid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.dataGridViewTextBoxColumn1,
-            this.dataGridViewTextBoxColumn2,
-            this.dataGridViewTextBoxColumn3,
-            this.dataGridViewTextBoxColumn4,
-            this.dataGridViewTextBoxColumn5});
+            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.dataGridViewTextBoxColumn1, this.dataGridViewTextBoxColumn2, this.dataGridViewTextBoxColumn3, this.dataGridViewTextBoxColumn4, this.dataGridViewTextBoxColumn5 });
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 8.5F);
@@ -311,8 +308,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // detailBody
             // 
-            this.detailBody.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.detailBody.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.detailBody.Font = new System.Drawing.Font("Segoe UI", 8F);
             this.detailBody.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(77)))), ((int)(((byte)(91)))), ((int)(((byte)(89)))));
             this.detailBody.Location = new System.Drawing.Point(20, 43);
@@ -323,8 +319,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // separator
             // 
-            this.separator.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.separator.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.separator.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(193)))), ((int)(((byte)(207)))), ((int)(((byte)(204)))));
             this.separator.Location = new System.Drawing.Point(20, 88);
             this.separator.Name = "separator";
@@ -333,8 +328,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // sectionCodeLabel
             // 
-            this.sectionCodeLabel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.sectionCodeLabel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.sectionCodeLabel.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.sectionCodeLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(40)))), ((int)(((byte)(39)))));
             this.sectionCodeLabel.Location = new System.Drawing.Point(20, 104);
@@ -345,8 +339,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // sectionCodeInput
             // 
-            this.sectionCodeInput.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.sectionCodeInput.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.sectionCodeInput.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.sectionCodeInput.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.sectionCodeInput.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(117)))), ((int)(((byte)(128)))), ((int)(((byte)(126)))));
@@ -358,8 +351,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // programLabel
             // 
-            this.programLabel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.programLabel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.programLabel.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.programLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(40)))), ((int)(((byte)(39)))));
             this.programLabel.Location = new System.Drawing.Point(20, 176);
@@ -370,14 +362,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // programInput
             // 
-            this.programInput.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.programInput.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.programInput.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.programInput.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.programInput.Items.AddRange(new object[] {
-            "B.S. Computer Science (BSCS)",
-            "B.S. Information Technology (BSIT)",
-            "B.S. Computer Engineering (BSCPE)"});
+            this.programInput.Items.AddRange(new object[] { "B.S. Computer Science (BSCS)", "B.S. Information Technology (BSIT)", "B.S. Computer Engineering (BSCPE)" });
             this.programInput.Location = new System.Drawing.Point(20, 197);
             this.programInput.Name = "programInput";
             this.programInput.Size = new System.Drawing.Size(548, 28);
@@ -397,11 +385,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             this.yearInput.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.yearInput.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.yearInput.Items.AddRange(new object[] {
-            "1st Year",
-            "2nd Year",
-            "3rd Year",
-            "4th Year"});
+            this.yearInput.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
             this.yearInput.Location = new System.Drawing.Point(20, 270);
             this.yearInput.Name = "yearInput";
             this.yearInput.Size = new System.Drawing.Size(116, 28);
@@ -409,8 +393,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // capacityLabel
             // 
-            this.capacityLabel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.capacityLabel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.capacityLabel.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.capacityLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(40)))), ((int)(((byte)(39)))));
             this.capacityLabel.Location = new System.Drawing.Point(150, 249);
@@ -421,33 +404,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // capacityInput
             // 
-            this.capacityInput.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.capacityInput.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.capacityInput.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.capacityInput.Location = new System.Drawing.Point(150, 270);
-            this.capacityInput.Maximum = new decimal(new int[] {
-            200,
-            0,
-            0,
-            0});
-            this.capacityInput.Minimum = new decimal(new int[] {
-            1,
-            0,
-            0,
-            0});
+            this.capacityInput.Maximum = new decimal (new int[] { 200, 0, 0, 0 });
+            this.capacityInput.Minimum = new decimal (new int[] { 1, 0, 0, 0 });
             this.capacityInput.Name = "capacityInput";
             this.capacityInput.Size = new System.Drawing.Size(418, 27);
             this.capacityInput.TabIndex = 10;
-            this.capacityInput.Value = new decimal(new int[] {
-            40,
-            0,
-            0,
-            0});
+            this.capacityInput.Value = new decimal (new int[] { 40, 0, 0, 0 });
             // 
             // actionButton
             // 
-            this.actionButton.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.actionButton.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.actionButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(69)))), ((int)(((byte)(65)))));
             this.actionButton.FlatAppearance.BorderSize = 0;
             this.actionButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -477,7 +446,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.detailCard.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.capacityInput)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn1;
@@ -485,5 +453,171 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn3;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn4;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
+#region Presentation and responsive layout
+        private void LayoutPage()
+        {
+            if (pageLayout == null || splitLayout == null || listCard == null || detailCard == null)
+                return;
+            int width = Math.Max(0, ClientSize.Width);
+            if (width == 0)
+                return;
+            bool stacked = width < 880;
+            splitLayout.SuspendLayout();
+            splitLayout.Dock = stacked ? DockStyle.Top : DockStyle.Fill;
+            splitLayout.Margin = Padding.Empty;
+            splitLayout.Width = width;
+            splitLayout.ColumnStyles.Clear();
+            splitLayout.RowStyles.Clear();
+            if (stacked)
+            {
+                splitLayout.ColumnCount = 1;
+                splitLayout.RowCount = 2;
+                splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+                int tableHeight = Math.Max(320, ClientSize.Height - 399);
+                splitLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, tableHeight));
+                splitLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 399F));
+                splitLayout.SetCellPosition(listCard, new TableLayoutPanelCellPosition(0, 0));
+                splitLayout.SetCellPosition(detailCard, new TableLayoutPanelCellPosition(0, 1));
+                splitLayout.Height = tableHeight + 399;
+                listCard.Margin = new Padding(0, 0, 0, 16);
+            }
+            else
+            {
+                splitLayout.ColumnCount = 2;
+                splitLayout.RowCount = 1;
+                splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 68F));
+                splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32F));
+                splitLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+                splitLayout.SetCellPosition(listCard, new TableLayoutPanelCellPosition(0, 0));
+                splitLayout.SetCellPosition(detailCard, new TableLayoutPanelCellPosition(1, 0));
+                listCard.Margin = new Padding(0, 0, 24, 0);
+            }
+
+            listCard.Dock = DockStyle.Fill;
+            detailCard.Dock = DockStyle.Top;
+            detailCard.Height = 399;
+            splitLayout.ResumeLayout(true);
+            LayoutToolbar();
+            LayoutDetailCard();
+        }
+
+        private void LayoutToolbar()
+        {
+            if (toolbarCard == null || search == null || filter == null || count == null)
+                return;
+            int width = toolbarCard.ClientSize.Width;
+            if (width <= 0)
+                return;
+            search.SetBounds(16, 17, 224, 32);
+            filter.SetBounds(252, 17, 110, 32);
+            const int countWidth = 142;
+            count.SetBounds(Math.Max(370, width - countWidth - 16), 17, countWidth, 32);
+            count.TextAlign = ContentAlignment.MiddleRight;
+            count.AutoSize = false;
+        }
+
+        private void LayoutDetailCard()
+        {
+            if (detailCard == null || detailTitle == null || actionButton == null)
+                return;
+            int contentWidth = Math.Max(0, detailCard.ClientSize.Width - 40);
+            if (contentWidth <= 0)
+                return;
+            const int left = 20;
+            detailTitle.SetBounds(left, 18, contentWidth, 26);
+            detailBody.SetBounds(left, 43, contentWidth, 36);
+            separator.SetBounds(left, 88, contentWidth, 1);
+            sectionCodeLabel.SetBounds(left, 104, contentWidth, 18);
+            sectionCodeInput.SetBounds(left, 125, contentWidth, 34);
+            programLabel.SetBounds(left, 176, contentWidth, 18);
+            programInput.SetBounds(left, 197, contentWidth, 34);
+            int yearWidth = Math.Max(92, (contentWidth - 12) / 2);
+            int capacityLeft = left + yearWidth + 12;
+            int capacityWidth = Math.Max(88, contentWidth - yearWidth - 12);
+            yearLabel.SetBounds(left, 249, yearWidth, 18);
+            yearInput.SetBounds(left, 270, yearWidth, 34);
+            capacityLabel.SetBounds(capacityLeft, 249, capacityWidth, 18);
+            capacityInput.SetBounds(capacityLeft, 270, capacityWidth, 34);
+            actionButton.SetBounds(left, Math.Max(333, detailCard.ClientSize.Height - 58), contentWidth, 38);
+        }
+
+        private void Grid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.RowIndex >= grid.Rows.Count)
+                return;
+            string columnName = grid.Columns[e.ColumnIndex].Name;
+            string text = Convert.ToString(e.FormattedValue) ?? "";
+            if (columnName == "SectionCode")
+            {
+                e.PaintBackground(e.CellBounds, true);
+                using (var font = new Font("Segoe UI", 8F, FontStyle.Bold))
+                    TextRenderer.DrawText(e.Graphics, text, font, new Rectangle(e.CellBounds.Left + 12, e.CellBounds.Top, e.CellBounds.Width - 20, e.CellBounds.Height), Color.FromArgb(0, 75, 69), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                PaintRowDivider(e);
+                e.Handled = true;
+                return;
+            }
+
+            if (columnName != "OverlapCheck")
+                return;
+            e.PaintBackground(e.CellBounds, true);
+            bool conflict = text.IndexOf("Overlap", StringComparison.OrdinalIgnoreCase) >= 0;
+            Color fill = conflict ? Color.FromArgb(255, 218, 216) : Color.FromArgb(220, 252, 231);
+            Color ink = conflict ? Color.FromArgb(160, 25, 25) : Color.FromArgb(22, 101, 52);
+            using (var font = new Font("Segoe UI", 7F, FontStyle.Bold))
+            using (var brush = new SolidBrush(fill))
+            {
+                int width = Math.Min(e.CellBounds.Width - 12, Math.Max(72, TextRenderer.MeasureText(text, font).Width + 18));
+                var badge = new Rectangle(e.CellBounds.Left + (e.CellBounds.Width - width) / 2, e.CellBounds.Top + (e.CellBounds.Height - 23) / 2, width, 23);
+                using (GraphicsPath path = RoundedPath(badge, 12))
+                    e.Graphics.FillPath(brush, path);
+                TextRenderer.DrawText(e.Graphics, text, font, badge, ink, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+            }
+
+            PaintRowDivider(e);
+            e.Handled = true;
+        }
+
+        private static void PaintRowDivider(DataGridViewCellPaintingEventArgs e)
+        {
+            using (var pen = new Pen(Color.FromArgb(193, 207, 204)))
+                e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
+        }
+
+        private static GraphicsPath RoundedPath(Rectangle bounds, int radius)
+        {
+            int diameter = Math.Max(1, Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height)));
+            var path = new GraphicsPath();
+            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+#endregion
+        private void InitializeSectionLayoutEvents()
+        {
+            grid.CellPainting += Grid_CellPainting;
+            toolbarCard.SizeChanged += (sender, args) => LayoutToolbar();
+            detailCard.SizeChanged += (sender, args) => LayoutDetailCard();
+            SizeChanged += (sender, args) => LayoutPage();
+        }
+
+        private void InitializeSectionInputsAppearance()
+        {
+            search.Text = SearchHint;
+            sectionCodeInput.Text = SectionHint;
+            search.ForeColor = Color.FromArgb(108, 119, 117);
+            sectionCodeInput.ForeColor = Color.FromArgb(108, 119, 117);
+            if (filter.Items.Count > 0)
+                filter.SelectedIndex = 0;
+            if (programInput.Items.Count > 0)
+                programInput.SelectedIndex = 0;
+            if (yearInput.Items.Count > 0)
+                yearInput.SelectedIndex = 0;
+            detailTitle.AutoSize = false;
+            LayoutPage();
+        }
     }
 }

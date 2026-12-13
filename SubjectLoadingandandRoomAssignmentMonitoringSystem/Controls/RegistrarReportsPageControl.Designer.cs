@@ -1,5 +1,14 @@
 using System.Drawing;
 using System.Windows.Forms;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.Drawing.Drawing2D;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -21,7 +30,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Label previewSummary;
         private Label readyBadge;
         private DataGridView previewGrid;
-
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -64,8 +72,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // toolbarCard
             // 
-            this.toolbarCard.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.toolbarCard.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.toolbarCard.BackColor = System.Drawing.Color.White;
             this.toolbarCard.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(193)))), ((int)(((byte)(207)))), ((int)(((byte)(204)))));
             this.toolbarCard.Controls.Add(this.tabsCard);
@@ -209,8 +216,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // previewCard
             // 
-            this.previewCard.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.previewCard.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.previewCard.BackColor = System.Drawing.Color.White;
             this.previewCard.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(193)))), ((int)(((byte)(207)))), ((int)(((byte)(204)))));
             this.previewCard.Controls.Add(this.previewGrid);
@@ -324,8 +330,105 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             ((System.ComponentModel.ISupportInitialize)(this.previewGrid)).EndInit();
             this.previewHeader.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
 
+#region Presentation and responsive layout
+        private void LayoutContent()
+        {
+            if (pageCanvas == null)
+                return;
+            int width = Math.Max(0, pageCanvas.ClientSize.Width);
+            toolbarCard.SetBounds(0, 0, width, 70);
+            int previewHeight = Math.Max(180, pageCanvas.ClientSize.Height - 94);
+            previewCard.SetBounds(0, 94, width, previewHeight);
+            int pdfX = Math.Max(690, width - 268);
+            int excelX = Math.Max(pdfX + 119 + 8, width - 140);
+            int excelWidth = Math.Max(96, Math.Min(124, width - excelX - 16));
+            int pdfWidth = Math.Max(96, Math.Min(119, excelX - pdfX - 8));
+            btnExportPdf.SetBounds(pdfX, 17, pdfWidth, 36);
+            btnExportExcel.SetBounds(excelX, 17, excelWidth, 36);
+            departmentFilter.SetBounds(493, 17, Math.Max(130, Math.Min(180, pdfX - 508)), 36);
+            tabsCard.SetBounds(16, 17, 462, 36);
+            previewHeader.SetBounds(12, 1, Math.Max(0, width - 24), 71);
+            previewGrid.SetBounds(12, 72, Math.Max(0, width - 24), Math.Max(0, previewHeight - 84));
+            readyBadge.Location = new Point(Math.Max(12, previewHeader.ClientSize.Width - readyBadge.Width - 12), 20);
+            previewTitle.Width = Math.Max(250, previewHeader.ClientSize.Width - 170);
+            previewSummary.Width = Math.Max(250, previewHeader.ClientSize.Width - 35);
+        }
+
+        private static void SetTabState(Button button, bool selected)
+        {
+            button.BackColor = selected ? Color.FromArgb(0, 79, 73) : Color.FromArgb(241, 244, 243);
+            button.ForeColor = selected ? Color.White : Color.FromArgb(62, 73, 71);
+            button.FlatAppearance.MouseOverBackColor = selected ? Color.FromArgb(0, 79, 73) : Color.FromArgb(227, 235, 232);
+            ApplyRoundedRegion(button, 14);
+        }
+
+        private void BindGrid(ReportSnapshot report)
+        {
+            previewGrid.SuspendLayout();
+            previewGrid.Rows.Clear();
+            previewGrid.Columns.Clear();
+            float[] facultyWeights =
+            {
+                10F,
+                18F,
+                26F,
+                12F,
+                10F,
+                12F,
+                12F
+            };
+            bool facultyReport = report.Headers.Length == facultyWeights.Length && report.Headers[0] == "Faculty ID";
+            for (int columnIndex = 0; columnIndex < report.Headers.Length; columnIndex++)
+            {
+                string header = report.Headers[columnIndex];
+                previewGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = header.Replace(" ", ""), HeaderText = header, FillWeight = facultyReport ? facultyWeights[columnIndex] : 100F / report.Headers.Length, MinimumWidth = 62, SortMode = DataGridViewColumnSortMode.NotSortable, ReadOnly = true });
+                if (header == "Department")
+                    previewGrid.Columns[columnIndex].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            }
+
+            foreach (ReportRow row in report.Rows)
+            {
+                int rowIndex = previewGrid.Rows.Add(row.Values);
+                if (report.BadgeColumn >= 0)
+                {
+                    DataGridViewCell cell = previewGrid.Rows[rowIndex].Cells[report.BadgeColumn];
+                    string value = Convert.ToString(cell.Value);
+                    bool overload = value.StartsWith("+", StringComparison.Ordinal);
+                    cell.Style.BackColor = overload ? Color.FromArgb(255, 242, 199) : Color.FromArgb(219, 252, 231);
+                    cell.Style.ForeColor = overload ? Color.FromArgb(143, 70, 12) : Color.FromArgb(19, 101, 56);
+                    cell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    cell.Style.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
+                }
+            }
+
+            previewGrid.ClearSelection();
+            previewGrid.ResumeLayout(true);
+        }
+
+        private static void ApplyRoundedRegion(Control control, int radius)
+        {
+            if (control.Width < 2 || control.Height < 2)
+                return;
+            using (var path = new GraphicsPath())
+            {
+                int diameter = Math.Min(radius * 2, Math.Min(control.Width, control.Height));
+                Rectangle bounds = new Rectangle(0, 0, control.Width, control.Height);
+                path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+                path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+                path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+                path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+                path.CloseFigure();
+                control.Region = new Region(path);
+            }
+        }
+
+#endregion
+        private void InitializeReportAppearance()
+        {
+            ApplyRoundedRegion(readyBadge, 11);
+            SizeChanged += (sender, args) => LayoutContent();
+        }
     }
 }

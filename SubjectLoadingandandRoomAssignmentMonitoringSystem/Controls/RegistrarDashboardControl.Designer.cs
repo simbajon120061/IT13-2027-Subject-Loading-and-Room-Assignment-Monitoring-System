@@ -1,3 +1,11 @@
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class RegistrarDashboardControl
@@ -71,10 +79,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private System.Windows.Forms.DataGridViewTextBoxColumn roomTypeColumn;
         private System.Windows.Forms.DataGridViewTextBoxColumn roomCapacityColumn;
         private System.Windows.Forms.DataGridViewTextBoxColumn roomStatusColumn;
-
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+                components.Dispose();
             base.Dispose(disposing);
         }
 

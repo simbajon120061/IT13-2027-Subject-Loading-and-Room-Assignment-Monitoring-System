@@ -1,5 +1,14 @@
 using System.Drawing;
 using System.Windows.Forms;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.ComponentModel;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -13,7 +22,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private ComboBox cboModule;
         private Button export;
         private Label note;
-
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -102,12 +110,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.grid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.grid.ColumnHeadersHeight = 42;
             this.grid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.Timestamp,
-            this.Actor,
-            this.Module,
-            this.Details,
-            this.Outcome});
+            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.Timestamp, this.Actor, this.Module, this.Details, this.Outcome });
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -205,9 +208,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             this.cboModule.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboModule.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.cboModule.Items.AddRange(new object[] {
-            "All Modules",
-            "Authentication"});
+            this.cboModule.Items.AddRange(new object[] { "All Modules", "Authentication" });
             this.cboModule.Location = new System.Drawing.Point(300, 2);
             this.cboModule.Name = "cboModule";
             this.cboModule.Size = new System.Drawing.Size(174, 28);
@@ -240,7 +241,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.toolbar.ResumeLayout(false);
             this.toolbar.PerformLayout();
             this.ResumeLayout(false);
-
         }
 
         private DataGridViewTextBoxColumn Timestamp;
@@ -248,5 +248,32 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DataGridViewTextBoxColumn Module;
         private DataGridViewTextBoxColumn Details;
         private DataGridViewTextBoxColumn Outcome;
+#region Presentation and responsive layout
+        private void LayoutToolbar()
+        {
+            if (toolbar == null)
+                return;
+            int width = toolbar.ClientSize.Width;
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime && width <= 0)
+                width = ClientSize.Width - card.Padding.Horizontal;
+            search.SetBounds(0, 2, Math.Min(290, Math.Max(180, width - 500)), 36);
+            cboModule.SetBounds(search.Right + 12, 2, 174, 36);
+            export.SetBounds(width - export.Width, 2, export.Width, 36);
+        }
+
+        private void LayoutAuditCard()
+        {
+            if (card == null || grid == null || tableLayout == null)
+                return;
+            int rowHeight = grid.RowTemplate.Height;
+            int gridHeight = grid.ColumnHeadersHeight + grid.Rows.Count * rowHeight;
+            tableLayout.RowStyles[0].SizeType = SizeType.Absolute;
+            tableLayout.RowStyles[0].Height = Math.Max(gridHeight, grid.ColumnHeadersHeight);
+            tableLayout.RowStyles[1].SizeType = SizeType.Absolute;
+            tableLayout.RowStyles[1].Height = 28;
+            card.Dock = DockStyle.Top;
+            card.Height = card.Padding.Vertical + toolbar.Height + gridHeight + 28 + 8;
+        }
+#endregion
     }
 }

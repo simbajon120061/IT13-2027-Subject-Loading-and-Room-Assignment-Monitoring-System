@@ -12,15 +12,13 @@ using System.Windows.Forms;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
-public sealed partial class AuditLogsAdminControl : UserControl
+    public sealed partial class AuditLogsAdminControl : UserControl
     {
         private const int EmSetCueBanner = 0x1501;
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr SendMessage(IntPtr hWnd, int message, IntPtr wParam, string lParam);
-
         private readonly AuditLogRepository auditLogs = new AuditLogRepository(DbConnectionFactory.Default);
         private List<AuditRow> rows = new List<AuditRow>();
-
         public AuditLogsAdminControl()
         {
             InitializeComponent();
@@ -28,7 +26,8 @@ public sealed partial class AuditLogsAdminControl : UserControl
             cboModule.SelectedIndexChanged += (s, e) => BindRows();
             export.Click += (s, e) => ExportCsv();
             search.HandleCreated += (s, e) => SetSearchCueBanner();
-            if (search.IsHandleCreated) SetSearchCueBanner();
+            if (search.IsHandleCreated)
+                SetSearchCueBanner();
             Resize += (s, e) => LayoutAuditCard();
             toolbar.Resize += (s, e) => LayoutToolbar();
             Load += (s, e) => LoadRows();
@@ -40,6 +39,7 @@ public sealed partial class AuditLogsAdminControl : UserControl
                 grid.Rows.Add("2026-12-09 14:12:03", "Unknown IP (192.168.14.88)", "Authentication", "3 failed login attempts for account EMP-1004", "Blocked");
                 note.Text = "Persistent audit history is shown below.";
             }
+
             LayoutToolbar();
         }
 
@@ -52,73 +52,57 @@ public sealed partial class AuditLogsAdminControl : UserControl
         {
             try
             {
-                rows = auditLogs.GetAll().Select(item => new AuditRow
-                {
-                    Timestamp = item.LoggedAt, Actor = item.Actor, Module = item.Module,
-                    Details = item.Details, Outcome = item.Outcome
-                }).ToList();
+                rows = auditLogs.GetAll().Select(item => new AuditRow { Timestamp = item.LoggedAt, Actor = item.Actor, Module = item.Module, Details = item.Details, Outcome = item.Outcome }).ToList();
                 note.Text = rows.Count == 0 ? "No audited transactions have been recorded yet." : "Persistent audit history is shown below.";
                 BindRows();
             }
-            catch (Exception ex) { note.Text = "Unable to load audit activity: " + ex.Message; }
+            catch (Exception ex)
+            {
+                note.Text = "Unable to load audit activity: " + ex.Message;
+            }
         }
 
         private void BindRows()
         {
-            if (grid.Columns.Count == 0) return;
+            if (grid.Columns.Count == 0)
+                return;
             string query = search.Text.Trim();
-            var filtered = rows.Where(r =>
-                (cboModule.SelectedItem == null || Convert.ToString(cboModule.SelectedItem) == "All Modules" || r.Module == Convert.ToString(cboModule.SelectedItem)) &&
-                (query.Length == 0 || (r.Actor + " " + r.Module + " " + r.Details).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
+            var filtered = rows.Where(r => (cboModule.SelectedItem == null || Convert.ToString(cboModule.SelectedItem) == "All Modules" || r.Module == Convert.ToString(cboModule.SelectedItem)) && (query.Length == 0 || (r.Actor + " " + r.Module + " " + r.Details).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
             grid.Rows.Clear();
             foreach (AuditRow row in filtered)
                 grid.Rows.Add(row.Timestamp.ToString("yyyy-MM-dd HH:mm:ss"), row.Actor, row.Module, row.Details, row.Outcome);
             LayoutAuditCard();
         }
 
-        private void LayoutToolbar()
-        {
-            if (toolbar == null) return;
-            int width = toolbar.ClientSize.Width;
-            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime && width <= 0)
-                width = ClientSize.Width - card.Padding.Horizontal;
-            search.SetBounds(0, 2, Math.Min(290, Math.Max(180, width - 500)), 36);
-            cboModule.SetBounds(search.Right + 12, 2, 174, 36);
-            export.SetBounds(width - export.Width, 2, export.Width, 36);
-        }
-
-        private void LayoutAuditCard()
-        {
-            if (card == null || grid == null || tableLayout == null) return;
-            int rowHeight = grid.RowTemplate.Height;
-            int gridHeight = grid.ColumnHeadersHeight + grid.Rows.Count * rowHeight;
-            tableLayout.RowStyles[0].SizeType = SizeType.Absolute;
-            tableLayout.RowStyles[0].Height = Math.Max(gridHeight, grid.ColumnHeadersHeight);
-            tableLayout.RowStyles[1].SizeType = SizeType.Absolute;
-            tableLayout.RowStyles[1].Height = 28;
-            card.Dock = DockStyle.Top;
-            card.Height = card.Padding.Vertical + toolbar.Height + gridHeight + 28 + 8;
-        }
-
         private void ExportCsv()
         {
-            using (var dialog = new SaveFileDialog { Filter = "CSV file (*.csv)|*.csv", FileName = "AuditLogs.csv", AddExtension = true })
+            using (var dialog = new SaveFileDialog
             {
-                if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                Filter = "CSV file (*.csv)|*.csv",
+                FileName = "AuditLogs.csv",
+                AddExtension = true
+            }
+
+            )
+            {
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+                    return;
                 var csv = new StringBuilder("Timestamp,Actor,Module,Transaction Details,Outcome\r\n");
                 foreach (AuditRow row in rows)
-                    csv.Append(Csv(row.Timestamp.ToString("yyyy-MM-dd HH:mm:ss"))).Append(',')
-                        .Append(Csv(row.Actor)).Append(',').Append(Csv(row.Module)).Append(',')
-                        .Append(Csv(row.Details)).Append(',').Append(Csv(row.Outcome)).Append("\r\n");
+                    csv.Append(Csv(row.Timestamp.ToString("yyyy-MM-dd HH:mm:ss"))).Append(',').Append(Csv(row.Actor)).Append(',').Append(Csv(row.Module)).Append(',').Append(Csv(row.Details)).Append(',').Append(Csv(row.Outcome)).Append("\r\n");
                 File.WriteAllText(dialog.FileName, csv.ToString(), Encoding.UTF8);
             }
         }
 
-        private static string Csv(string value) { return "\"" + (value ?? "").Replace("\"", "\"\"") + "\""; }
+        private static string Csv(string value)
+        {
+            return "\"" + (value ?? "").Replace("\"", "\"\"") + "\"";
+        }
 
         private sealed class AuditRow
         {
-            public DateTime Timestamp; public string Actor, Module, Details, Outcome;
+            public DateTime Timestamp;
+            public string Actor, Module, Details, Outcome;
         }
     }
 }
