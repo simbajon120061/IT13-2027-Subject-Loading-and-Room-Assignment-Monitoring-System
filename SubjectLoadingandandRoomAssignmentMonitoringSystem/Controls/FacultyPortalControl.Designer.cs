@@ -302,7 +302,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblLoadSections = TextLabel("Across 0 assigned sections", 8.5F); lblLoadSections.Dock = DockStyle.Fill; lblLoadSections.ForeColor = Color.FromArgb(83, 98, 95); lblLoadSections.TextAlign = ContentAlignment.TopLeft;
             hoursStack.Controls.Add(lblLoadHours, 0, 0); hoursStack.Controls.Add(lblLoadSections, 0, 1); Body(hours).Controls.Add(hoursStack);
             summary.Controls.Add(allocation, 0, 0); summary.Controls.Add(hours, 1, 0); root.Controls.Add(summary, 0, 0);
-            var assigned = Card("Assigned Subjects — Current Semester", "Official load published by the Office of the University Registrar.");
+            var assigned = Card("Assigned Subjects — Current Semester", "View published subjects, assigned units, and total weekly teaching hours.");
             gridTeachingLoad = Grid("Code", "Subject Title", "Section", "Schedule", "Room", "Units / Hrs", "Status"); AddGrid(assigned, gridTeachingLoad);
             root.Controls.Add(assigned, 0, 1); tabTeachingLoad.Controls.Add(root);
         }
