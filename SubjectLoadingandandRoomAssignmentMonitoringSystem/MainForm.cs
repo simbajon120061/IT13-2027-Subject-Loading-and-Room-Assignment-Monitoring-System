@@ -137,7 +137,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             adminAccessBadge.Text = registrarShell ? "Operational Access" : facultyShell ? "Read & Request Access" : "Full Access";
             adminAccessBadge.UseMnemonic = false;
             pnlSidebar.Visible = true;
-            pnlUser.Height = 108;
+            pnlUser.Height = registrarShell || facultyShell ? 108 : 156;
+            btnAdminConfiguration.Visible = !registrarShell && !facultyShell;
             pnlSidebar.BackColor = AdminSidebarColor;
             lblAppName.Text = registrarShell ? "▣  Academic Pulse\n     Registrar Operations" : facultyShell ? "▣  Academic Pulse\n     Faculty Portal" : "▣  Academic Pulse\n     Admin Control";
             flpMenu.BackColor = AdminSidebarColor;
@@ -274,16 +275,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             if (adminShell == null || pnlUser == null || btnLogout == null) return;
             int left = registrarShell || facultyShell ? 58 : 20;
             int width = Math.Max(104, pnlUser.ClientSize.Width - left - 16);
-            lblUserName.SetBounds(left, 12, width, 22);
+            int accountOffset = registrarShell || facultyShell ? 0 : 48;
+            if (accountOffset > 0)
+                btnAdminConfiguration.SetBounds(12, 4, Math.Max(104, pnlUser.ClientSize.Width - 24), 36);
+            lblUserName.SetBounds(left, accountOffset + 12, width, 22);
             lblUserName.AutoSize = false;
             lblUserName.AutoEllipsis = true;
-            lblUserRole.SetBounds(left, 34, width, 20);
+            lblUserRole.SetBounds(left, accountOffset + 34, width, 20);
             lblUserRole.AutoSize = false;
             lblUserRole.AutoEllipsis = true;
             btnLogout.Text = "Log out";
             btnLogout.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             btnLogout.AccessibleName = "Log out";
-            btnLogout.SetBounds(left, 61, width, 28);
+            btnLogout.SetBounds(left, accountOffset + 61, width, 28);
             if (registrarShell || facultyShell)
             {
                 lblAdminAvatar.Visible = true;
@@ -546,14 +550,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 if (DateTime.Now - lastBackupAttempt < TimeSpan.FromHours(1)) return;
                 lastBackupAttempt = DateTime.Now;
                 Directory.CreateDirectory(directory);
-                string backupPath = Path.Combine(directory, "SubjectLoadingDB_auto_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".bak");
-                using (var connection = DbConnectionFactory.Default.CreateConnection())
-                using (var command = new System.Data.SqlClient.SqlCommand("BACKUP DATABASE [SubjectLoadingDB] TO DISK = @path WITH INIT", connection))
-                {
-                    command.Parameters.AddWithValue("@path", backupPath);
-                    connection.Open();
-                    command.ExecuteNonQuery();
-                }
+                string backupPath = Path.Combine(directory, "SubjectLoadingDB_auto_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".sql");
+                DatabaseBackup.Create(DbConnectionFactory.Default, backupPath);
                 string timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
                 settings.Save(new Dictionary<string, string> { { "LastBackup", timestamp } });
             }
@@ -619,7 +617,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
         private void ShowPage(string name)
         {
             activePageName = name;
-            foreach (Button b in flpMenu.Controls.OfType<Button>())
+            foreach (Button b in flpMenu.Controls.OfType<Button>().Concat(new[] { btnAdminConfiguration }))
             {
                 string route = string.IsNullOrEmpty(b.AccessibleName) ? b.Text : b.AccessibleName;
                 bool active = route == name;

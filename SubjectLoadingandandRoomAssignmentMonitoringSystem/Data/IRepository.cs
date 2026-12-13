@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using MySqlConnector;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -34,24 +34,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public SystemSettingsStore(DbConnectionFactory factory)
         {
             this.factory = factory;
-            using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF OBJECT_ID('dbo.ApplicationSettings', 'U') IS NULL
-                CREATE TABLE dbo.ApplicationSettings
-                (
-                    SettingKey NVARCHAR(100) NOT NULL PRIMARY KEY,
-                    SettingValue NVARCHAR(4000) NOT NULL
-                )", connection))
-            {
-                connection.Open();
-                command.ExecuteNonQuery();
-            }
+            this.factory.EnsureSchema();
         }
 
         public Dictionary<string, string> GetAll()
         {
             var settings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT SettingKey, SettingValue FROM dbo.ApplicationSettings", connection))
+            using (var command = new MySqlCommand("SELECT SettingKey, SettingValue FROM ApplicationSettings", connection))
             {
                 connection.Open();
                 using (var reader = command.ExecuteReader())
@@ -63,7 +53,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public string Get(string key, string defaultValue)
         {
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT SettingValue FROM dbo.ApplicationSettings WHERE SettingKey = @key", connection))
+            using (var command = new MySqlCommand("SELECT SettingValue FROM ApplicationSettings WHERE SettingKey = @key", connection))
             {
                 command.Parameters.AddWithValue("@key", key);
                 connection.Open();
@@ -77,15 +67,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             using (var connection = factory.CreateConnection())
             {
                 connection.Open();
-                using (SqlTransaction transaction = connection.BeginTransaction())
+                using (MySqlTransaction transaction = connection.BeginTransaction())
                 {
                     try
                     {
                         foreach (KeyValuePair<string, string> setting in settings)
                         {
-                            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.ApplicationSettings WHERE SettingKey = @key)
-                                UPDATE dbo.ApplicationSettings SET SettingValue = @value WHERE SettingKey = @key
-                                ELSE INSERT INTO dbo.ApplicationSettings (SettingKey, SettingValue) VALUES (@key, @value)",
+                            using (var command = new MySqlCommand(@"INSERT INTO ApplicationSettings (SettingKey, SettingValue) VALUES (@key, @value)
+                                ON DUPLICATE KEY UPDATE SettingValue = @value",
                                 connection, transaction))
                             {
                                 command.Parameters.AddWithValue("@key", setting.Key);
@@ -107,7 +96,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public void Reset()
         {
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("DELETE FROM dbo.ApplicationSettings WHERE SettingKey <> 'LastBackup'", connection))
+            using (var command = new MySqlCommand("DELETE FROM ApplicationSettings WHERE SettingKey <> 'LastBackup'", connection))
             {
                 connection.Open();
                 command.ExecuteNonQuery();

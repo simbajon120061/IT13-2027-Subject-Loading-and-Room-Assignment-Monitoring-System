@@ -2,7 +2,7 @@ using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using MySqlConnector;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -244,7 +244,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 LoadSubjects();
                 ClearForm();
             }
-            catch (SqlException ex) when (ex.Number == 547)
+            catch (MySqlException ex) when (ex.Number == 1451)
             {
                 MessageBox.Show("This subject is referenced by another record and cannot be deleted. Deactivate it instead.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
@@ -296,7 +296,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     : "Subject updated successfully.",
                     "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+            catch (MySqlException ex) when (ex.Number == 1062)
             {
                 MessageBox.Show("That subject code is already used.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }

@@ -14,8 +14,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DateTimePicker startDate, endDate;
         private Button save;
         private DataGridView grid;
-        private DataGridViewTextBoxColumn colYear, colSemester, colDates, colStatus;
-        private DataGridViewButtonColumn colAction;
 
         private void InitializeComponent()
         {

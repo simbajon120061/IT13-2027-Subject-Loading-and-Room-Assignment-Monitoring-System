@@ -17,12 +17,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
 
             try
             {
+                DbConnectionFactory.Default.EnsureSchema();
                 // Ensures the first Admin account only when the Users table is empty.
                 new UserManager(new UserRepository(DbConnectionFactory.Default)).EnsureDefaultAdmin();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Cannot connect to the database.\n\n" + ex.Message,
+                MessageBox.Show("Cannot initialize the MySQL database. Check the connection settings in App.config.\n\n" + ex.Message,
                     "Database error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }

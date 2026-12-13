@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.Data.SqlClient;
 using System.Drawing;
 using System.Linq;
 using System.Text;
@@ -29,8 +28,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             txtPassword.UseSystemPasswordChar = true;
             lblError.Text = "";
 
-            btnExit.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
-            CenterLoginCard();
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
@@ -76,18 +73,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             txtPassword.UseSystemPasswordChar = !cbShowHide.Checked;
         }
 
-        private void LoginForm_Resize(object sender, EventArgs e)
-        {
-            CenterLoginCard();
-        }
-
-        private void CenterLoginCard()
-        {
-            if (card == null) return;
-            card.Left = Math.Max(12, (ClientSize.Width - card.Width) / 2);
-            card.Top = Math.Max(12, (ClientSize.Height - card.Height) / 2);
-        }
-
         private void card_Paint(object sender, PaintEventArgs e)
         {
             using (var pen = new Pen(Color.FromArgb(54, 155, 151), 1.5f))
@@ -97,14 +82,5 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             }
         }
 
-        private void Role_CheckedChanged(object sender, EventArgs e)
-        {
-            if (sender == rbRegistrar && rbRegistrar.Checked)
-                btnLogin.Text = "↪   Sign In as Registrar";
-            else if (sender == rbAdmin && rbAdmin.Checked)
-                btnLogin.Text = "↪   Sign In as Admin";
-            else if (sender == rbFaculty && rbFaculty.Checked)
-                btnLogin.Text = "↪   Sign In as Faculty";
-        }
     }
 }

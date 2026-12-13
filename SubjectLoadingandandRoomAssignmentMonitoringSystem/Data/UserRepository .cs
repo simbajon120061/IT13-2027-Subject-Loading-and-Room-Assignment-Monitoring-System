@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using MySqlConnector;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -28,11 +28,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public User GetByUsername(string username)
         {
             const string sql = @"
-                SELECT TOP (1) u.UserId, u.Username, u.PasswordHash, u.FullName, u.Email, u.RoleId,
+                SELECT u.UserId, u.Username, u.PasswordHash, u.FullName, u.Email, u.RoleId,
                        u.DepartmentId, d.Name AS DepartmentName, u.Status, u.FailedAttempts, u.LastLogin
                 FROM Users u LEFT JOIN Departments d ON d.DepartmentId = u.DepartmentId
                 WHERE LOWER(u.Username) = @un OR LOWER(u.Email) = @un
-                ORDER BY CASE WHEN LOWER(u.Username) = @un THEN 0 ELSE 1 END, u.UserId";
+                ORDER BY CASE WHEN LOWER(u.Username) = @un THEN 0 ELSE 1 END, u.UserId LIMIT 1";
             var list = Query(sql, c => c.Parameters.AddWithValue("@un", (username ?? "").Trim().ToLowerInvariant()));
             return list.Count > 0 ? list[0] : null;
         }
@@ -61,14 +61,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             const string sql =
                 "INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status) " +
-                "OUTPUT INSERTED.UserId VALUES (@un, @pw, @fn, @em, @role, @dept, @st)";
+                "VALUES (@un, @pw, @fn, @em, @role, @dept, @st)";
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
+            using (var cmd = new MySqlCommand(sql, con))
             {
                 FillParameters(cmd, u);
                 cmd.Parameters.AddWithValue("@pw", u.PasswordHash);
                 con.Open();
-                return (int)cmd.ExecuteScalar();
+                cmd.ExecuteNonQuery();
+                return checked((int)cmd.LastInsertedId);
             }
         }
 
@@ -107,26 +108,26 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public void RecordLoginSuccess(int userId)
         {
-            Execute("UPDATE Users SET LastLogin = GETDATE(), FailedAttempts = 0 WHERE UserId = @id",
+            Execute("UPDATE Users SET LastLogin = CURRENT_TIMESTAMP, FailedAttempts = 0 WHERE UserId = @id",
                     c => c.Parameters.AddWithValue("@id", userId));
         }
 
         public int RecordFailedAttempt(int userId)
         {
             const string sql = "UPDATE Users SET FailedAttempts = FailedAttempts + 1 " +
-                               "OUTPUT INSERTED.FailedAttempts WHERE UserId = @id";
+                               "WHERE UserId = @id; SELECT FailedAttempts FROM Users WHERE UserId = @id";
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
+            using (var cmd = new MySqlCommand(sql, con))
             {
                 cmd.Parameters.AddWithValue("@id", userId);
                 con.Open();
-                return (int)cmd.ExecuteScalar();
+                return Convert.ToInt32(cmd.ExecuteScalar());
             }
         }
 
         // ---------- helpers ----------
 
-        private static void FillParameters(SqlCommand cmd, User u)
+        private static void FillParameters(MySqlCommand cmd, User u)
         {
             cmd.Parameters.AddWithValue("@un", u.Username);
             cmd.Parameters.AddWithValue("@fn", u.FullName);
@@ -136,11 +137,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             cmd.Parameters.AddWithValue("@st", u.Status.ToString());
         }
 
-        private List<User> Query(string sql, Action<SqlCommand> addParameters)
+        private List<User> Query(string sql, Action<MySqlCommand> addParameters)
         {
             var list = new List<User>();
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
+            using (var cmd = new MySqlCommand(sql, con))
             {
                 if (addParameters != null) addParameters(cmd);
                 con.Open();
@@ -152,10 +153,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             return list;
         }
 
-        private int Execute(string sql, Action<SqlCommand> addParameters)
+        private int Execute(string sql, Action<MySqlCommand> addParameters)
         {
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
+            using (var cmd = new MySqlCommand(sql, con))
             {
                 addParameters(cmd);
                 con.Open();
@@ -163,7 +164,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             }
         }
 
-        private static User Map(SqlDataReader r)
+        private static User Map(MySqlDataReader r)
         {
             User u = UserFactory.Create((UserRole)(int)r["RoleId"]);
             u.UserId = (int)r["UserId"];
