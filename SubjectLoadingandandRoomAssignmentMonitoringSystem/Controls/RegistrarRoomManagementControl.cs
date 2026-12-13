@@ -29,6 +29,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             ConfigureScheduleViewFilter();
             btnAddRoom.Click += (sender, e) => AddRoom();
             grid.CellPainting += PaintMatrixCell;
+            grid.CellDoubleClick += (sender, e) => { if (e.RowIndex >= 0) EditRoom(grid.Rows[e.RowIndex].DataBoundItem as RoomMatrixRow); };
             Load += (sender, e) => LoadData();
         }
 
@@ -118,6 +119,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             return new RoomMatrixRow
             {
+                Room = room,
                 RoomName = room.Name ?? "",
                 RoomSubtitle = SubtitleFor(room),
                 CapacityText = room.Capacity + " seats",
@@ -197,13 +199,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void AddRoom()
         {
-            using (var dialog = new AddRoomDialog())
+            EditRoom(null);
+        }
+
+        private void EditRoom(RoomMatrixRow row)
+        {
+            RoomRecord existing = row == null ? null : row.Room;
+            using (var dialog = new AddRoomDialog(existing))
             {
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
                 try
                 {
                     if (roomRepository == null) roomRepository = new RoomRepository(DbConnectionFactory.Default);
-                    roomRepository.Add(new RoomRecord
+                    if (dialog.DeleteRequested)
+                        roomRepository.Delete(existing.RoomId);
+                    else if (existing == null) roomRepository.Add(new RoomRecord
                     {
                         Name = dialog.RoomName,
                         Building = dialog.Building,
@@ -211,11 +221,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                         Capacity = dialog.Capacity,
                         IsActive = true
                     });
+                    else roomRepository.Update(new RoomRecord
+                    {
+                        RoomId = existing.RoomId, Name = dialog.RoomName, Building = dialog.Building,
+                        RoomType = dialog.RoomType, Capacity = dialog.Capacity, IsActive = dialog.IsActive
+                    });
                     LoadData();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Unable to add this room.\n\n" + ex.Message,
+                    MessageBox.Show("Unable to save this room.\n\n" + ex.Message,
                         "Room Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
@@ -297,6 +312,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private sealed class RoomMatrixRow
         {
+            public RoomRecord Room { get; set; }
             public string RoomName { get; set; }
             public string RoomSubtitle { get; set; }
             public string CapacityText { get; set; }
@@ -317,10 +333,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             public string Building { get { return buildingInput.Text.Trim(); } }
             public string RoomType { get { return Convert.ToString(roomTypeInput.SelectedItem); } }
             public int Capacity { get { return (int)capacityInput.Value; } }
+            public bool IsActive { get { return activeInput.Checked; } }
+            public bool DeleteRequested { get; private set; }
+            private readonly CheckBox activeInput = new CheckBox { Text = "Active and available for scheduling" };
+            private readonly RoomRecord editing;
 
-            public AddRoomDialog()
+            public AddRoomDialog(RoomRecord existing)
             {
-                Text = "Add Room";
+                editing = existing;
+                Text = existing == null ? "Add Room" : "Edit Room";
                 StartPosition = FormStartPosition.CenterParent;
                 FormBorderStyle = FormBorderStyle.FixedDialog;
                 MinimizeBox = false;
@@ -359,6 +380,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 capacityInput.Minimum = 1;
                 capacityInput.Maximum = 300;
                 capacityInput.Value = 40;
+                activeInput.SetBounds(166, 293, 192, 24);
+                activeInput.Checked = existing == null || existing.IsActive;
+                if (existing != null)
+                {
+                    roomNameInput.Text = existing.Name;
+                    buildingInput.Text = existing.Building;
+                    roomTypeInput.SelectedItem = roomTypeInput.Items.Cast<object>().FirstOrDefault(item => string.Equals(Convert.ToString(item), existing.RoomType, StringComparison.OrdinalIgnoreCase));
+                    if (roomTypeInput.SelectedIndex < 0) roomTypeInput.SelectedIndex = 0;
+                    capacityInput.Value = Math.Max(capacityInput.Minimum, Math.Min(capacityInput.Maximum, existing.Capacity));
+                }
 
                 var cancel = new Button
                 {
@@ -371,7 +402,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 };
                 var save = new Button
                 {
-                    Text = "Add Room",
+                    Text = existing == null ? "Add Room" : "Save Room",
                     FlatStyle = FlatStyle.Flat,
                     BackColor = Color.FromArgb(0, 69, 65),
                     ForeColor = Color.White,
@@ -393,8 +424,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 };
                 AcceptButton = save;
                 CancelButton = cancel;
+                if (existing != null)
+                {
+                    var delete = new Button { Text = "Delete", FlatStyle = FlatStyle.Flat, ForeColor = Color.Firebrick, Location = new Point(22, 312), Size = new Size(88, 34) };
+                    delete.Click += (sender, e) =>
+                    {
+                        if (MessageBox.Show(this, "Delete " + existing.Name + "? Rooms used by a schedule cannot be deleted.", "Delete Room", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                        DeleteRequested = true; DialogResult = DialogResult.OK; Close();
+                    };
+                    Controls.Add(delete);
+                }
                 Controls.AddRange(new Control[] { heading, codeLabel, roomNameInput, buildingLabel, buildingInput, typeLabel,
-                    roomTypeInput, capacityLabel, capacityInput, cancel, save });
+                    roomTypeInput, capacityLabel, capacityInput, activeInput, cancel, save });
             }
 
             private static Label MakeLabel(string text, int x, int y)
