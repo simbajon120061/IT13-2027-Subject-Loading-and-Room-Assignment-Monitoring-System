@@ -96,14 +96,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     departmentFilter.Items.Add(department.Name);
                 departmentFilter.SelectedIndex = 0;
 
-                faculty = userRepository.GetAll()
-                    .Where(user => user.GetRole() == UserRole.Faculty && user.IsActive)
-                    .OrderBy(user => user.FullName).ToList();
-                facultyById = faculty.ToDictionary(user => user.UserId);
-                subjects = subjectRepository.Search("", "", "", "");
-                subjectsById = subjects.ToDictionary(subject => subject.SubjectId);
-                schedules = scheduleRepository.GetAll();
-                rooms = roomRepository.GetAll().Where(room => room.IsActive).OrderBy(room => room.Name).ToList();
+                ReloadReportData();
                 loading = false;
                 SelectReport("Faculty Loading");
             }
@@ -135,12 +128,29 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void RefreshPreview()
         {
+            ReloadReportData();
             ReportSnapshot report = BuildReport(reportKind, SelectedDepartment());
             previewTitle.Text = reportKind + " Report Preview — " + AcademicTermText();
             previewSummary.Text = "Generated " + DateTime.Today.ToString("MMM d, yyyy", CultureInfo.CurrentCulture) + " · " + report.Summary;
             readyBadge.Text = "Ready to Export";
             BindGrid(report);
             LayoutContent();
+        }
+
+        // Reports deliberately reload their source records so a schedule, room, or
+        // faculty-load change made elsewhere in the registrar workspace is reflected
+        // immediately in the preview and in each export.
+        private void ReloadReportData()
+        {
+            if (userRepository == null) return;
+            faculty = userRepository.GetAll()
+                .Where(user => user.GetRole() == UserRole.Faculty && user.IsActive)
+                .OrderBy(user => user.FullName).ToList();
+            facultyById = faculty.ToDictionary(user => user.UserId);
+            subjects = subjectRepository.Search("", "", "", "");
+            subjectsById = subjects.ToDictionary(subject => subject.SubjectId);
+            schedules = scheduleRepository.GetAll();
+            rooms = roomRepository.GetAll().Where(room => room.IsActive).OrderBy(room => room.Name).ToList();
         }
 
         private string SelectedDepartment()
@@ -293,6 +303,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void ExportReport(bool pdf)
         {
             if (!loaded) return;
+            RefreshPreview();
             ReportSnapshot report = BuildReport(reportKind, SelectedDepartment());
             string safeName = reportKind.Replace(" ", "") + "Report";
             using (var dialog = new SaveFileDialog
