@@ -416,9 +416,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             AddFacultySection("MY TEACHING");
             AddFacultyLink("Dashboard", "▦");
             AddFacultyLink("My Teaching Load", "▤");
-            AddFacultyLink("My Class Schedule", "▥");
-            AddFacultySection("ROOMS");
             AddFacultyLink("Rooms", "◫");
+            AddFacultyLink("My Class Schedule", "▥");
             AddFacultySection("REQUESTS & ACCOUNT");
             AddFacultyLink("Schedule Change Request", "▧");
             AddFacultyLink("Overload Request", "⊕");
