@@ -20,6 +20,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Schedule selectedSchedule;
         private HashSet<int> conflictingScheduleIds = new HashSet<int>();
         private readonly ComboBox scheduleViewFilter = new ComboBox();
+        private readonly Button btnCreateSchedule = new Button();
+        private readonly Button btnEditSchedule = new Button();
+        private readonly Button btnDeleteSchedule = new Button();
 
         public RegistrarScheduleManagementControl()
         {
@@ -30,6 +33,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.timetableLayout.Controls.Add(this.CreateTimetableHeader(), 0, 0);
             this.StyleToolbarButton(this.btnCheckConflicts, "☷  Run Conflict Check", false);
             this.StyleToolbarButton(this.btnPublish, "↑  Publish Schedule", true);
+            this.StyleToolbarButton(this.btnCreateSchedule, "+ Create", true);
+            this.StyleToolbarButton(this.btnEditSchedule, "Edit", false);
+            this.StyleToolbarButton(this.btnDeleteSchedule, "Delete", false);
             ConfigureColumn(this.codeColumn, "Subject", "Subject", 78F, 80);
             ConfigureColumn(this.classColumn, "Class & Section", "ClassSection", 115F, 110);
             ConfigureColumn(this.facultyColumn, "Faculty", "Faculty", 120F, 100);
@@ -44,10 +50,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnMaster.Click += (sender, args) => SetView(true);
             btnCheckConflicts.Click += BtnCheckConflicts_Click;
             btnPublish.Click += BtnPublish_Click;
+            btnCreateSchedule.Click += BtnCreateSchedule_Click;
+            btnEditSchedule.Click += BtnEditSchedule_Click;
+            btnDeleteSchedule.Click += BtnDeleteSchedule_Click;
             ApplyRoundedButton(btnWeekly, 12);
             ApplyRoundedButton(btnMaster, 12);
             ApplyRoundedButton(btnCheckConflicts, 10);
             ApplyRoundedButton(btnPublish, 10);
+            ApplyRoundedButton(btnCreateSchedule, 10);
+            ApplyRoundedButton(btnEditSchedule, 10);
+            ApplyRoundedButton(btnDeleteSchedule, 10);
+            UpdateSelectionActions();
             masterList.SelectionChanged += MasterList_SelectionChanged;
             conflictList.SizeChanged += ConflictList_SizeChanged;
             conflictsCard.SizeChanged += ConflictsCard_SizeChanged;
@@ -66,14 +79,22 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             scheduleViewFilter.Items.AddRange(new object[] { "Weekly view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
             scheduleViewFilter.SelectedIndex = 0;
             scheduleViewFilter.SelectedIndexChanged += (sender, e) => { if (!loading) RefreshPage(); };
-            toolbarLayout.ColumnCount = 6;
+            toolbarLayout.ColumnCount = 9;
             toolbarLayout.ColumnStyles[2].SizeType = SizeType.Absolute;
             toolbarLayout.ColumnStyles[2].Width = 130F;
             toolbarLayout.ColumnStyles[3].SizeType = SizeType.Percent;
             toolbarLayout.ColumnStyles[3].Width = 100F;
+            toolbarLayout.ColumnStyles[4].SizeType = SizeType.Absolute;
+            toolbarLayout.ColumnStyles[4].Width = 88F;
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78F));
             toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 164F));
-            toolbarLayout.SetCellPosition(btnCheckConflicts, new TableLayoutPanelCellPosition(4, 0));
-            toolbarLayout.SetCellPosition(btnPublish, new TableLayoutPanelCellPosition(5, 0));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 166F));
+            toolbarLayout.Controls.Add(btnCreateSchedule, 4, 0);
+            toolbarLayout.Controls.Add(btnEditSchedule, 5, 0);
+            toolbarLayout.Controls.Add(btnDeleteSchedule, 6, 0);
+            toolbarLayout.SetCellPosition(btnCheckConflicts, new TableLayoutPanelCellPosition(7, 0));
+            toolbarLayout.SetCellPosition(btnPublish, new TableLayoutPanelCellPosition(8, 0));
             toolbarLayout.Controls.Add(scheduleViewFilter, 2, 0);
         }
 
@@ -205,6 +226,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             btnPublish.Enabled = sectionSchedules.Count > 0 && conflicts.Count == 0;
             btnPublish.BackColor = btnPublish.Enabled ? Color.FromArgb(0, 75, 69) : Color.FromArgb(151, 174, 171);
+            UpdateSelectionActions();
             masterList.Visible = masterMode;
             if (weeklyGrid != null) weeklyGrid.Visible = !masterMode;
         }
@@ -574,6 +596,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void SelectSchedule(Schedule schedule)
         {
             selectedSchedule = schedule;
+            UpdateSelectionActions();
             if (masterMode)
             {
                 foreach (DataGridViewRow row in masterList.Rows)
@@ -615,7 +638,103 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             if (masterList.CurrentRow == null) return;
             ScheduleRow row = masterList.CurrentRow.DataBoundItem as ScheduleRow;
-            if (row != null) selectedSchedule = row.Schedule;
+            if (row != null)
+            {
+                selectedSchedule = row.Schedule;
+                UpdateSelectionActions();
+            }
+        }
+
+        private void UpdateSelectionActions()
+        {
+            bool enabled = selectedSchedule != null && repository != null;
+            btnEditSchedule.Enabled = enabled;
+            btnDeleteSchedule.Enabled = enabled;
+            btnEditSchedule.BackColor = enabled ? Color.White : Color.FromArgb(238, 241, 240);
+            btnDeleteSchedule.BackColor = enabled ? Color.White : Color.FromArgb(238, 241, 240);
+        }
+
+        private void ReloadSchedules(string preferredSection = null)
+        {
+            allSchedules = repository.GetAll();
+            PopulateSections();
+            if (!string.IsNullOrWhiteSpace(preferredSection))
+            {
+                for (int index = 0; index < sectionPicker.Items.Count; index++)
+                {
+                    SectionChoice item = sectionPicker.Items[index] as SectionChoice;
+                    if (item != null && string.Equals(item.Section, preferredSection, StringComparison.OrdinalIgnoreCase))
+                    {
+                        sectionPicker.SelectedIndex = index;
+                        break;
+                    }
+                }
+            }
+            RefreshPage();
+        }
+
+        private void BtnCreateSchedule_Click(object sender, EventArgs e)
+        {
+            if (repository == null) return;
+            List<User> faculty = new UserRepository(DbConnectionFactory.Default)
+                .Search("", UserRole.Faculty, UserStatus.Active);
+            if (faculty.Count == 0)
+            {
+                MessageBox.Show("Create an active faculty account before creating a class schedule.",
+                    "Create Schedule", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (var chooser = new FacultyChooserDialog(faculty))
+            {
+                if (chooser.ShowDialog(this) != DialogResult.OK) return;
+                if (AdminScheduleManagementControl.AddClassForFaculty(chooser.SelectedFaculty, this))
+                {
+                    ReloadSchedules();
+                    MessageBox.Show("The class schedule was created as a draft. Run the conflict check before publishing.",
+                        "Create Schedule", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        private void BtnEditSchedule_Click(object sender, EventArgs e)
+        {
+            if (repository == null || selectedSchedule == null) return;
+            using (var dialog = new ScheduleAssignmentDialog(selectedSchedule))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    repository.UpdateAssignment(selectedSchedule.ScheduleId, dialog.Days, dialog.StartTime, dialog.EndTime, dialog.Room);
+                    string section = selectedSchedule.Section;
+                    selectedSchedule = null;
+                    ReloadSchedules(section);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("The schedule was not changed.\n\n" + ex.Message,
+                        "Edit Schedule", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        private void BtnDeleteSchedule_Click(object sender, EventArgs e)
+        {
+            if (repository == null || selectedSchedule == null) return;
+            Schedule schedule = selectedSchedule;
+            if (MessageBox.Show("Delete " + schedule.SubjectCode + " for " + schedule.Section + "? This cannot be undone.",
+                "Delete Schedule", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            try
+            {
+                repository.Delete(schedule.ScheduleId);
+                selectedSchedule = null;
+                ReloadSchedules(schedule.Section);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to delete the schedule.\n\n" + ex.Message,
+                    "Delete Schedule", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void BtnCheckConflicts_Click(object sender, EventArgs e)
@@ -692,6 +811,108 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             };
             button.SizeChanged += resize;
             resize(button, EventArgs.Empty);
+        }
+
+        private sealed class FacultyChooserDialog : Form
+        {
+            private readonly ComboBox faculty = new ComboBox();
+            public User SelectedFaculty { get { return faculty.SelectedItem as User; } }
+
+            public FacultyChooserDialog(List<User> facultyMembers)
+            {
+                Text = "Create Schedule";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                MaximizeBox = false;
+                MinimizeBox = false;
+                ClientSize = new Size(410, 126);
+                Controls.Add(new Label { Text = "Faculty member", Location = new Point(18, 20), AutoSize = true });
+                faculty.DropDownStyle = ComboBoxStyle.DropDownList;
+                faculty.DisplayMember = "FullName";
+                faculty.DataSource = facultyMembers;
+                faculty.Location = new Point(18, 44);
+                faculty.Size = new Size(374, 28);
+                Controls.Add(faculty);
+                var next = new Button { Text = "Continue", DialogResult = DialogResult.OK, Location = new Point(208, 84), Size = new Size(88, 30) };
+                var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(304, 84), Size = new Size(88, 30) };
+                Controls.Add(next);
+                Controls.Add(cancel);
+                AcceptButton = next;
+                CancelButton = cancel;
+            }
+        }
+
+        private sealed class ScheduleAssignmentDialog : Form
+        {
+            private readonly TextBox days = new TextBox();
+            private readonly DateTimePicker start = CreateTimePicker();
+            private readonly DateTimePicker end = CreateTimePicker();
+            private readonly ComboBox room = new ComboBox();
+            public string Days { get { return days.Text.Trim(); } }
+            public TimeSpan StartTime { get { return start.Value.TimeOfDay; } }
+            public TimeSpan EndTime { get { return end.Value.TimeOfDay; } }
+            public string Room
+            {
+                get
+                {
+                    RoomRecord selected = room.SelectedItem as RoomRecord;
+                    return selected == null ? "" : selected.Name;
+                }
+            }
+
+            public ScheduleAssignmentDialog(Schedule schedule)
+            {
+                Text = "Edit Schedule Assignment";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                MaximizeBox = false;
+                MinimizeBox = false;
+                ClientSize = new Size(420, 250);
+                Controls.Add(new Label { Text = schedule.SubjectCode + " · " + schedule.Section, Location = new Point(18, 15), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) });
+                AddRow("Days (Mon,Wed)", days, 50);
+                AddRow("Start time", start, 86);
+                AddRow("End time", end, 122);
+                room.DropDownStyle = ComboBoxStyle.DropDownList;
+                room.DisplayMember = "DisplayName";
+                room.DataSource = new RoomRepository(DbConnectionFactory.Default).GetAll().Where(item => item.IsActive).ToList();
+                AddRow("Room", room, 158);
+                days.Text = schedule.Days;
+                start.Value = DateTime.Today.Add(schedule.StartTime);
+                end.Value = DateTime.Today.Add(schedule.EndTime);
+                RoomRecord selectedRoom = ((List<RoomRecord>)room.DataSource).FirstOrDefault(item => string.Equals(item.Name, schedule.Room, StringComparison.OrdinalIgnoreCase));
+                room.SelectedItem = selectedRoom;
+                var save = new Button { Text = "Save Changes", Location = new Point(212, 206), Size = new Size(96, 30) };
+                save.Click += Save_Click;
+                var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Location = new Point(316, 206), Size = new Size(88, 30) };
+                Controls.Add(save);
+                Controls.Add(cancel);
+                AcceptButton = save;
+                CancelButton = cancel;
+            }
+
+            private static DateTimePicker CreateTimePicker()
+            {
+                return new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "HH:mm", ShowUpDown = true };
+            }
+
+            private void AddRow(string caption, Control control, int y)
+            {
+                Controls.Add(new Label { Text = caption, Location = new Point(18, y + 5), AutoSize = true });
+                control.Location = new Point(150, y);
+                control.Size = new Size(254, 26);
+                Controls.Add(control);
+            }
+
+            private void Save_Click(object sender, EventArgs e)
+            {
+                if (string.IsNullOrWhiteSpace(Days) || room.SelectedItem == null || EndTime <= StartTime)
+                {
+                    MessageBox.Show("Enter class days, a valid time range, and a room.", "Edit Schedule", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                DialogResult = DialogResult.OK;
+                Close();
+            }
         }
 
         private sealed class SectionChoice
