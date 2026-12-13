@@ -2,7 +2,7 @@ using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 {
@@ -33,7 +33,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 ORDER BY s.Code";
 
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
+            using (var cmd = new MySqlCommand(sql, con))
             {
                 cmd.Parameters.AddWithValue("@keyword", keyword ?? "");
                 cmd.Parameters.AddWithValue("@likeKeyword", "%" + (keyword ?? "") + "%");
@@ -54,15 +54,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             const string sql = @"INSERT INTO Subjects
                 (Code, Title, Units, LectureHours, LabHours, DepartmentId, YearLevel,
                  PrerequisiteId, RequiresLab, ActiveThisTerm, Status)
-                OUTPUT INSERTED.SubjectId
                 VALUES (@code, @title, @units, @lecture, @lab, @department, @year,
                         @prerequisite, @requiresLab, @active, @status)";
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
+            using (var cmd = new MySqlCommand(sql, con))
             {
                 AddParameters(cmd, subject);
                 con.Open();
-                return (int)cmd.ExecuteScalar();
+                cmd.ExecuteNonQuery();
+                return checked((int)cmd.LastInsertedId);
             }
         }
 
@@ -74,7 +74,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 RequiresLab = @requiresLab, ActiveThisTerm = @active, Status = @status
                 WHERE SubjectId = @id";
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
+            using (var cmd = new MySqlCommand(sql, con))
             {
                 AddParameters(cmd, subject);
                 cmd.Parameters.AddWithValue("@id", subject.SubjectId);
@@ -86,7 +86,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public void Delete(int subjectId)
         {
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand("DELETE FROM Subjects WHERE SubjectId = @id", con))
+            using (var cmd = new MySqlCommand("DELETE FROM Subjects WHERE SubjectId = @id", con))
             {
                 cmd.Parameters.AddWithValue("@id", subjectId);
                 con.Open();
@@ -97,7 +97,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public void SetStatus(int subjectId, string status)
         {
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand("UPDATE Subjects SET Status = @status WHERE SubjectId = @id", con))
+            using (var cmd = new MySqlCommand("UPDATE Subjects SET Status = @status WHERE SubjectId = @id", con))
             {
                 cmd.Parameters.AddWithValue("@status", status);
                 cmd.Parameters.AddWithValue("@id", subjectId);
@@ -108,48 +108,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private void EnsureTable()
         {
-            string sql = @"IF OBJECT_ID('dbo.Subjects', 'U') IS NULL
-                BEGIN
-                    CREATE TABLE dbo.Subjects
-                    (
-                        SubjectId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                        Code NVARCHAR(30) NOT NULL UNIQUE,
-                        Title NVARCHAR(150) NOT NULL,
-                        Units INT NOT NULL DEFAULT 0,
-                        LectureHours DECIMAL(5,2) NOT NULL DEFAULT 0,
-                        LabHours DECIMAL(5,2) NOT NULL DEFAULT 0,
-                        DepartmentId INT NULL,
-                        YearLevel NVARCHAR(30) NULL,
-                        PrerequisiteId INT NULL,
-                        RequiresLab BIT NOT NULL DEFAULT 0,
-                        ActiveThisTerm BIT NOT NULL DEFAULT 1,
-                        Status NVARCHAR(20) NOT NULL DEFAULT 'Active'
-                    )
-                END";
-            sql += @"
-                IF COL_LENGTH('dbo.Subjects', 'LectureHours') IS NULL
-                    ALTER TABLE dbo.Subjects ADD LectureHours DECIMAL(5,2) NOT NULL CONSTRAINT DF_Subjects_LectureHours DEFAULT 0;
-                IF COL_LENGTH('dbo.Subjects', 'LabHours') IS NULL
-                    ALTER TABLE dbo.Subjects ADD LabHours DECIMAL(5,2) NOT NULL CONSTRAINT DF_Subjects_LabHours DEFAULT 0;
-                IF COL_LENGTH('dbo.Subjects', 'YearLevel') IS NULL
-                    ALTER TABLE dbo.Subjects ADD YearLevel NVARCHAR(30) NULL;
-                IF COL_LENGTH('dbo.Subjects', 'PrerequisiteId') IS NULL
-                    ALTER TABLE dbo.Subjects ADD PrerequisiteId INT NULL;
-                IF COL_LENGTH('dbo.Subjects', 'RequiresLab') IS NULL
-                    ALTER TABLE dbo.Subjects ADD RequiresLab BIT NOT NULL CONSTRAINT DF_Subjects_RequiresLab DEFAULT 0;
-                IF COL_LENGTH('dbo.Subjects', 'ActiveThisTerm') IS NULL
-                    ALTER TABLE dbo.Subjects ADD ActiveThisTerm BIT NOT NULL CONSTRAINT DF_Subjects_ActiveThisTerm DEFAULT 1;
-                IF COL_LENGTH('dbo.Subjects', 'Status') IS NULL
-                    ALTER TABLE dbo.Subjects ADD Status NVARCHAR(20) NOT NULL CONSTRAINT DF_Subjects_Status DEFAULT 'Active';";
-            using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
-            {
-                con.Open();
-                cmd.ExecuteNonQuery();
-            }
+            factory.EnsureSchema();
         }
 
-        private static void AddParameters(SqlCommand cmd, Subject subject)
+        private static void AddParameters(MySqlCommand cmd, Subject subject)
         {
             cmd.Parameters.AddWithValue("@code", subject.Code);
             cmd.Parameters.AddWithValue("@title", subject.Title);

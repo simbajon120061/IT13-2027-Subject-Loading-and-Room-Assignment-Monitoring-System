@@ -1,7 +1,7 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 {
@@ -20,9 +20,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             var sections = new List<AcademicSection>();
             const string sql = @"SELECT SectionId, SectionCode, ProgramCode, ProgramName,
                     YearLevel, MaxCapacity, IsActive
-                FROM dbo.AcademicSections WHERE IsActive = 1 ORDER BY SectionCode";
+                FROM AcademicSections WHERE IsActive = 1 ORDER BY SectionCode";
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(sql, connection))
+            using (var command = new MySqlCommand(sql, connection))
             {
                 connection.Open();
                 using (var reader = command.ExecuteReader())
@@ -57,11 +57,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             if (section.MaxCapacity <= 0)
                 throw new ArgumentOutOfRangeException("section", "Maximum capacity must be greater than zero.");
 
-            const string sql = @"INSERT INTO dbo.AcademicSections
+            const string sql = @"INSERT INTO AcademicSections
                     (SectionCode, ProgramCode, ProgramName, YearLevel, MaxCapacity, IsActive)
                 VALUES (@code, @programCode, @programName, @yearLevel, @capacity, 1)";
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(sql, connection))
+            using (var command = new MySqlCommand(sql, connection))
             {
                 command.Parameters.AddWithValue("@code", section.SectionCode.Trim().ToUpperInvariant());
                 command.Parameters.AddWithValue("@programCode", section.ProgramCode.Trim().ToUpperInvariant());
@@ -75,27 +75,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private void EnsureTable()
         {
-            const string sql = @"IF OBJECT_ID(N'dbo.AcademicSections', N'U') IS NULL
-                BEGIN
-                    CREATE TABLE dbo.AcademicSections
-                    (
-                        SectionId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                        SectionCode NVARCHAR(40) NOT NULL,
-                        ProgramCode NVARCHAR(20) NOT NULL,
-                        ProgramName NVARCHAR(120) NOT NULL,
-                        YearLevel NVARCHAR(30) NOT NULL,
-                        MaxCapacity INT NOT NULL,
-                        IsActive BIT NOT NULL CONSTRAINT DF_AcademicSections_IsActive DEFAULT (1),
-                        CONSTRAINT UQ_AcademicSections_SectionCode UNIQUE (SectionCode),
-                        CONSTRAINT CK_AcademicSections_MaxCapacity CHECK (MaxCapacity > 0)
-                    );
-                END";
-            using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(sql, connection))
-            {
-                connection.Open();
-                command.ExecuteNonQuery();
-            }
+            factory.EnsureSchema();
         }
     }
 }

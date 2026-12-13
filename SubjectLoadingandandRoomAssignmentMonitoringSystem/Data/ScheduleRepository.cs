@@ -3,7 +3,7 @@ using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using MySqlConnector;
 using System.Linq;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
@@ -24,7 +24,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public bool IsOverloadApproved(int facultyId)
         {
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT OverloadApproved FROM dbo.FacultyLoadLimits WHERE FacultyId = @id", connection))
+            using (var command = new MySqlCommand("SELECT OverloadApproved FROM FacultyLoadLimits WHERE FacultyId = @id", connection))
             {
                 command.Parameters.AddWithValue("@id", facultyId);
                 connection.Open();
@@ -37,10 +37,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.FacultyLoadLimits WHERE FacultyId = @id)
-                UPDATE dbo.FacultyLoadLimits SET OverloadApproved = @approved WHERE FacultyId = @id
-                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved)
-                VALUES (@id, 24, @approved)", connection))
+            using (var command = new MySqlCommand(@"INSERT INTO FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved, OverloadStatus)
+                VALUES (@id, 24, @approved, CASE WHEN @approved = 1 THEN 'Approved' ELSE 'Pending' END)
+                ON DUPLICATE KEY UPDATE OverloadApproved = @approved,
+                    OverloadStatus = CASE WHEN @approved = 1 THEN 'Approved' ELSE 'Pending' END", connection))
             {
                 command.Parameters.AddWithValue("@id", facultyId);
                 command.Parameters.AddWithValue("@approved", approved);
@@ -54,7 +54,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             const string sql = @"
                 SELECT s.ScheduleId, s.SubjectId, sub.Code AS SubjectCode, sub.Title AS SubjectTitle,
                        s.FacultyId, u.FullName AS FacultyName, s.Section, s.Days,
-                       s.StartTime, s.EndTime, s.Room, ISNULL(r.Building, '') AS Building, s.ExpectedEnrollment, s.Status
+                       s.StartTime, s.EndTime, s.Room, IFNULL(r.Building, '') AS Building, s.ExpectedEnrollment, s.Status
                 FROM Schedules s
                 INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId
                 INNER JOIN Users u ON u.UserId = s.FacultyId
@@ -69,7 +69,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
             var list = new List<Schedule>();
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
+            using (var cmd = new MySqlCommand(sql, con))
             {
                 cmd.Parameters.AddWithValue("@keyword", keyword ?? "");
                 cmd.Parameters.AddWithValue("@likeKeyword", "%" + (keyword ?? "") + "%");
@@ -115,7 +115,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             if (schedule == null) throw new ArgumentNullException("schedule");
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"SELECT COUNT(1) FROM dbo.Subjects
+            using (var command = new MySqlCommand(@"SELECT COUNT(1) FROM Subjects
                 WHERE SubjectId = @subjectId AND Status = 'Active' AND ActiveThisTerm = 1", connection))
             {
                 command.Parameters.AddWithValue("@subjectId", schedule.SubjectId);
@@ -131,21 +131,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             schedule.Status = conflicts.Count == 0 ? "Draft" : "Conflict";
             const string sql = @"INSERT INTO Schedules
                 (SubjectId, FacultyId, Section, Days, StartTime, EndTime, Room, ExpectedEnrollment, Status)
-                OUTPUT INSERTED.ScheduleId
                 VALUES (@subject, @faculty, @section, @days, @start, @end, @room, @enrollment, @status)";
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
+            using (var cmd = new MySqlCommand(sql, con))
             {
                 AddParameters(cmd, schedule);
                 con.Open();
-                return (int)cmd.ExecuteScalar();
+                cmd.ExecuteNonQuery();
+                return checked((int)cmd.LastInsertedId);
             }
         }
 
         public void SetStatus(int scheduleId, string status)
         {
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand("UPDATE Schedules SET Status = @status WHERE ScheduleId = @id", con))
+            using (var cmd = new MySqlCommand("UPDATE Schedules SET Status = @status WHERE ScheduleId = @id", con))
             {
                 cmd.Parameters.AddWithValue("@status", status);
                 cmd.Parameters.AddWithValue("@id", scheduleId);
@@ -171,7 +171,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             new RoomRepository(factory).EnsureRoom(room);
             const string status = "Draft";
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"UPDATE dbo.Schedules SET Days = @days, StartTime = @start,
+            using (var command = new MySqlCommand(@"UPDATE Schedules SET Days = @days, StartTime = @start,
                 EndTime = @end, Room = @room, Status = @status WHERE ScheduleId = @id", connection))
             {
                 command.Parameters.AddWithValue("@days", days);
@@ -203,7 +203,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public void Delete(int scheduleId)
         {
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand("DELETE FROM Schedules WHERE ScheduleId = @id", con))
+            using (var cmd = new MySqlCommand("DELETE FROM Schedules WHERE ScheduleId = @id", con))
             {
                 cmd.Parameters.AddWithValue("@id", scheduleId);
                 con.Open();
@@ -213,37 +213,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private void EnsureTable()
         {
-            const string sql = @"IF OBJECT_ID('dbo.Schedules', 'U') IS NULL
-                BEGIN
-                    CREATE TABLE dbo.Schedules
-                    (
-                        ScheduleId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                        SubjectId INT NOT NULL,
-                        FacultyId INT NOT NULL,
-                        Section NVARCHAR(50) NOT NULL,
-                        Days NVARCHAR(100) NOT NULL,
-                        StartTime TIME NOT NULL,
-                        EndTime TIME NOT NULL,
-                        Room NVARCHAR(50) NOT NULL,
-                        ExpectedEnrollment INT NOT NULL DEFAULT 0,
-                        Status NVARCHAR(20) NOT NULL DEFAULT 'Draft'
-                    )
-                END
-                IF COL_LENGTH('dbo.Schedules', 'ExpectedEnrollment') IS NULL
-                    ALTER TABLE dbo.Schedules ADD ExpectedEnrollment INT NOT NULL CONSTRAINT DF_Schedules_ExpectedEnrollment DEFAULT 0;
-                IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Schedules_Subjects')
-                    ALTER TABLE dbo.Schedules ADD CONSTRAINT FK_Schedules_Subjects FOREIGN KEY (SubjectId) REFERENCES dbo.Subjects(SubjectId);
-                IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_Schedules_Faculty')
-                    ALTER TABLE dbo.Schedules ADD CONSTRAINT FK_Schedules_Faculty FOREIGN KEY (FacultyId) REFERENCES dbo.Users(UserId);";
-            using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand(sql, con))
-            {
-                con.Open();
-                cmd.ExecuteNonQuery();
-            }
+            factory.EnsureSchema();
         }
 
-        private static void AddParameters(SqlCommand cmd, Schedule schedule)
+        private static void AddParameters(MySqlCommand cmd, Schedule schedule)
         {
             cmd.Parameters.AddWithValue("@subject", schedule.SubjectId);
             cmd.Parameters.AddWithValue("@faculty", schedule.FacultyId);
@@ -256,7 +229,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             cmd.Parameters.AddWithValue("@status", schedule.Status);
         }
 
-        private static Schedule Map(SqlDataReader reader)
+        private static Schedule Map(MySqlDataReader reader)
         {
             return new Schedule
             {
@@ -312,7 +285,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             var rooms = new List<RoomRecord>();
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT RoomId, Name, Building, Capacity, RoomType, IsActive FROM dbo.Rooms ORDER BY Building, Name", connection))
+            using (var command = new MySqlCommand("SELECT RoomId, Name, Building, Capacity, RoomType, IsActive FROM Rooms ORDER BY Building, Name", connection))
             {
                 connection.Open();
                 using (var reader = command.ExecuteReader())
@@ -338,12 +311,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             Validate(room);
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"INSERT INTO dbo.Rooms (Name, Building, Capacity, RoomType, IsActive)
-                OUTPUT INSERTED.RoomId VALUES (@name, @building, @capacity, @type, @active)", connection))
+            using (var command = new MySqlCommand(@"INSERT INTO Rooms (Name, Building, Capacity, RoomType, IsActive)
+                VALUES (@name, @building, @capacity, @type, @active)", connection))
             {
                 AddParameters(command, room);
                 connection.Open();
-                return (int)command.ExecuteScalar();
+                command.ExecuteNonQuery();
+                return checked((int)command.LastInsertedId);
             }
         }
 
@@ -353,12 +327,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             using (var connection = factory.CreateConnection())
             {
                 connection.Open();
-                using (SqlTransaction transaction = connection.BeginTransaction())
+                using (MySqlTransaction transaction = connection.BeginTransaction())
                 {
                     try
                     {
                         string oldName;
-                        using (var find = new SqlCommand("SELECT Name FROM dbo.Rooms WHERE RoomId = @id", connection, transaction))
+                        using (var find = new MySqlCommand("SELECT Name FROM Rooms WHERE RoomId = @id", connection, transaction))
                         {
                             find.Parameters.AddWithValue("@id", room.RoomId);
                             oldName = Convert.ToString(find.ExecuteScalar());
@@ -368,7 +342,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                             transaction.Commit();
                             return false;
                         }
-                        using (var update = new SqlCommand(@"UPDATE dbo.Rooms SET Name = @name, Building = @building, Capacity = @capacity,
+                        using (var update = new MySqlCommand(@"UPDATE Rooms SET Name = @name, Building = @building, Capacity = @capacity,
                             RoomType = @type, IsActive = @active WHERE RoomId = @id", connection, transaction))
                         {
                             AddParameters(update, room);
@@ -377,7 +351,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                         }
                         if (!string.Equals(oldName, room.Name, StringComparison.OrdinalIgnoreCase))
                         {
-                            using (var updateSchedules = new SqlCommand("UPDATE dbo.Schedules SET Room = @name WHERE Room = @oldName", connection, transaction))
+                            using (var updateSchedules = new MySqlCommand("UPDATE Schedules SET Room = @name WHERE Room = @oldName", connection, transaction))
                             {
                                 updateSchedules.Parameters.AddWithValue("@name", room.Name);
                                 updateSchedules.Parameters.AddWithValue("@oldName", oldName);
@@ -399,9 +373,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public void Delete(int roomId)
         {
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.Schedules s INNER JOIN dbo.Rooms r ON r.Name = s.Room WHERE r.RoomId = @id)
-                THROW 51000, 'This room is assigned to a scheduled class. Mark it inactive instead.', 1;
-                DELETE FROM dbo.Rooms WHERE RoomId = @id", connection))
+            using (var command = new MySqlCommand(@"DELETE FROM Rooms WHERE RoomId = @id", connection))
             {
                 command.Parameters.AddWithValue("@id", roomId);
                 connection.Open();
@@ -413,8 +385,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             if (string.IsNullOrWhiteSpace(name)) return;
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF NOT EXISTS (SELECT 1 FROM dbo.Rooms WHERE Name = @name)
-                INSERT INTO dbo.Rooms (Name, Building, Capacity, RoomType, IsActive) VALUES (@name, '', 0, 'General', 1)", connection))
+            using (var command = new MySqlCommand(@"INSERT INTO Rooms (Name, Building, Capacity, RoomType, IsActive) VALUES (@name, '', 0, 'General', 1)
+                ON DUPLICATE KEY UPDATE Name = Name", connection))
             {
                 command.Parameters.AddWithValue("@name", name.Trim());
                 connection.Open();
@@ -424,50 +396,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private void EnsureTable()
         {
-            using (var connection = factory.CreateConnection())
-            {
-                connection.Open();
-
-                // Create table if it doesn't exist
-                const string createTableSql = @"IF OBJECT_ID('dbo.Rooms', 'U') IS NULL
-                    CREATE TABLE dbo.Rooms
-                    (
-                        RoomId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                        Name NVARCHAR(50) NOT NULL UNIQUE,
-                        Building NVARCHAR(100) NOT NULL DEFAULT '',
-                        Capacity INT NOT NULL DEFAULT 0,
-                        RoomType NVARCHAR(50) NOT NULL DEFAULT 'General',
-                        IsActive BIT NOT NULL DEFAULT 1
-                    );";
-
-                using (var command = new SqlCommand(createTableSql, connection))
-                {
-                    command.ExecuteNonQuery();
-                }
-
-                // Add Building column if it doesn't exist
-                const string addColumnSql = @"IF COL_LENGTH('dbo.Rooms', 'Building') IS NULL
-                    ALTER TABLE dbo.Rooms ADD Building NVARCHAR(100) NOT NULL DEFAULT '';";
-
-                using (var command = new SqlCommand(addColumnSql, connection))
-                {
-                    command.ExecuteNonQuery();
-                }
-
-                // Insert from Schedules table if it exists and Building column now exists
-                const string insertDataSql = @"IF OBJECT_ID('dbo.Schedules', 'U') IS NOT NULL
-                    AND COL_LENGTH('dbo.Rooms', 'Building') IS NOT NULL
-                    INSERT INTO dbo.Rooms (Name, Building, Capacity, RoomType, IsActive)
-                    SELECT DISTINCT LTRIM(RTRIM(s.Room)), '', 0, 'General', 1
-                    FROM dbo.Schedules s
-                    WHERE NULLIF(LTRIM(RTRIM(s.Room)), '') IS NOT NULL
-                      AND NOT EXISTS (SELECT 1 FROM dbo.Rooms r WHERE r.Name = LTRIM(RTRIM(s.Room)));";
-
-                using (var command = new SqlCommand(insertDataSql, connection))
-                {
-                    command.ExecuteNonQuery();
-                }
-            }
+            factory.EnsureSchema();
         }
 
         private static void Validate(RoomRecord room)
@@ -480,7 +409,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             if (string.IsNullOrWhiteSpace(room.RoomType)) throw new ArgumentException("Room type is required.");
         }
 
-        private static void AddParameters(SqlCommand command, RoomRecord room)
+        private static void AddParameters(MySqlCommand command, RoomRecord room)
         {
             command.Parameters.AddWithValue("@name", room.Name.Trim());
             command.Parameters.AddWithValue("@building", (room.Building ?? "").Trim());
@@ -497,27 +426,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public ScheduleChangeRequestRepository(DbConnectionFactory factory)
         {
             this.factory = factory;
-            using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF OBJECT_ID('dbo.ScheduleChangeRequests', 'U') IS NULL
-                CREATE TABLE dbo.ScheduleChangeRequests
-                (
-                    RequestId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                    ScheduleId INT NOT NULL,
-                    FacultyId INT NOT NULL,
-                    ChangeType NVARCHAR(40) NOT NULL,
-                    ProposedDays NVARCHAR(100) NOT NULL,
-                    ProposedStartTime TIME NOT NULL,
-                    ProposedEndTime TIME NOT NULL,
-                    ProposedRoom NVARCHAR(50) NOT NULL,
-                    Reason NVARCHAR(1000) NOT NULL,
-                    Status NVARCHAR(20) NOT NULL DEFAULT 'Pending',
-                    SubmittedAt DATETIME NOT NULL DEFAULT GETDATE(),
-                    ReviewedAt DATETIME NULL
-                )", connection))
-            {
-                connection.Open();
-                command.ExecuteNonQuery();
-            }
+            this.factory.EnsureSchema();
         }
 
         public int Create(ScheduleChangeRequest request)
@@ -527,9 +436,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             if (string.IsNullOrWhiteSpace(request.ChangeType) || string.IsNullOrWhiteSpace(request.Reason))
                 throw new ArgumentException("Request type and reason are required.");
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"INSERT INTO dbo.ScheduleChangeRequests
+            using (var command = new MySqlCommand(@"INSERT INTO ScheduleChangeRequests
                 (ScheduleId, FacultyId, ChangeType, ProposedDays, ProposedStartTime, ProposedEndTime, ProposedRoom, Reason)
-                OUTPUT INSERTED.RequestId VALUES (@schedule, @faculty, @type, @days, @start, @end, @room, @reason)", connection))
+                VALUES (@schedule, @faculty, @type, @days, @start, @end, @room, @reason)", connection))
             {
                 command.Parameters.AddWithValue("@schedule", request.ScheduleId);
                 command.Parameters.AddWithValue("@faculty", request.FacultyId);
@@ -540,7 +449,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 command.Parameters.AddWithValue("@room", request.ProposedRoom ?? "");
                 command.Parameters.AddWithValue("@reason", request.Reason.Trim());
                 connection.Open();
-                return (int)command.ExecuteScalar();
+                command.ExecuteNonQuery();
+                return checked((int)command.LastInsertedId);
             }
         }
 
@@ -557,9 +467,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public int GetReviewedTodayCount()
         {
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"SELECT COUNT(1) FROM dbo.ScheduleChangeRequests
-                WHERE ReviewedAt >= CONVERT(date, GETDATE())
-                  AND ReviewedAt < DATEADD(day, 1, CONVERT(date, GETDATE()))
+            using (var command = new MySqlCommand(@"SELECT COUNT(1) FROM ScheduleChangeRequests
+                WHERE ReviewedAt >= CURRENT_DATE()
+                  AND ReviewedAt < DATE_ADD(CURRENT_DATE(), INTERVAL 1 DAY)
                   AND Status IN ('Approved', 'Rejected')", connection))
             {
                 connection.Open();
@@ -571,7 +481,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             if (status != "Approved" && status != "Rejected") throw new ArgumentException("Invalid request status.");
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("UPDATE dbo.ScheduleChangeRequests SET Status = @status, ReviewedAt = GETDATE() WHERE RequestId = @id AND Status = 'Pending'", connection))
+            using (var command = new MySqlCommand("UPDATE ScheduleChangeRequests SET Status = @status, ReviewedAt = CURRENT_TIMESTAMP WHERE RequestId = @id AND Status = 'Pending'", connection))
             {
                 command.Parameters.AddWithValue("@status", status);
                 command.Parameters.AddWithValue("@id", requestId);
@@ -587,13 +497,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 s.StartTime AS CurrentStart, s.EndTime AS CurrentEnd, s.Room AS CurrentRoom,
                 r.ProposedDays, r.ProposedStartTime, r.ProposedEndTime, r.ProposedRoom, r.Reason,
                 r.Status, r.SubmittedAt
-                FROM dbo.ScheduleChangeRequests r
-                INNER JOIN dbo.Users u ON u.UserId = r.FacultyId
-                INNER JOIN dbo.Schedules s ON s.ScheduleId = r.ScheduleId
-                INNER JOIN dbo.Subjects sub ON sub.SubjectId = s.SubjectId " + filter + " ORDER BY r.SubmittedAt DESC";
+                FROM ScheduleChangeRequests r
+                INNER JOIN Users u ON u.UserId = r.FacultyId
+                INNER JOIN Schedules s ON s.ScheduleId = r.ScheduleId
+                INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId " + filter + " ORDER BY r.SubmittedAt DESC";
             var requests = new List<ScheduleChangeRequest>();
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(select, connection))
+            using (var command = new MySqlCommand(select, connection))
             {
                 if (facultyId.HasValue) command.Parameters.AddWithValue("@faculty", facultyId.Value);
                 connection.Open();
@@ -630,34 +540,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public FacultyLoadRepository(DbConnectionFactory factory)
         {
             this.factory = factory;
-            using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF OBJECT_ID('dbo.FacultyLoadLimits', 'U') IS NULL
-                CREATE TABLE dbo.FacultyLoadLimits
-                (
-                    FacultyId INT NOT NULL PRIMARY KEY,
-                    MaxUnits INT NOT NULL,
-                    OverloadApproved BIT NOT NULL DEFAULT 0,
-                    OverloadStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_FacultyLoadLimits_OverloadStatus DEFAULT 'Pending',
-                    CONSTRAINT FK_FacultyLoadLimits_Users FOREIGN KEY (FacultyId) REFERENCES dbo.Users(UserId)
-                )
-                IF COL_LENGTH('dbo.FacultyLoadLimits', 'OverloadApproved') IS NULL
-                    ALTER TABLE dbo.FacultyLoadLimits ADD OverloadApproved BIT NOT NULL CONSTRAINT DF_FacultyLoadLimits_OverloadApproved DEFAULT 0;
-                IF COL_LENGTH('dbo.FacultyLoadLimits', 'OverloadStatus') IS NULL
-                    ALTER TABLE dbo.FacultyLoadLimits ADD OverloadStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_FacultyLoadLimits_OverloadStatus DEFAULT 'Pending';
-                -- Execute separately so SQL Server compiles this after the migration has added the column.
-                EXEC sys.sp_executesql N'UPDATE dbo.FacultyLoadLimits
-                    SET OverloadStatus = ''Approved''
-                    WHERE OverloadApproved = 1 AND OverloadStatus <> ''Approved''';", connection))
-            {
-                connection.Open();
-                command.ExecuteNonQuery();
-            }
+            this.factory.EnsureSchema();
         }
 
         public bool IsOverloadApproved(int facultyId)
         {
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT OverloadApproved FROM dbo.FacultyLoadLimits WHERE FacultyId = @id", connection))
+            using (var command = new MySqlCommand("SELECT OverloadApproved FROM FacultyLoadLimits WHERE FacultyId = @id", connection))
             {
                 command.Parameters.AddWithValue("@id", facultyId);
                 connection.Open();
@@ -669,7 +558,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public string GetOverloadStatus(int facultyId)
         {
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT OverloadStatus, OverloadApproved FROM dbo.FacultyLoadLimits WHERE FacultyId = @id", connection))
+            using (var command = new MySqlCommand("SELECT OverloadStatus, OverloadApproved FROM FacultyLoadLimits WHERE FacultyId = @id", connection))
             {
                 command.Parameters.AddWithValue("@id", facultyId);
                 connection.Open();
@@ -687,10 +576,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
             if (status != "Approved" && status != "Rejected") throw new ArgumentException("Invalid overload status.");
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.FacultyLoadLimits WHERE FacultyId = @id)
-                UPDATE dbo.FacultyLoadLimits SET OverloadApproved = @approved, OverloadStatus = @status WHERE FacultyId = @id
-                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved, OverloadStatus)
-                VALUES (@id, 24, @approved, @status)", connection))
+            using (var command = new MySqlCommand(@"INSERT INTO FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved, OverloadStatus)
+                VALUES (@id, 24, @approved, @status)
+                ON DUPLICATE KEY UPDATE OverloadApproved = @approved, OverloadStatus = @status", connection))
             {
                 command.Parameters.AddWithValue("@id", facultyId);
                 command.Parameters.AddWithValue("@approved", status == "Approved");
@@ -704,11 +592,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.FacultyLoadLimits WHERE FacultyId = @id)
-                UPDATE dbo.FacultyLoadLimits SET OverloadApproved = @approved,
-                    OverloadStatus = CASE WHEN @approved = 1 THEN 'Approved' ELSE 'Pending' END WHERE FacultyId = @id
-                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved, OverloadStatus)
-                VALUES (@id, 24, @approved, CASE WHEN @approved = 1 THEN 'Approved' ELSE 'Pending' END)", connection))
+            using (var command = new MySqlCommand(@"INSERT INTO FacultyLoadLimits (FacultyId, MaxUnits, OverloadApproved, OverloadStatus)
+                VALUES (@id, 24, @approved, CASE WHEN @approved = 1 THEN 'Approved' ELSE 'Pending' END)
+                ON DUPLICATE KEY UPDATE OverloadApproved = @approved,
+                    OverloadStatus = CASE WHEN @approved = 1 THEN 'Approved' ELSE 'Pending' END", connection))
             {
                 command.Parameters.AddWithValue("@id", facultyId);
                 command.Parameters.AddWithValue("@approved", approved);
@@ -720,7 +607,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public int GetMaxUnits(int facultyId, int defaultValue)
         {
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT MaxUnits FROM dbo.FacultyLoadLimits WHERE FacultyId = @id", connection))
+            using (var command = new MySqlCommand("SELECT MaxUnits FROM FacultyLoadLimits WHERE FacultyId = @id", connection))
             {
                 command.Parameters.AddWithValue("@id", facultyId);
                 connection.Open();
@@ -733,7 +620,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             var limits = new Dictionary<int, int>();
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT FacultyId, MaxUnits FROM dbo.FacultyLoadLimits", connection))
+            using (var command = new MySqlCommand("SELECT FacultyId, MaxUnits FROM FacultyLoadLimits", connection))
             {
                 connection.Open();
                 using (var reader = command.ExecuteReader())
@@ -747,9 +634,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
             if (maxUnits <= 0) throw new ArgumentOutOfRangeException("maxUnits");
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF EXISTS (SELECT 1 FROM dbo.FacultyLoadLimits WHERE FacultyId = @id)
-                UPDATE dbo.FacultyLoadLimits SET MaxUnits = @units WHERE FacultyId = @id
-                ELSE INSERT INTO dbo.FacultyLoadLimits (FacultyId, MaxUnits) VALUES (@id, @units)", connection))
+            using (var command = new MySqlCommand(@"INSERT INTO FacultyLoadLimits (FacultyId, MaxUnits) VALUES (@id, @units)
+                ON DUPLICATE KEY UPDATE MaxUnits = @units", connection))
             {
                 command.Parameters.AddWithValue("@id", facultyId);
                 command.Parameters.AddWithValue("@units", maxUnits);

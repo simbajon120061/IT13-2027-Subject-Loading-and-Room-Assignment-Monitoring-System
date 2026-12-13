@@ -2,7 +2,7 @@ using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 {
@@ -12,25 +12,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public FacultyOverloadRequestRepository(DbConnectionFactory connectionFactory)
         {
-            factory = connectionFactory;
-            using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"IF OBJECT_ID('dbo.FacultyOverloadRequests','U') IS NULL
-                CREATE TABLE dbo.FacultyOverloadRequests
-                (
-                    RequestId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                    FacultyId INT NOT NULL REFERENCES dbo.Users(UserId),
-                    SubjectId INT NOT NULL REFERENCES dbo.Subjects(SubjectId),
-                    RequestedUnits INT NOT NULL,
-                    CurrentUnits INT NOT NULL,
-                    MaximumUnits INT NOT NULL,
-                    Reason NVARCHAR(1000) NOT NULL,
-                    Status NVARCHAR(20) NOT NULL DEFAULT 'Pending',
-                    SubmittedAt DATETIME NOT NULL DEFAULT GETDATE(),
-                    ReviewedAt DATETIME NULL
-                )", connection))
-            {
-                connection.Open(); command.ExecuteNonQuery();
-            }
+            this.factory = connectionFactory;
+            this.factory.EnsureSchema();
         }
 
         public int Create(FacultyOverloadRequest request)
@@ -39,9 +22,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             if (request.FacultyId <= 0 || request.SubjectId <= 0) throw new ArgumentException("Select a valid faculty account and subject.");
             if (request.RequestedUnits <= 0 || string.IsNullOrWhiteSpace(request.Reason)) throw new ArgumentException("Units and a justification are required.");
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(@"INSERT INTO dbo.FacultyOverloadRequests
+            using (var command = new MySqlCommand(@"INSERT INTO FacultyOverloadRequests
                 (FacultyId,SubjectId,RequestedUnits,CurrentUnits,MaximumUnits,Reason)
-                OUTPUT INSERTED.RequestId VALUES (@faculty,@subject,@units,@current,@maximum,@reason)", connection))
+                VALUES (@faculty,@subject,@units,@current,@maximum,@reason)", connection))
             {
                 command.Parameters.AddWithValue("@faculty", request.FacultyId);
                 command.Parameters.AddWithValue("@subject", request.SubjectId);
@@ -49,7 +32,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 command.Parameters.AddWithValue("@current", request.CurrentUnits);
                 command.Parameters.AddWithValue("@maximum", request.MaximumUnits);
                 command.Parameters.AddWithValue("@reason", request.Reason.Trim());
-                connection.Open(); return (int)command.ExecuteScalar();
+                connection.Open(); command.ExecuteNonQuery();
+                return checked((int)command.LastInsertedId);
             }
         }
 
@@ -60,7 +44,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             if (status != "Approved" && status != "Rejected") throw new ArgumentException("Invalid overload request status.");
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("UPDATE dbo.FacultyOverloadRequests SET Status=@status, ReviewedAt=GETDATE() WHERE RequestId=@id AND Status='Pending'", connection))
+            using (var command = new MySqlCommand("UPDATE FacultyOverloadRequests SET Status=@status, ReviewedAt=CURRENT_TIMESTAMP WHERE RequestId=@id AND Status='Pending'", connection))
             {
                 command.Parameters.AddWithValue("@status", status); command.Parameters.AddWithValue("@id", requestId);
                 connection.Open();
@@ -72,12 +56,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             string sql = @"SELECT r.RequestId,r.FacultyId,r.SubjectId,u.FullName,s.Code,s.Title,r.RequestedUnits,
                 r.CurrentUnits,r.MaximumUnits,r.Reason,r.Status,r.SubmittedAt
-                FROM dbo.FacultyOverloadRequests r
-                INNER JOIN dbo.Users u ON u.UserId=r.FacultyId
-                INNER JOIN dbo.Subjects s ON s.SubjectId=r.SubjectId " + filter + " ORDER BY r.SubmittedAt DESC";
+                FROM FacultyOverloadRequests r
+                INNER JOIN Users u ON u.UserId=r.FacultyId
+                INNER JOIN Subjects s ON s.SubjectId=r.SubjectId " + filter + " ORDER BY r.SubmittedAt DESC";
             var list = new List<FacultyOverloadRequest>();
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(sql, connection))
+            using (var command = new MySqlCommand(sql, connection))
             {
                 if (facultyId.HasValue) command.Parameters.AddWithValue("@faculty", facultyId.Value);
                 connection.Open();

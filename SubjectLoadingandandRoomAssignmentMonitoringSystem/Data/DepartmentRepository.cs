@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using MySqlConnector;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,7 +18,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             var list = new List<Department>();
             using (var con = factory.CreateConnection())
-            using (var cmd = new SqlCommand("SELECT DepartmentId, Code, Name FROM Departments ORDER BY Name", con))
+            using (var cmd = new MySqlCommand("SELECT DepartmentId, Code, Name FROM Departments ORDER BY Name", con))
             {
                 con.Open();
                 using (var r = cmd.ExecuteReader())
@@ -45,7 +45,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             const string insert = "INSERT INTO Departments (Code, Name) VALUES (@code, @name)";
             const string update = "UPDATE Departments SET Code = @code, Name = @name WHERE DepartmentId = @id";
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand(department.DepartmentId > 0 ? update : insert, connection))
+            using (var command = new MySqlCommand(department.DepartmentId > 0 ? update : insert, connection))
             {
                 command.Parameters.AddWithValue("@code", department.Code.Trim());
                 command.Parameters.AddWithValue("@name", department.Name.Trim());
