@@ -330,6 +330,18 @@
     <Compile Include="Services\ScheduleConflictChecker.cs" />
     <Compile Include="Services\Session.cs" />
     <Compile Include="Services\UserManager.cs" />
+    <Compile Include="Services\IAuthenticationService.cs" />
+    <Compile Include="Services\AuthenticationDependencies.cs" />
+    <Compile Include="Services\IUserAdministrationService.cs" />
+    <Compile Include="Services\AuthenticationService.cs" />
+    <Compile Include="Services\UserAdministrationService.cs" />
+    <Compile Include="Services\ApplicationServices.cs" />
+    <Compile Include="Services\Pbkdf2PasswordHasher.cs" />
+    <Compile Include="Services\BestEffortAuditWriter.cs" />
+    <Compile Include="Services\ValidationException.cs" />
+    <Compile Include="Data\DatabaseSecurityPolicy.cs" />
+    <Compile Include="Data\DatabaseAuditWriter.cs" />
+    <Compile Include="Models\DuplicateUserException.cs" />
     <EmbeddedResource Include="Controls\AcademicTermsAdminControl.resx">
       <DependentUpon>AcademicTermsAdminControl.cs</DependentUpon>
     </EmbeddedResource>
@@ -440,6 +452,9 @@
     <None Include="Database\DemoSeed.sql" />
     <None Include="Tests\MySqlIntegration.cs" />
     <None Include="Tests\RunMySqlIntegration.ps1" />
+    <None Include="Tests\AuthenticationRegression.cs" />
+    <None Include="Tests\RunAuthenticationRegression.ps1" />
+    <None Include="Services\README.md" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Resources\" />
