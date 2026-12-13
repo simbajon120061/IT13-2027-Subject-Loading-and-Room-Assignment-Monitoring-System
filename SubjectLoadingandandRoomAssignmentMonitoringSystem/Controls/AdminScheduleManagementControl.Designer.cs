@@ -1,4 +1,14 @@
-﻿namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using System.Runtime.InteropServices;
+
+namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class AdminScheduleManagementControl
     {
@@ -6,22 +16,21 @@
         /// Required designer variable.
         /// </summary>
         private System.ComponentModel.IContainer components = null;
-
         /// <summary> 
         /// Clean up any resources being used.
         /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        /// <param name = "disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
             {
                 components.Dispose();
             }
+
             base.Dispose(disposing);
         }
 
-        #region Component Designer generated code
-
+#region Component Designer generated code
         /// <summary> 
         /// Required method for Designer support - do not modify 
         /// the contents of this method with the code editor.
@@ -154,8 +163,7 @@
             // 
             // pnlConflictCheck
             // 
-            this.pnlConflictCheck.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlConflictCheck.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlConflictCheck.BackColor = System.Drawing.Color.White;
             this.pnlConflictCheck.Controls.Add(this.btnRerunCheck);
             this.pnlConflictCheck.Controls.Add(this.btnResolve);
@@ -169,8 +177,7 @@
             // 
             // pnlToolbar
             // 
-            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
             this.pnlToolbar.Controls.Add(this.cboRoomFilter);
             this.pnlToolbar.Controls.Add(this.cboStatusFilter);
@@ -224,19 +231,9 @@
             // 
             // dataGridView1
             // 
-            this.dataGridView1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.dataGridView1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridView1.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.colCode,
-            this.colSubject,
-            this.colSection,
-            this.colFaculty,
-            this.colDays,
-            this.colTime,
-            this.colRoom,
-            this.colStatus});
+            this.dataGridView1.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.colCode, this.colSubject, this.colSection, this.colFaculty, this.colDays, this.colTime, this.colRoom, this.colStatus });
             this.dataGridView1.Location = new System.Drawing.Point(29, 145);
             this.dataGridView1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.dataGridView1.Name = "dataGridView1";
@@ -320,11 +317,9 @@
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
 
-        #endregion
-
+#endregion
         private System.Windows.Forms.Button btnRerunCheck;
         private System.Windows.Forms.Button btnResolve;
         private System.Windows.Forms.Label lblFormId;
@@ -349,5 +344,221 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn colTime;
         private System.Windows.Forms.DataGridViewTextBoxColumn colRoom;
         private System.Windows.Forms.DataGridViewTextBoxColumn colStatus;
+#region Presentation and responsive layout
+        private void StyleGrid()
+        {
+            DataGridView g = dataGridView1;
+            g.BackgroundColor = Color.White;
+            g.BorderStyle = BorderStyle.FixedSingle;
+            g.GridColor = Color.FromArgb(229, 231, 235);
+            g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            g.EnableHeadersVisualStyles = false;
+            g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            g.ColumnHeadersHeight = 42;
+            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.RowTemplate.Height = 44;
+            g.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            g.DefaultCellStyle.BackColor = Color.White;
+            g.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            g.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            g.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+            // Color the Status text: green = Published, red = Conflict, gray = Draft
+            g.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex != colStatus.Index || e.Value == null)
+                    return;
+                string status = Convert.ToString(e.Value);
+                Color c = status == "Published" ? Color.FromArgb(22, 163, 74) : status == "Conflict" ? Color.FromArgb(220, 38, 38) : Color.FromArgb(107, 114, 128);
+                e.CellStyle.ForeColor = c;
+                e.CellStyle.SelectionForeColor = c;
+                e.CellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+            };
+        }
+
+        private void StyleButtons()
+        {
+            foreach (Button b in new[]
+            {
+                btnAddClass,
+                btnPublish,
+                btnRerunCheck,
+                btnResolve
+            }
+
+            )
+            {
+                b.AutoSize = false;
+                b.Size = new Size(100, 32);
+                b.Font = new Font("Segoe UI", 9F);
+                b.Cursor = Cursors.Hand;
+            }
+
+            // Remove: red text, white background, red border
+            btnResolve.BackColor = Color.White;
+            btnResolve.ForeColor = Color.Firebrick;
+            btnResolve.FlatStyle = FlatStyle.Flat;
+            btnResolve.FlatAppearance.BorderSize = 1;
+            btnResolve.FlatAppearance.BorderColor = Color.IndianRed;
+            btnResolve.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
+            lblCount.Font = new Font("Segoe UI", 10F);
+            lblCount.ForeColor = Color.FromArgb(107, 114, 128);
+            lblFormTitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            lblFormId.Font = new Font("Segoe UI", 9.5F);
+            lblFormId.ForeColor = Color.FromArgb(107, 114, 128);
+        }
+
+        private void LayoutPage()
+        {
+            const int margin = 24;
+            // "0 classes" in the top-right corner
+            Control header = lblCount.Parent;
+            if (header != null)
+            {
+                lblCount.AutoSize = false;
+                lblCount.TextAlign = ContentAlignment.MiddleRight;
+                lblCount.Size = new Size(160, 24);
+                lblCount.Location = new Point(header.ClientSize.Width - margin - lblCount.Width, 30);
+                lblCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                lblCount.BringToFront();
+            }
+
+            // Add Class and Publish in the right corner of the toolbar
+            Control bar = btnAddClass.Parent;
+            if (bar != null)
+            {
+                int top = (bar.ClientSize.Height - btnAddClass.Height) / 2;
+                btnPublish.Location = new Point(bar.ClientSize.Width - 14 - btnPublish.Width, top);
+                btnAddClass.Location = new Point(btnPublish.Left - 8 - btnAddClass.Width, top);
+                btnPublish.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                btnAddClass.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            }
+
+            // Conflict panel: title, text, then the two buttons side by side
+            Control panel = lblFormTitle.Parent;
+            if (panel != null)
+            {
+                const int x = 20;
+                lblFormTitle.AutoSize = true;
+                lblFormTitle.Location = new Point(x, 16);
+                lblFormId.AutoSize = false;
+                lblFormId.SetBounds(x, lblFormTitle.Bottom + 6, Math.Max(150, panel.ClientSize.Width - x * 2), 40);
+                int y = lblFormId.Bottom + 16;
+                btnResolve.Location = new Point(x, y);
+                btnRerunCheck.Location = new Point(btnResolve.Right + 8, y);
+            }
+        }
+
+#endregion
+#region Presentation and responsive layout
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+        private static void SetHint(TextBox box, string text)
+        {
+            if (box.IsHandleCreated)
+                SendMessage(box.Handle, 0x1501, 1, text);
+            else
+                box.HandleCreated += (s, e) => SendMessage(box.Handle, 0x1501, 1, text);
+        }
+
+        private void ConfigureControls()
+        {
+            cboStatusFilter.Items.AddRange(new object[] { "All statuses", "Draft", "Conflict", "Published" });
+            cboStatusFilter.SelectedIndex = 0;
+            dataGridView1.AutoGenerateColumns = false;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.RowHeadersVisible = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.MultiSelect = false;
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            colCode.DataPropertyName = "SubjectCode";
+            colSubject.DataPropertyName = "SubjectTitle";
+            colSection.DataPropertyName = "Section";
+            colFaculty.DataPropertyName = "FacultyName";
+            colDays.DataPropertyName = "Days";
+            colTime.DataPropertyName = "TimeText";
+            colRoom.DataPropertyName = "Room";
+            colStatus.DataPropertyName = "StatusText";
+            btnResolve.Text = "Remove Selected";
+            StyleGrid();
+            StyleButtons();
+            SetHint(txtSearch, "Search code, subject or section...");
+            SizeChanged += (s, e) => LayoutPage();
+        }
+
+        private partial class ScheduleDialog
+        {
+            private readonly ComboBox subject = new ComboBox();
+            private readonly ComboBox faculty = new ComboBox();
+            private readonly TextBox section = new TextBox();
+            private readonly TextBox days = new TextBox();
+            private readonly NumericUpDown enrollment = new NumericUpDown();
+            private readonly ComboBox room = new ComboBox();
+            private readonly DateTimePicker start = CreateTimePicker();
+            private readonly DateTimePicker end = CreateTimePicker();
+#region Presentation and responsive layout
+            private void AddRow(string labelText, Control control, int y)
+            {
+                Controls.Add(new Label { Text = labelText, Location = new Point(18, y + 5), AutoSize = true });
+                control.Location = new Point(150, y);
+                control.Size = new Size(250, 26);
+                Controls.Add(control);
+            }
+
+#endregion
+            private void InitializeClassDialogAppearance()
+            {
+                Text = "Add Class";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                MaximizeBox = false;
+                MinimizeBox = false;
+                ClientSize = new Size(420, 400);
+            }
+
+            private void InitializeClassDialogFields()
+            {
+                AddRow("Subject", subject, 12);
+                AddRow("Faculty", faculty, 48);
+                AddRow("Section", section, 84);
+                AddRow("Days (Mon,Wed)", days, 120);
+                AddRow("Start time", start, 156);
+                AddRow("End time", end, 192);
+                AddRow("Room", room, 228);
+                enrollment.Minimum = 0;
+                enrollment.Maximum = 10000;
+                AddRow("Expected enrollment", enrollment, 264);
+                var save = new Button
+                {
+                    Text = "Add Class",
+                    DialogResult = DialogResult.None,
+                    Location = new Point(214, 320),
+                    Size = new Size(ninety(), 36),
+                    BackColor = Color.RoyalBlue,
+                    ForeColor = Color.White
+                };
+                save.Click += Save_Click;
+                Controls.Add(save);
+                var cancel = new Button
+                {
+                    Text = "Cancel",
+                    DialogResult = DialogResult.Cancel,
+                    Location = new Point(315, 320),
+                    Size = new Size(90, 36)
+                };
+                Controls.Add(cancel);
+                AcceptButton = save;
+                CancelButton = cancel;
+            }
+        }
+#endregion
     }
 }

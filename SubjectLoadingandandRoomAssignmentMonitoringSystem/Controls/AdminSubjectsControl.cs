@@ -1,4 +1,4 @@
-﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
@@ -17,18 +17,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private List<Subject> subjects = new List<Subject>();
         private List<Department> departments = new List<Department>();
         private Subject selectedSubject;
-        private Button btnDelete;
         private bool loading;
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
         private const int EM_SETCUEBANNER = 0x1501;
-
-        private void SetSearchHint()
-        {
-            SendMessage(txtSearch.Handle, EM_SETCUEBANNER, 1, "Search code or title...");
-        }
-
         public AdminSubjectsControl()
         {
             InitializeComponent();
@@ -38,72 +28,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             SizeChanged += (s, e) => LayoutTerm();
             Load += AdminSubjectsControl_Load;
             Resize += AdminSubjectsControl_Resize;
-        }
-
-        private void ConfigureControls()
-        {
-
-            cboTerm.Items.Add("1st Sem 2026-2027");
-            cboTerm.Items.Add("2nd Sem 2026-2027");
-            cboTerm.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboTerm.SelectedIndex = 0;
-
-            cboYear.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboYear.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
-            cboDepartment.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboPrerequisite.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboYearFilter.Items.Add("All year levels");
-            cboYearFilter.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
-            cboYearFilter.SelectedIndex = 0;
-
-            cboStatusFilter.Items.AddRange(new object[] { "All statuses", "Active", "Inactive" });
-            cboStatusFilter.SelectedIndex = 0;
-
-            ConfigureSubjectGrid();
-
-            dgvSubjects.AutoGenerateColumns = false;
-            dgvSubjects.AllowUserToAddRows = false;
-            dgvSubjects.AllowUserToDeleteRows = false;
-            dgvSubjects.ReadOnly = true;
-            dgvSubjects.DataSource = subjectBindingSource;
-            dgvSubjects.RowHeadersVisible = false;
-            dgvSubjects.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvSubjects.MultiSelect = false;
-            dgvSubjects.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            AddColumn("DisplayId", "ID", 0.7F);
-            AddColumn("Code", "Code", 1.0F);
-            AddColumn("Title", "Descriptive Title", 2.2F);
-            AddColumn("DepartmentName", "Department", 1.3F);
-            AddColumn("YearLevel", "Year Level", 1.0F);
-            AddColumn("Units", "Units", 0.7F);
-            AddColumn("LectureHours", "Lec Hrs", 0.8F);
-            AddColumn("LabHours", "Lab Hrs", 0.8F);
-            AddColumn("StatusText", "Status", 0.9F);
-            AddColumn("ActiveThisTerm", "Active", 0.8F);
-
-            btnDelete = new Button
-            {
-                Text = "Delete",
-                Cursor = Cursors.Hand,
-                FlatStyle = FlatStyle.Flat,
-                ForeColor = Color.Firebrick,
-                Size = new Size(100, 37),
-                UseVisualStyleBackColor = false
-            };
-            btnDelete.FlatAppearance.BorderColor = Color.IndianRed;
-            btnDelete.Click += btnDelete_Click;
-            pnlToolbar.Controls.Add(btnDelete);
-            StyleToolbarButtons();
-
-            lblFormTitle.Text = "Add Subject";
-            lblFormSubtitle.Text = "Create a subject record";
-            chkActiveThisTerm.Checked = true;
-            nudUnits.DecimalPlaces = 0;
-            nudUnits.Increment = 1;
-            nudUnits.Minimum = 1;
-            nudUnits.Maximum = 10;
-            nudLecHours.Maximum = 20;
-            nudLabHours.Maximum = 20;
         }
 
         private void WireEvents()
@@ -119,7 +43,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboStatusFilter.SelectedIndexChanged += FilterChanged;
             dgvSubjects.SelectionChanged += dgvSubjects_SelectionChanged;
             txtSearch.HandleCreated += (s, e) => SetSearchHint();
-            if (txtSearch.IsHandleCreated) SetSearchHint();
+            if (txtSearch.IsHandleCreated)
+                SetSearchHint();
         }
 
         private void AdminSubjectsControl_Load(object sender, EventArgs e)
@@ -147,31 +72,33 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboDepartment.DataSource = new List<Department>(departments);
             cboDepartmentFilter.Items.Clear();
             cboDepartmentFilter.Items.Add("All departments");
-            foreach (Department department in departments) cboDepartmentFilter.Items.Add(department.Name);
+            foreach (Department department in departments)
+                cboDepartmentFilter.Items.Add(department.Name);
             cboDepartmentFilter.SelectedIndex = 0;
         }
 
         private void LoadSubjects(int? focusSubjectId = null)
         {
-            subjects = repository.Search(txtSearch.Text.Trim(), SelectedFilter(cboDepartmentFilter, "All departments"),
-                SelectedFilter(cboYearFilter, "All year levels"), SelectedFilter(cboStatusFilter, "All statuses"));
+            subjects = repository.Search(txtSearch.Text.Trim(), SelectedFilter(cboDepartmentFilter, "All departments"), SelectedFilter(cboYearFilter, "All year levels"), SelectedFilter(cboStatusFilter, "All statuses"));
             subjectBindingSource.DataSource = null;
             subjectBindingSource.DataSource = subjects;
             subjectBindingSource.ResetBindings(false);
             LoadPrerequisites();
-
             if (focusSubjectId.HasValue)
             {
                 foreach (DataGridViewRow row in dgvSubjects.Rows)
                 {
                     Subject subject = row.DataBoundItem as Subject;
-                    if (subject == null || subject.SubjectId != focusSubjectId.Value) continue;
+                    if (subject == null || subject.SubjectId != focusSubjectId.Value)
+                        continue;
                     dgvSubjects.ClearSelection();
                     row.Selected = true;
-                    if (row.Cells.Count > 0) dgvSubjects.CurrentCell = row.Cells[0];
+                    if (row.Cells.Count > 0)
+                        dgvSubjects.CurrentCell = row.Cells[0];
                     dgvSubjects.FirstDisplayedScrollingRowIndex = row.Index;
                     return;
                 }
+
                 throw new InvalidOperationException("The subject was saved but could not be reloaded into the subject list.");
             }
         }
@@ -187,16 +114,25 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void FilterChanged(object sender, EventArgs e)
         {
-            if (loading || !IsHandleCreated) return;
-            try { LoadSubjects(); }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            if (loading || !IsHandleCreated)
+                return;
+            try
+            {
+                LoadSubjects();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void dgvSubjects_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvSubjects.SelectedRows.Count == 0) return;
+            if (dgvSubjects.SelectedRows.Count == 0)
+                return;
             Subject subject = dgvSubjects.SelectedRows[0].DataBoundItem as Subject;
-            if (subject != null) ShowSubject(subject);
+            if (subject != null)
+                ShowSubject(subject);
         }
 
         private void ShowSubject(Subject subject)
@@ -230,32 +166,41 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void btnDeactivate_Click(object sender, EventArgs e)
         {
-            if (selectedSubject == null) return;
+            if (selectedSubject == null)
+                return;
             try
             {
                 repository.SetStatus(selectedSubject.SubjectId, "Inactive");
                 LoadSubjects();
                 ClearForm();
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (selectedSubject == null) return;
+            if (selectedSubject == null)
+                return;
             DialogResult result = MessageBox.Show("Delete " + selectedSubject.Code + " permanently?", "Delete Subject", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if (result != DialogResult.Yes) return;
+            if (result != DialogResult.Yes)
+                return;
             try
             {
                 repository.Delete(selectedSubject.SubjectId);
                 LoadSubjects();
                 ClearForm();
             }
-            catch (MySqlException ex) when (ex.Number == 1451)
+            catch (MySqlException ex)when (ex.Number == 1451)
             {
                 MessageBox.Show("This subject is referenced by another record and cannot be deleted. Deactivate it instead.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -265,6 +210,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 MessageBox.Show("Subject code and descriptive title are required.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
             if (cboDepartment.SelectedItem == null || cboYear.SelectedItem == null)
             {
                 MessageBox.Show("Select a department and year level.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -278,14 +224,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             subject.Units = (int)nudUnits.Value;
             subject.LectureHours = nudLecHours.Value;
             subject.LabHours = nudLabHours.Value;
-            subject.DepartmentId = department == null ? (int?)null : department.DepartmentId;
+            subject.DepartmentId = department == null ? (int? )null : department.DepartmentId;
             subject.YearLevel = Convert.ToString(cboYear.SelectedItem);
             Subject prerequisite = cboPrerequisite.SelectedItem as Subject;
-            subject.PrerequisiteId = prerequisite == null ? (int?)null : prerequisite.SubjectId;
+            subject.PrerequisiteId = prerequisite == null ? (int? )null : prerequisite.SubjectId;
             subject.RequiresLab = chkRequiresLab.Checked;
             subject.ActiveThisTerm = chkActiveThisTerm.Checked;
             subject.Status = selectedSubject == null ? "Active" : selectedSubject.StatusText;
-
             try
             {
                 bool isNewSubject = selectedSubject == null;
@@ -293,25 +238,26 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     subject.SubjectId = repository.Add(subject);
                 else
                     repository.Update(subject);
-
                 ResetSubjectFilters();
                 LoadSubjects(subject.SubjectId);
-                MessageBox.Show(isNewSubject
-                    ? "Subject added and displayed in the subject list."
-                    : "Subject updated successfully.",
-                    "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(isNewSubject ? "Subject added and displayed in the subject list." : "Subject updated successfully.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch (MySqlException ex) when (ex.Number == 1062)
+            catch (MySqlException ex)when (ex.Number == 1062)
             {
                 MessageBox.Show("That subject code is already used.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
-            if (dgvSubjects.CurrentRow != null && dgvSubjects.CurrentRow.DataBoundItem is Subject subject) ShowSubject(subject);
-            else ClearForm();
+            if (dgvSubjects.CurrentRow != null && dgvSubjects.CurrentRow.DataBoundItem is Subject subject)
+                ShowSubject(subject);
+            else
+                ClearForm();
         }
 
         private void ClearForm()
@@ -324,89 +270,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             nudUnits.Value = nudUnits.Minimum;
             nudLecHours.Value = 0;
             nudLabHours.Value = 0;
-            if (cboDepartment.Items.Count > 0) cboDepartment.SelectedIndex = 0;
+            if (cboDepartment.Items.Count > 0)
+                cboDepartment.SelectedIndex = 0;
             cboYear.SelectedIndex = -1;
             cboPrerequisite.SelectedIndex = -1;
             chkRequiresLab.Checked = false;
             chkActiveThisTerm.Checked = true;
             dgvSubjects.CurrentCell = null;
             dgvSubjects.ClearSelection();
-        }
-
-        private void AdminSubjectsControl_Resize(object sender, EventArgs e)
-        {
-            if (pnlToolbar == null || btnDelete == null) return;
-            int right = pnlToolbar.ClientSize.Width - 14;
-            const int gap = 8;
-            const int top = 14;
-            btnDeactivate.Location = new Point(right - btnDeactivate.Width, top);
-            btnDelete.Location = new Point(btnDeactivate.Left - btnDelete.Width - gap, top);
-            btnAdd.Location = new Point(btnDelete.Left - btnAdd.Width - gap, top);
-            btnClear.Location = new Point(btnAdd.Left - btnClear.Width - gap, top);
-        }
-
-        private void ConfigureSubjectGrid()
-        {
-            // Remove the gray background and the heavy border
-            dgvSubjects.BackgroundColor = Color.White;
-            dgvSubjects.BorderStyle = BorderStyle.FixedSingle;
-            dgvSubjects.GridColor = Color.FromArgb(229, 231, 235);
-            dgvSubjects.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-
-            // Taller header with bigger, bold text
-            dgvSubjects.EnableHeadersVisualStyles = false;
-            dgvSubjects.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dgvSubjects.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgvSubjects.ColumnHeadersHeight = 42;
-            dgvSubjects.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dgvSubjects.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
-            dgvSubjects.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
-            dgvSubjects.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
-            dgvSubjects.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
-            dgvSubjects.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
-
-            // Taller rows with more breathing room
-            dgvSubjects.RowTemplate.Height = 44;
-            dgvSubjects.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
-            dgvSubjects.DefaultCellStyle.BackColor = Color.White;
-            dgvSubjects.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
-            dgvSubjects.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
-            dgvSubjects.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
-            dgvSubjects.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
-            dgvSubjects.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
-        }
-
-        private void LayoutTerm()
-        {
-            Control host = cboTerm.Parent;
-            if (host == null) return;
-            const int margin = 24;
-
-            cboTerm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblTerm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            cboTerm.Left = host.ClientSize.Width - margin - cboTerm.Width;
-            lblTerm.Left = cboTerm.Left - lblTerm.Width - 8;
-        }
-
-        private void StyleToolbarButtons()
-        {
-            foreach (Button button in new[] { btnClear, btnAdd, btnDelete, btnDeactivate })
-            {
-                button.AutoSize = false;
-                button.Size = new Size(100, 32);
-                button.Font = new Font("Segoe UI", 9F);
-            }
-        }
-
-        private void AddColumn(string property, string header, float fillWeight)
-        {
-            dgvSubjects.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                DataPropertyName = property,
-                HeaderText = header,
-                FillWeight = fillWeight,
-                SortMode = DataGridViewColumnSortMode.Automatic
-            });
         }
 
         private void ResetSubjectFilters()

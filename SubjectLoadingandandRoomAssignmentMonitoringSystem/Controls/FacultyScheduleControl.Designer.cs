@@ -1,4 +1,13 @@
-﻿namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class FacultyScheduleControl
     {
@@ -6,22 +15,21 @@
         /// Required designer variable.
         /// </summary>
         private System.ComponentModel.IContainer components = null;
-
         /// <summary> 
         /// Clean up any resources being used.
         /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        /// <param name = "disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
             {
                 components.Dispose();
             }
+
             base.Dispose(disposing);
         }
 
-        #region Component Designer generated code
-
+#region Component Designer generated code
         /// <summary> 
         /// Required method for Designer support - do not modify 
         /// the contents of this method with the code editor.
@@ -67,8 +75,7 @@
             // 
             // pnlToolBar
             // 
-            this.pnlToolBar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlToolBar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolBar.BackColor = System.Drawing.Color.White;
             this.pnlToolBar.Controls.Add(this.btnListView);
             this.pnlToolBar.Controls.Add(this.btnWeekView);
@@ -115,9 +122,7 @@
             // 
             // dgvTimetable
             // 
-            this.dgvTimetable.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.dgvTimetable.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvTimetable.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvTimetable.Location = new System.Drawing.Point(36, 189);
             this.dgvTimetable.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
@@ -129,8 +134,7 @@
             // 
             // pnlToday
             // 
-            this.pnlToday.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlToday.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToday.BackColor = System.Drawing.Color.White;
             this.pnlToday.Controls.Add(this.lblTotalLoad);
             this.pnlToday.Controls.Add(this.lblNextClass);
@@ -206,11 +210,9 @@
             this.pnlToday.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
 
-        #endregion
-
+#endregion
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.ComboBox cboWeek;
         private System.Windows.Forms.Panel pnlToolBar;
@@ -224,5 +226,176 @@
         private System.Windows.Forms.Label lblCurrentClass;
         private System.Windows.Forms.Label lblTodayDate;
         private System.Windows.Forms.Label lblTodayTitle;
+#region Presentation and responsive layout
+        private void StyleControls()
+        {
+            DataGridView g = dgvTimetable;
+            g.BackgroundColor = Color.White;
+            g.BorderStyle = BorderStyle.FixedSingle;
+            g.GridColor = Color.FromArgb(229, 231, 235);
+            g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            g.EnableHeadersVisualStyles = false;
+            g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            g.ColumnHeadersHeight = 42;
+            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            g.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.RowTemplate.Height = 44;
+            g.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            g.DefaultCellStyle.BackColor = Color.White;
+            g.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            g.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            g.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            g.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+            // Status colors: green = Published, red = Conflict, gray = Draft
+            g.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Value == null)
+                    return;
+                if (g.Columns[e.ColumnIndex].HeaderText != "Status")
+                    return;
+                string status = Convert.ToString(e.Value);
+                Color c = status == "Published" ? Color.FromArgb(22, 163, 74) : status == "Conflict" ? Color.FromArgb(220, 38, 38) : Color.FromArgb(107, 114, 128);
+                e.CellStyle.ForeColor = c;
+                e.CellStyle.SelectionForeColor = c;
+                e.CellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+            };
+            foreach (ComboBox c in new[]
+            {
+                cboWeek,
+                cboTerm
+            }
+
+            )
+                c.Font = new Font("Segoe UI", 9.5F);
+            foreach (Button b in new[]
+            {
+                btnWeekView,
+                btnListView
+            }
+
+            )
+            {
+                b.AutoSize = false;
+                b.Size = new Size(100, 32);
+                b.Font = new Font("Segoe UI", 9F);
+                b.FlatStyle = FlatStyle.Flat;
+                b.Cursor = Cursors.Hand;
+            }
+
+            lblTodayTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            lblTodayTitle.ForeColor = Color.FromArgb(24, 39, 61);
+            lblTodayDate.Font = new Font("Segoe UI", 9F);
+            lblTodayDate.ForeColor = Color.FromArgb(107, 114, 128);
+            foreach (Label l in new[]
+            {
+                lblCurrentClass,
+                lblNextClass,
+                lblTotalLoad
+            }
+
+            )
+            {
+                l.Font = new Font("Segoe UI Semibold", 10F);
+                l.ForeColor = Color.FromArgb(24, 39, 61);
+            }
+        }
+
+        // The selected view is blue; the other one is white with a gray border
+        private void UpdateViewButtons()
+        {
+            Button active = weekView ? btnWeekView : btnListView;
+            Button other = weekView ? btnListView : btnWeekView;
+            active.Enabled = true;
+            active.BackColor = Color.FromArgb(47, 111, 220);
+            active.ForeColor = Color.White;
+            active.FlatAppearance.BorderSize = 0;
+            other.Enabled = true;
+            other.BackColor = Color.White;
+            other.ForeColor = Color.FromArgb(31, 41, 55);
+            other.FlatAppearance.BorderSize = 1;
+            other.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
+        }
+
+        private void LayoutPage()
+        {
+            const int rightMargin = 24;
+            int rightEdge = ClientSize.Width - rightMargin;
+            // ---- Toolbar: filters on the left, view buttons on the right ----
+            Control bar = cboWeek.Parent;
+            if (bar != null)
+            {
+                if (bar.Parent == this)
+                    bar.Width = rightEdge - bar.Left;
+                cboWeek.Width = 150;
+                cboTerm.Width = 170;
+                int x = 16;
+                foreach (Control c in new Control[]
+                {
+                    cboWeek,
+                    cboTerm
+                }
+
+                )
+                {
+                    c.Location = new Point(x, (bar.ClientSize.Height - c.Height) / 2);
+                    x = c.Right + 10;
+                }
+
+                int top = (bar.ClientSize.Height - btnListView.Height) / 2;
+                btnListView.Location = new Point(bar.ClientSize.Width - 14 - btnListView.Width, top);
+                btnWeekView.Location = new Point(btnListView.Left - 8 - btnWeekView.Width, top);
+                btnListView.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                btnWeekView.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            }
+
+            // ---- "Today" panel on the right ----
+            Control panel = lblTodayTitle.Parent;
+            if (panel == null)
+                return;
+            if (panel.Parent == this && dgvTimetable.Parent == this)
+            {
+                const int panelWidth = 320;
+                int height = Math.Max(300, ClientSize.Height - panel.Top - 16);
+                panel.SetBounds(rightEdge - panelWidth, panel.Top, panelWidth, height);
+                dgvTimetable.SetBounds(dgvTimetable.Left, dgvTimetable.Top, panel.Left - 16 - dgvTimetable.Left, height);
+            }
+
+            const int px = 20;
+            int width = Math.Max(150, panel.ClientSize.Width - px * 2);
+            int y = 16;
+            lblTodayTitle.AutoSize = false;
+            lblTodayTitle.SetBounds(px, y, width, 28);
+            y = lblTodayTitle.Bottom + 2;
+            lblTodayDate.AutoSize = false;
+            lblTodayDate.SetBounds(px, y, width, 22);
+            y = lblTodayDate.Bottom + 20;
+            foreach (Label l in new[]
+            {
+                lblCurrentClass,
+                lblNextClass,
+                lblTotalLoad
+            }
+
+            )
+            {
+                l.AutoSize = false;
+                l.SetBounds(px, y, width, 44); // wraps to 2 lines for long text
+                y = l.Bottom + 10;
+            }
+        }
+
+#endregion
+#region Presentation and responsive layout
+        private void AddColumn(string property, string header, float weight)
+        {
+            dgvTimetable.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = property, HeaderText = header, FillWeight = weight });
+        }
+#endregion
     }
 }

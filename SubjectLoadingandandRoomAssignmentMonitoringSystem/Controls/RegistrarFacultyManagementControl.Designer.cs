@@ -1,5 +1,12 @@
 using System.Drawing;
 using System.Windows.Forms;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing.Drawing2D;
+using System.Linq;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -28,7 +35,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Label availabilityTitle;
         private Label availabilityBody;
         private Button actionButton;
-
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -164,12 +170,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             this.filter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.filter.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.filter.Items.AddRange(new object[] {
-            "All Departments",
-            "Computer Science",
-            "Information Technology",
-            "Computer Engineering",
-            "General Education"});
+            this.filter.Items.AddRange(new object[] { "All Departments", "Computer Science", "Information Technology", "Computer Engineering", "General Education" });
             this.filter.Location = new System.Drawing.Point(268, 12);
             this.filter.Name = "filter";
             this.filter.Size = new System.Drawing.Size(180, 28);
@@ -208,12 +209,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.grid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.grid.ColumnHeadersHeight = 36;
             this.grid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.dataGridViewTextBoxColumn1,
-            this.dataGridViewTextBoxColumn2,
-            this.dataGridViewTextBoxColumn3,
-            this.dataGridViewTextBoxColumn4,
-            this.dataGridViewTextBoxColumn5});
+            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.dataGridViewTextBoxColumn1, this.dataGridViewTextBoxColumn2, this.dataGridViewTextBoxColumn3, this.dataGridViewTextBoxColumn4, this.dataGridViewTextBoxColumn5 });
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 8F);
@@ -329,8 +325,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // detailTitle
             // 
-            this.detailTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.detailTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.detailTitle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.detailTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(40)))), ((int)(((byte)(39)))));
             this.detailTitle.Location = new System.Drawing.Point(76, 19);
@@ -341,8 +336,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // detailSubtitle
             // 
-            this.detailSubtitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.detailSubtitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.detailSubtitle.Font = new System.Drawing.Font("Segoe UI", 7.5F);
             this.detailSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(77)))), ((int)(((byte)(91)))), ((int)(((byte)(89)))));
             this.detailSubtitle.Location = new System.Drawing.Point(76, 43);
@@ -353,8 +347,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // separator
             // 
-            this.separator.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.separator.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.separator.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(193)))), ((int)(((byte)(207)))), ((int)(((byte)(204)))));
             this.separator.Location = new System.Drawing.Point(20, 77);
             this.separator.Name = "separator";
@@ -373,8 +366,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // loadValue
             // 
-            this.loadValue.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.loadValue.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.loadValue.Font = new System.Drawing.Font("Segoe UI", 7.5F, System.Drawing.FontStyle.Bold);
             this.loadValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(40)))), ((int)(((byte)(39)))));
             this.loadValue.Location = new System.Drawing.Point(156, 91);
@@ -386,8 +378,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // loadTrack
             // 
-            this.loadTrack.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.loadTrack.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.loadTrack.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(231)))), ((int)(((byte)(220)))));
             this.loadTrack.Controls.Add(this.loadProgress);
             this.loadTrack.Location = new System.Drawing.Point(20, 116);
@@ -405,8 +396,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // availabilityCard
             // 
-            this.availabilityCard.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.availabilityCard.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.availabilityCard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(242)))), ((int)(((byte)(245)))), ((int)(((byte)(244)))));
             this.availabilityCard.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(193)))), ((int)(((byte)(207)))), ((int)(((byte)(204)))));
             this.availabilityCard.Controls.Add(this.availabilityTitle);
@@ -420,8 +410,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // availabilityTitle
             // 
-            this.availabilityTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.availabilityTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.availabilityTitle.Font = new System.Drawing.Font("Segoe UI", 7.5F, System.Drawing.FontStyle.Bold);
             this.availabilityTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(40)))), ((int)(((byte)(39)))));
             this.availabilityTitle.Location = new System.Drawing.Point(12, 8);
@@ -432,21 +421,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // availabilityBody
             // 
-            this.availabilityBody.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.availabilityBody.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.availabilityBody.Font = new System.Drawing.Font("Segoe UI", 7.5F);
             this.availabilityBody.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(73)))), ((int)(((byte)(71)))));
             this.availabilityBody.Location = new System.Drawing.Point(12, 28);
             this.availabilityBody.Name = "availabilityBody";
             this.availabilityBody.Size = new System.Drawing.Size(524, 44);
             this.availabilityBody.TabIndex = 1;
-            this.availabilityBody.Text = "Mon–Thu: 08:00 AM – 04:00 PM\nSpecialization: AI, Operating Systems, Data Structur" +
-    "es";
+            this.availabilityBody.Text = "Mon–Thu: 08:00 AM – 04:00 PM\nSpecialization: AI, Operating Systems, Data Structur" + "es";
             // 
             // actionButton
             // 
-            this.actionButton.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.actionButton.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.actionButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(69)))), ((int)(((byte)(65)))));
             this.actionButton.FlatAppearance.BorderSize = 0;
             this.actionButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -477,7 +463,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.loadTrack.ResumeLayout(false);
             this.availabilityCard.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
 
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn1;
@@ -485,5 +470,177 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn3;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn4;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
+#region Presentation and responsive layout
+        private void LayoutPage()
+        {
+            if (splitLayout == null || listCard == null || detailCard == null)
+                return;
+            int width = ClientSize.Width;
+            if (width <= 0)
+                return;
+            bool stacked = width < 880;
+            splitLayout.SuspendLayout();
+            splitLayout.Dock = stacked ? DockStyle.Top : DockStyle.Fill;
+            splitLayout.Margin = Padding.Empty;
+            splitLayout.Width = width;
+            splitLayout.ColumnStyles.Clear();
+            splitLayout.RowStyles.Clear();
+            if (stacked)
+            {
+                splitLayout.ColumnCount = 1;
+                splitLayout.RowCount = 2;
+                splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+                int tableHeight = Math.Max(316, ClientSize.Height - 254);
+                splitLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, tableHeight));
+                splitLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 254F));
+                splitLayout.SetCellPosition(listCard, new TableLayoutPanelCellPosition(0, 0));
+                splitLayout.SetCellPosition(detailCard, new TableLayoutPanelCellPosition(0, 1));
+                splitLayout.Height = tableHeight + 254;
+                listCard.Margin = new Padding(0, 0, 0, 16);
+            }
+            else
+            {
+                splitLayout.ColumnCount = 2;
+                splitLayout.RowCount = 1;
+                splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 68F));
+                splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32F));
+                splitLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+                splitLayout.SetCellPosition(listCard, new TableLayoutPanelCellPosition(0, 0));
+                splitLayout.SetCellPosition(detailCard, new TableLayoutPanelCellPosition(1, 0));
+                listCard.Margin = new Padding(0, 0, 24, 0);
+            }
+
+            listCard.Dock = DockStyle.Fill;
+            listCard.Padding = new Padding(12);
+            detailCard.Dock = DockStyle.Top;
+            detailCard.Height = 254;
+            splitLayout.ResumeLayout(true);
+            LayoutToolbar();
+            LayoutDetailCard();
+        }
+
+        private void LayoutToolbar()
+        {
+            if (toolbarCard == null || search == null || filter == null || count == null)
+                return;
+            int width = toolbarCard.ClientSize.Width;
+            if (width <= 0)
+                return;
+            int searchWidth = Math.Min(240, Math.Max(150, width - 360));
+            search.SetBounds(16, 12, searchWidth, 32);
+            int filterLeft = search.Right + 12;
+            int filterWidth = Math.Min(180, Math.Max(132, width - filterLeft - 150));
+            filter.SetBounds(filterLeft, 12, filterWidth, 32);
+            count.AutoSize = false;
+            count.TextAlign = ContentAlignment.MiddleRight;
+            count.SetBounds(Math.Max(filter.Right + 12, width - 142), 12, 126, 32);
+        }
+
+        private void LayoutDetailCard()
+        {
+            if (detailCard == null || avatar == null || actionButton == null)
+                return;
+            int width = detailCard.ClientSize.Width;
+            if (width <= 0)
+                return;
+            int contentWidth = Math.Max(150, width - 40);
+            const int left = 20;
+            avatar.SetBounds(left, 16, 40, 40);
+            detailTitle.SetBounds(left + 54, 14, Math.Max(80, contentWidth - 54), 22);
+            detailSubtitle.SetBounds(left + 54, 36, Math.Max(80, contentWidth - 54), 20);
+            separator.SetBounds(left, 68, contentWidth, 1);
+            loadLabel.SetBounds(left, 78, Math.Min(145, contentWidth / 2), 18);
+            loadValue.SetBounds(left + Math.Min(148, contentWidth / 2), 78, Math.Max(70, contentWidth - Math.Min(148, contentWidth / 2)), 18);
+            loadTrack.SetBounds(left, 102, contentWidth, 8);
+            availabilityCard.SetBounds(left, 120, contentWidth, 80);
+            int innerWidth = Math.Max(100, contentWidth - 24);
+            availabilityTitle.SetBounds(12, 8, innerWidth, 18);
+            availabilityBody.SetBounds(12, 28, innerWidth, 44);
+            actionButton.SetBounds(left, Math.Max(210, detailCard.ClientSize.Height - 44), contentWidth, 32);
+            ShowSelectedFaculty(GetSelectedRow());
+        }
+
+        private void Grid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
+                return;
+            string column = grid.Columns[e.ColumnIndex].Name;
+            if (column == "Faculty")
+            {
+                e.PaintBackground(e.CellBounds, true);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
+                string[] lines = (Convert.ToString(e.Value) ?? "").Split(new[] { '\n' }, 2);
+                Rectangle textBounds = new Rectangle(e.CellBounds.X + 12, e.CellBounds.Y + 5, Math.Max(0, e.CellBounds.Width - 20), 19);
+                using (Font nameFont = new Font("Segoe UI", 8F, FontStyle.Bold))
+                using (Font idFont = new Font("Consolas", 7F))
+                {
+                    TextRenderer.DrawText(e.Graphics, lines.Length > 0 ? lines[0] : "", nameFont, textBounds, Color.FromArgb(31, 40, 39), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+                    textBounds.Y += 19;
+                    textBounds.Height = 17;
+                    TextRenderer.DrawText(e.Graphics, lines.Length > 1 ? lines[1] : "", idFont, textBounds, Color.FromArgb(0, 75, 69), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+                }
+
+                e.Handled = true;
+                return;
+            }
+
+            if (column != "Availability")
+                return;
+            string status = Convert.ToString(e.Value) ?? "";
+            Color fill = status == "At Limit" ? Color.FromArgb(255, 242, 193) : status == "Over Limit" ? Color.FromArgb(255, 218, 218) : Color.FromArgb(220, 250, 231);
+            Color text = status == "At Limit" ? Color.FromArgb(133, 70, 0) : status == "Over Limit" ? Color.FromArgb(158, 28, 28) : Color.FromArgb(22, 100, 55);
+            e.PaintBackground(e.CellBounds, true);
+            using (Font pillFont = new Font("Segoe UI", 7F, FontStyle.Bold))
+            {
+                int pillHeight = 20;
+                int pillWidth = Math.Min(e.CellBounds.Width - 12, Math.Max(62, TextRenderer.MeasureText(status, pillFont).Width + 18));
+                Rectangle pill = new Rectangle(e.CellBounds.X + (e.CellBounds.Width - pillWidth) / 2, e.CellBounds.Y + (e.CellBounds.Height - pillHeight) / 2, pillWidth, pillHeight);
+                GraphicsState state = e.Graphics.Save();
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath path = RoundedRectangle(pill, 10))
+                using (SolidBrush brush = new SolidBrush(fill))
+                    e.Graphics.FillPath(brush, path);
+                e.Graphics.Restore(state);
+                TextRenderer.DrawText(e.Graphics, status, pillFont, pill, text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+            }
+
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
+            e.Handled = true;
+        }
+
+        private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
+        {
+            int diameter = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
+            GraphicsPath path = new GraphicsPath();
+            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+#endregion
+        private void InitializeFacultyGridAppearance()
+        {
+            grid.AutoGenerateColumns = false;
+            grid.CellPainting += Grid_CellPainting;
+        }
+
+        private void InitializeFacultyLayoutEvents()
+        {
+            toolbarCard.SizeChanged += (sender, args) => LayoutToolbar();
+            detailCard.SizeChanged += (sender, args) => LayoutDetailCard();
+            SizeChanged += (sender, args) => LayoutPage();
+        }
+
+        private void InitializeFacultySearchAppearance()
+        {
+            search.Text = SearchHint;
+            search.ForeColor = Color.FromArgb(108, 119, 117);
+            if (filter.Items.Count > 0)
+                filter.SelectedIndex = 0;
+            LayoutPage();
+        }
     }
 }

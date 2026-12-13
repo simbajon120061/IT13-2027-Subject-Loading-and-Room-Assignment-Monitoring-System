@@ -1,3 +1,14 @@
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using MySqlConnector;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Windows.Forms;
+using System.Runtime.InteropServices;
+
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class RegistrarSubjectManagementControl
@@ -48,10 +59,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.Button btnDeactivate;
         private System.Windows.Forms.Button btnDelete;
-
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+                components.Dispose();
             base.Dispose(disposing);
         }
 
@@ -339,17 +350,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.nudUnits.Location = new System.Drawing.Point(20, 321);
             this.nudUnits.Size = new System.Drawing.Size(80, 27);
             this.nudUnits.DecimalPlaces = 0;
-            this.nudUnits.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
-            this.nudUnits.Maximum = new decimal(new int[] { 10, 0, 0, 0 });
-            this.nudUnits.Value = new decimal(new int[] { 3, 0, 0, 0 });
+            this.nudUnits.Minimum = new decimal (new int[] { 1, 0, 0, 0 });
+            this.nudUnits.Maximum = new decimal (new int[] { 10, 0, 0, 0 });
+            this.nudUnits.Value = new decimal (new int[] { 3, 0, 0, 0 });
             this.nudLecHours.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.nudLecHours.Location = new System.Drawing.Point(123, 321);
             this.nudLecHours.Size = new System.Drawing.Size(80, 27);
-            this.nudLecHours.Maximum = new decimal(new int[] { 20, 0, 0, 0 });
+            this.nudLecHours.Maximum = new decimal (new int[] { 20, 0, 0, 0 });
             this.nudLabHours.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.nudLabHours.Location = new System.Drawing.Point(226, 321);
             this.nudLabHours.Size = new System.Drawing.Size(80, 27);
-            this.nudLabHours.Maximum = new decimal(new int[] { 20, 0, 0, 0 });
+            this.nudLabHours.Maximum = new decimal (new int[] { 20, 0, 0, 0 });
             this.btnSave.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             this.btnSave.BackColor = System.Drawing.Color.FromArgb(0, 75, 69);
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -402,5 +413,126 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             ((System.ComponentModel.ISupportInitialize)(this.nudLabHours)).EndInit();
             this.ResumeLayout(false);
         }
+
+#region Presentation and responsive layout
+        private void ConfigureControls()
+        {
+            cboTerm.Items.Add("1st Sem 2026-2027");
+            cboTerm.Items.Add("2nd Sem 2026-2027");
+            cboTerm.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboTerm.SelectedIndex = 0;
+            cboYear.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboYear.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
+            cboDepartment.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboPrerequisite.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboYearFilter.Items.Add("All year levels");
+            cboYearFilter.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
+            cboYearFilter.SelectedIndex = 0;
+            cboStatusFilter.Items.AddRange(new object[] { "All statuses", "Active", "Inactive" });
+            cboStatusFilter.SelectedIndex = 0;
+            ConfigureSubjectGrid();
+            dgvSubjects.AutoGenerateColumns = false;
+            dgvSubjects.AllowUserToAddRows = false;
+            dgvSubjects.AllowUserToDeleteRows = false;
+            dgvSubjects.ReadOnly = true;
+            dgvSubjects.Rows.Clear();
+            dgvSubjects.DataSource = subjectBindingSource;
+            dgvSubjects.RowHeadersVisible = false;
+            dgvSubjects.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvSubjects.MultiSelect = false;
+            dgvSubjects.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvSubjects.CellPainting += dgvSubjects_CellPainting;
+            dgvSubjects.CellContentClick += dgvSubjects_CellContentClick;
+            dgvSubjects.Columns["colCode"].DataPropertyName = "Code";
+            dgvSubjects.Columns["colTitle"].DataPropertyName = "Title";
+            dgvSubjects.Columns["colDepartment"].DataPropertyName = "DepartmentName";
+            dgvSubjects.Columns["colUnits"].DataPropertyName = "UnitsDisplay";
+            DataGridViewButtonColumn editColumn = dgvSubjects.Columns["colEdit"] as DataGridViewButtonColumn;
+            if (editColumn != null)
+                editColumn.FlatStyle = FlatStyle.Flat;
+            lblFormTitle.Text = "Add New Subject";
+            lblFormSubtitle.Text = "Register a subject into the master curriculum catalog.";
+            btnDelete.Visible = true;
+            btnDelete.Text = "Delete Subject";
+            btnDelete.Parent = pnlDetails;
+            btnDelete.SetBounds(282, 382, 118, 38);
+            btnDelete.BringToFront();
+            btnSave.Width = 250;
+            chkActiveThisTerm.Checked = true;
+            nudUnits.DecimalPlaces = 0;
+            nudUnits.Increment = 1;
+            nudUnits.Minimum = 1;
+            nudUnits.Maximum = 10;
+            nudLecHours.Maximum = 20;
+            nudLabHours.Maximum = 20;
+        }
+
+        private void ConfigureSubjectGrid()
+        {
+            dgvSubjects.BackgroundColor = Color.White;
+            dgvSubjects.BorderStyle = BorderStyle.None;
+            dgvSubjects.GridColor = Color.FromArgb(193, 207, 204);
+            dgvSubjects.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvSubjects.EnableHeadersVisualStyles = false;
+            dgvSubjects.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dgvSubjects.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvSubjects.ColumnHeadersHeight = 40;
+            dgvSubjects.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 244, 243);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(61, 72, 70);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(241, 244, 243);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(61, 72, 70);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 0, 0);
+            dgvSubjects.RowTemplate.Height = 50;
+            dgvSubjects.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
+            dgvSubjects.DefaultCellStyle.BackColor = Color.White;
+            dgvSubjects.DefaultCellStyle.ForeColor = Color.FromArgb(34, 43, 42);
+            dgvSubjects.DefaultCellStyle.Padding = new Padding(8, 0, 4, 0);
+            dgvSubjects.DefaultCellStyle.SelectionBackColor = Color.FromArgb(235, 244, 242);
+            dgvSubjects.DefaultCellStyle.SelectionForeColor = Color.FromArgb(34, 43, 42);
+            dgvSubjects.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 251, 250);
+            dgvSubjects.RowsDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        }
+
+        private void dgvSubjects_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || dgvSubjects.Columns[e.ColumnIndex].Name != "colEdit")
+                return;
+            e.PaintBackground(e.CellBounds, true);
+            int buttonWidth = Math.Min(72, Math.Max(48, e.CellBounds.Width - 16));
+            int buttonHeight = Math.Min(30, Math.Max(22, e.CellBounds.Height - 12));
+            Rectangle buttonBounds = new Rectangle(e.CellBounds.X + (e.CellBounds.Width - buttonWidth) / 2, e.CellBounds.Y + (e.CellBounds.Height - buttonHeight) / 2, buttonWidth, buttonHeight);
+            bool selected = dgvSubjects.Rows[e.RowIndex].Cells[e.ColumnIndex].Selected;
+            Color fill = selected ? Color.FromArgb(247, 251, 250) : Color.White;
+            Color border = Color.FromArgb(193, 207, 204);
+            GraphicsState state = e.Graphics.Save();
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (GraphicsPath path = RoundedRectangle(buttonBounds, 7))
+            using (SolidBrush brush = new SolidBrush(fill))
+            using (Pen pen = new Pen(border))
+            {
+                e.Graphics.FillPath(brush, path);
+                e.Graphics.DrawPath(pen, path);
+            }
+
+            e.Graphics.Restore(state);
+            using (Font buttonFont = new Font("Segoe UI", 8F, FontStyle.Bold))
+                TextRenderer.DrawText(e.Graphics, "Edit", buttonFont, buttonBounds, Color.FromArgb(0, 75, 69), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
+            e.Handled = true;
+        }
+
+        private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
+        {
+            int diameter = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
+            GraphicsPath path = new GraphicsPath();
+            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+#endregion
     }
 }
