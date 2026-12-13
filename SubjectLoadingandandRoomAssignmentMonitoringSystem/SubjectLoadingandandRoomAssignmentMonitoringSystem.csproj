@@ -36,6 +36,7 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -47,6 +48,11 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <Compile Include="Data\DatabaseBackup.cs" />
+    <EmbeddedResource Include="Database\MySqlSchema.sql">
+      <LogicalName>Database.MySqlSchema.sql</LogicalName>
+    </EmbeddedResource>
     <Compile Include="Data\FacultyOverloadRequestRepository.cs" />
     <Compile Include="Models\FacultyOverloadRequest.cs" />
     <Compile Include="Controls\AdminReportsControl.cs">
@@ -428,9 +434,22 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="Database\README.md" />
+    <None Include="Database\DemoSeed.sql" />
+    <None Include="Tests\MySqlIntegration.cs" />
+    <None Include="Tests\RunMySqlIntegration.ps1" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Resources\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="ShortenGeneratedResourceFileNames" BeforeTargets="CoreResGen">
+    <!-- Keep generated paths below MAX_PATH while preserving runtime resource names. -->
+    <ItemGroup>
+      <EmbeddedResource Condition="'%(EmbeddedResource.Type)' == 'Resx'">
+        <LogicalName Condition="'%(EmbeddedResource.LogicalName)' == ''">%(EmbeddedResource.ManifestResourceName).resources</LogicalName>
+        <ManifestResourceName>%(EmbeddedResource.Filename)</ManifestResourceName>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
 </Project>
