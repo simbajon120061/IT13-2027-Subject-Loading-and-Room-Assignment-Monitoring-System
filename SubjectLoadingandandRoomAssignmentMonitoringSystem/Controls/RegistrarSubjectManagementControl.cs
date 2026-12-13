@@ -80,6 +80,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             lblFormTitle.Text = "Add New Subject";
             lblFormSubtitle.Text = "Register a subject into the master curriculum catalog.";
+            btnDelete.Visible = true;
+            btnDelete.Text = "Delete Subject";
+            btnDelete.Parent = pnlDetails;
+            btnDelete.SetBounds(282, 382, 118, 38);
+            btnDelete.BringToFront();
+            btnSave.Width = 250;
             chkActiveThisTerm.Checked = true;
             nudUnits.DecimalPlaces = 0;
             nudUnits.Increment = 1;
@@ -94,6 +100,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnAdd.Click += btnAdd_Click;
             btnClear.Click += btnClear_Click;
             btnDeactivate.Click += btnDeactivate_Click;
+            btnDelete.Click += btnDelete_Click;
             btnSave.Click += btnSave_Click;
             btnCancel.Click += btnCancel_Click;
             txtSearch.TextChanged += FilterChanged;

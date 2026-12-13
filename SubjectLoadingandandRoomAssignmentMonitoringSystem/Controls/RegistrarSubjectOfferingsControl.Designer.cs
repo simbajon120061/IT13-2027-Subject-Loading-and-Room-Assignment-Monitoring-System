@@ -129,7 +129,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.btnCreateOffering.Name = "btnCreateOffering";
             this.btnCreateOffering.Size = new System.Drawing.Size(200, 36);
             this.btnCreateOffering.TabIndex = 2;
-            this.btnCreateOffering.Text = "+   Create Subject Offering";
+            this.btnCreateOffering.Text = "+   Add Subject";
             this.btnCreateOffering.UseVisualStyleBackColor = false;
             // 
             // listCard
@@ -257,12 +257,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.colAction.ReadOnly = true;
             this.colAction.Text = "Manage Load";
             this.colAction.UseColumnTextForButtonValue = false;
-            this.grid.Rows.Add("OFF-261-01", "CS 301 — Algorithms & Complexity\n3.0 Units • Lecture", "BSCS • 3rd Year", "BSCS-3A, BSCS-3B", "Faculty & Room Set", "Manage Load");
-            this.grid.Rows.Add("OFF-261-02", "CS 402 — Machine Learning\n3.0 Units • Lab Required", "BSCS • 4th Year", "BSCS-4A", "Needs Room", "Assign Room");
-            this.grid.Rows.Add("OFF-261-03", "CS 105 — Discrete Structures\n3.0 Units • Lecture", "BSCS • 1st Year", "BSCS-1A, BSCS-1B", "Unassigned", "Assign Faculty");
-            this.grid.Rows[0].Height = 60;
-            this.grid.Rows[1].Height = 60;
-            this.grid.Rows[2].Height = 60;
             // 
             // RegistrarSubjectOfferingsControl
             // 
