@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 
 
 
@@ -36,22 +37,24 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
         private RoundedPanel adminRoleBadge;
         private bool registrarShell;
         private bool facultyShell;
+        private bool facultyActionAvailable;
         private string activePageName;
 
         public MainForm()
         {
             InitializeComponent();
+            ConfigureHeaderControls();
             WindowState = FormWindowState.Maximized;
             adminHeader.Resize += (s, e) => LayoutAdminHeader();
             adminPageTitle.TextChanged += (s, e) => LayoutAdminHeader();
             adminTermButton.Click += (s, e) => ShowPage("Academic Term");
-            adminNotificationButton.Click += (s, e) => ShowPage("Dashboard");
+            adminNotificationButton.Click += (s, e) => ShowPage(facultyShell ? "Notifications" : "Dashboard");
             facultyHeaderAction.Click += (s, e) => ShowPage(FacultyActionTarget(activePageName));
-            adminTermButton.Paint += (s, e) => DrawRoundedButtonBorder(adminTermButton, e.Graphics, 18);
+            adminTermButton.Paint += (s, e) => DrawRoundedButtonBorder(adminTermButton, e.Graphics, 8);
             adminNotificationButton.Paint += (s, e) => DrawNotificationButton(adminNotificationButton, e.Graphics);
             var headerTips = new ToolTip();
             headerTips.SetToolTip(adminTermButton, "Open Academic Term Management");
-            headerTips.SetToolTip(adminNotificationButton, "View dashboard notifications");
+            headerTips.SetToolTip(adminNotificationButton, "View notifications");
             headerTips.SetToolTip(btnLogout, "Log out of this account");
             pnlUser.Resize += (s, e) => LayoutAdminFooter();
             Load += MainForm_Load;
@@ -134,8 +137,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 pnlSidebar.Resize += FacultySidebar_Resize;
                 FacultySidebar_Resize(this, EventArgs.Empty);
             }
-            adminAccessBadge.Text = registrarShell ? "Operational Access" : facultyShell ? "Read & Request Access" : "Full Access";
-            adminAccessBadge.UseMnemonic = false;
             pnlSidebar.Visible = true;
             pnlUser.Height = registrarShell || facultyShell ? 108 : 156;
             btnAdminConfiguration.Visible = !registrarShell && !facultyShell;
@@ -183,44 +184,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 string configuredTerm = new SystemSettingsStore(DbConnectionFactory.Default).Get("CurrentTerm", "");
                 if (!string.IsNullOrWhiteSpace(configuredTerm))
                 {
-                    string semesterLabel = configuredTerm.StartsWith("2nd", StringComparison.OrdinalIgnoreCase) ? "2nd Semester" : configuredTerm.StartsWith("1st", StringComparison.OrdinalIgnoreCase) ? "1st Semester" : "";
-                    string year = configuredTerm.Substring(configuredTerm.LastIndexOf(' ') + 1).Replace("-", "–");
-                    termText = semesterLabel.Length == 0 ? configuredTerm : "AY " + year + " · " + semesterLabel;
+                    termText = configuredTerm;
                 }
                 else termText = "No active academic term";
             }
             catch { }
-            adminTermButton.Text = "\uE787  " + termText;
-            adminTermButton.AutoSize = false;
-            adminTermButton.Size = new Size(200, 36);
-            adminTermButton.Font = new Font("Segoe MDL2 Assets", 9.5F);
-            adminTermButton.ForeColor = Color.FromArgb(28, 36, 35);
-            adminTermButton.TextAlign = ContentAlignment.MiddleCenter;
-            adminTermButton.FlatStyle = FlatStyle.Flat;
-            adminTermButton.FlatAppearance.BorderSize = 1;
-            adminTermButton.FlatAppearance.BorderColor = Color.FromArgb(190, 204, 201);
-            adminTermButton.BackColor = Color.FromArgb(244, 247, 246);
-            adminNotificationButton.Visible = !facultyShell;
+            adminTermButton.Text = FormatAcademicTerm(termText);
+            facultyActionAvailable = false;
             facultyHeaderAction.Visible = false;
-            facultyHeaderAction.FlatStyle = FlatStyle.Flat;
-            facultyHeaderAction.FlatAppearance.BorderSize = 0;
-            facultyHeaderAction.BackColor = Color.FromArgb(0, 75, 69);
-            facultyHeaderAction.ForeColor = Color.White;
-            facultyHeaderAction.FlatAppearance.MouseOverBackColor = AdminHoverColor;
-            SetRoundedButton(facultyHeaderAction, 9);
-            adminNotificationButton.Text = "";
-            adminNotificationButton.AccessibleName = "Notifications";
-            adminNotificationButton.AccessibleDescription = "Open dashboard notifications";
-            adminNotificationButton.Font = new Font("Segoe UI", 9F);
-            adminNotificationButton.ForeColor = Color.FromArgb(44, 61, 59);
-            adminNotificationButton.FlatStyle = FlatStyle.Flat;
-            adminNotificationButton.FlatAppearance.BorderSize = 0;
-            adminNotificationButton.FlatAppearance.BorderColor = Color.FromArgb(190, 204, 201);
-            adminNotificationButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(238, 246, 244);
-            adminNotificationButton.BackColor = Color.White;
-            adminTermButton.FlatAppearance.BorderSize = 0;
-            SetRoundedButton(adminTermButton, 18);
-            SetRoundedButton(adminNotificationButton, 9);
             LayoutAdminHeader();
             pnlContent.BackColor = Color.FromArgb(247, 249, 247);
             pnlContent.Padding = new Padding(24, 20, 24, 20);
@@ -294,26 +265,108 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             }
         }
 
+        private void ConfigureHeaderControls()
+        {
+            adminPageTitle.AutoSize = false;
+            adminPageTitle.AutoEllipsis = true;
+            adminPageTitle.TextAlign = ContentAlignment.MiddleLeft;
+            adminHeader.Margin = Padding.Empty;
+
+            adminTermButton.AutoSize = false;
+            adminTermButton.AutoEllipsis = true;
+            adminTermButton.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            adminTermButton.ForeColor = Color.FromArgb(44, 61, 59);
+            adminTermButton.BackColor = Color.FromArgb(244, 247, 246);
+            adminTermButton.FlatAppearance.BorderSize = 0;
+            adminTermButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(233, 241, 239);
+            adminTermButton.TextImageRelation = TextImageRelation.ImageBeforeText;
+            adminTermButton.ImageAlign = ContentAlignment.MiddleLeft;
+            adminTermButton.TextAlign = ContentAlignment.MiddleCenter;
+            adminTermButton.Padding = new Padding(10, 0, 10, 0);
+            adminTermButton.Cursor = Cursors.Hand;
+            adminTermButton.Image = CreateCalendarIcon(Math.Max(16, 16 * adminHeader.DeviceDpi / 96));
+            adminTermButton.Text = FormatAcademicTerm(adminTermButton.Text);
+            Disposed += (s, e) => adminTermButton.Image.Dispose();
+
+            adminNotificationButton.Text = "";
+            adminNotificationButton.AccessibleName = "Notifications";
+            adminNotificationButton.AccessibleDescription = "Open notifications";
+            adminNotificationButton.Cursor = Cursors.Hand;
+            adminNotificationButton.Visible = true;
+            adminNotificationButton.ForeColor = Color.FromArgb(44, 61, 59);
+            adminNotificationButton.FlatAppearance.BorderSize = 0;
+            adminNotificationButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(238, 246, 244);
+
+            facultyHeaderAction.AutoSize = false;
+            facultyHeaderAction.AutoEllipsis = true;
+            facultyHeaderAction.FlatAppearance.MouseOverBackColor = AdminHoverColor;
+            SetRoundedButton(adminTermButton, 8);
+            SetRoundedButton(adminNotificationButton, 8);
+            SetRoundedButton(facultyHeaderAction, 8);
+            LayoutAdminHeader();
+        }
+
+        private static string FormatAcademicTerm(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return "No active term";
+            Match year = Regex.Match(value, @"\b\d{4}\s*[-\u2013]\s*\d{4}\b");
+            Match semester = Regex.Match(value, @"\b([12])(?:st|nd)?\s*sem(?:ester)?\b", RegexOptions.IgnoreCase);
+            string semesterText = semester.Success ? (semester.Groups[1].Value == "1" ? "1st Semester" : "2nd Semester") : "";
+            if (year.Success)
+            {
+                string academicYear = Regex.Replace(year.Value, @"\s", "").Replace('\u2013', '-');
+                return "AY " + academicYear + (semesterText.Length > 0 ? " \u00b7 " + semesterText : "");
+            }
+            return semesterText.Length > 0 ? semesterText : value.Trim();
+        }
+
+        private static Image CreateCalendarIcon(int size)
+        {
+            var icon = new Bitmap(size, size);
+            using (Graphics graphics = Graphics.FromImage(icon))
+            using (var pen = new Pen(Color.FromArgb(74, 100, 95), 1.3F))
+            {
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                graphics.ScaleTransform(size / 16F, size / 16F);
+                graphics.DrawRectangle(pen, 2, 3.5F, 12, 10.5F);
+                graphics.DrawLine(pen, 2, 6.5F, 14, 6.5F);
+                graphics.DrawLine(pen, 5, 1.5F, 5, 5);
+                graphics.DrawLine(pen, 11, 1.5F, 11, 5);
+                graphics.DrawLine(pen, 5, 9, 7, 9);
+                graphics.DrawLine(pen, 9, 9, 11, 9);
+                graphics.DrawLine(pen, 5, 11.5F, 7, 11.5F);
+                graphics.DrawLine(pen, 9, 11.5F, 11, 11.5F);
+            }
+            return icon;
+        }
+
         private void LayoutAdminHeader()
         {
             if (adminHeader == null) return;
-            adminPageTitle.Location = new Point(24, Math.Max(0, (adminHeader.ClientSize.Height - adminPageTitle.Height) / 2));
-            adminAccessBadge.Location = new Point(adminPageTitle.Right + 12, Math.Max(0, (adminHeader.ClientSize.Height - adminAccessBadge.Height) / 2));
-            if (facultyShell)
+            float scale = adminHeader.DeviceDpi / 96F;
+            int inset = (int)(20 * scale);
+            int gap = (int)(8 * scale);
+            int height = Math.Max(1, Math.Min((int)(32 * scale), adminHeader.ClientSize.Height - (int)(16 * scale)));
+            int top = Math.Max(0, (adminHeader.ClientSize.Height - height) / 2);
+            int right = Math.Max(inset, adminHeader.ClientSize.Width - inset);
+
+            adminNotificationButton.SetBounds(Math.Max(inset, right - height), top, height, height);
+            right = adminNotificationButton.Left - gap;
+            int preferredTermWidth = Math.Min((int)(256 * scale),
+                TextRenderer.MeasureText(adminTermButton.Text, adminTermButton.Font).Width + (int)(44 * scale));
+            int termWidth = Math.Max(1, Math.Min(preferredTermWidth, right - inset - (int)(160 * scale)));
+            adminTermButton.SetBounds(Math.Max(inset, right - termWidth), top, termWidth, height);
+            right = adminTermButton.Left - gap;
+
+            bool showAction = facultyShell && facultyActionAvailable && adminHeader.ClientSize.Width >= (int)(760 * scale);
+            facultyHeaderAction.Visible = showAction;
+            if (showAction)
             {
-                if (facultyHeaderAction.Visible)
-                {
-                    facultyHeaderAction.SetBounds(adminHeader.ClientSize.Width - 24 - 172, 14, 172, 36);
-                    adminTermButton.SetBounds(facultyHeaderAction.Left - 12 - 200, 14, 200, 36);
-                }
-                else adminTermButton.SetBounds(adminHeader.ClientSize.Width - 24 - 200, 14, 200, 36);
-                adminNotificationButton.Visible = false;
+                int actionWidth = (int)(172 * scale);
+                facultyHeaderAction.SetBounds(right - actionWidth, top, actionWidth, height);
+                right = facultyHeaderAction.Left - gap;
             }
-            else
-            {
-                adminNotificationButton.SetBounds(adminHeader.ClientSize.Width - 24 - 36, 14, 36, 36);
-                adminTermButton.SetBounds(adminNotificationButton.Left - 16 - 200, 14, 200, 36);
-            }
+            adminPageTitle.SetBounds(inset, 0, Math.Max(1, right - inset - gap), adminHeader.ClientSize.Height);
         }
 
         private static void SetRoundedButton(Button button, int radius)
@@ -348,7 +401,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
 
         private static void DrawNotificationButton(Button button, Graphics graphics)
         {
-            DrawRoundedButtonBorder(button, graphics, 9);
+            DrawRoundedButtonBorder(button, graphics, 8);
+            GraphicsState state = graphics.Save();
+            float iconScale = Math.Min(button.Width, button.Height) / 36F;
+            graphics.TranslateTransform((button.Width - 36F * iconScale) / 2F, (button.Height - 36F * iconScale) / 2F);
+            graphics.ScaleTransform(iconScale, iconScale);
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             using (var bell = new GraphicsPath())
             using (var pen = new Pen(Color.FromArgb(44, 61, 59), 1.6F))
@@ -366,6 +423,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 graphics.DrawArc(pen, 14, 25, 8, 5, 0, 180);
                 graphics.FillEllipse(dotBrush, 24, 6, 6, 6);
             }
+            graphics.Restore(state);
         }
 
         private static GraphicsPath RoundedButtonPath(int width, int height, int radius)
@@ -657,16 +715,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                     case "Audit Logs": adminPageTitle.Text = "Audit Logs & Activity Monitoring"; break;
                     default: adminPageTitle.Text = name; break;
                 }
-                if (adminAccessBadge != null) adminAccessBadge.Left = adminPageTitle.Right + 16;
-                if (facultyShell && adminAccessBadge != null)
+                if (facultyShell)
                 {
-                    string access = name == "My Profile" || name == "Notifications" ? "Faculty Account" :
-                        name == "Schedule Change Request" || name == "Overload Request" ? "Request Access" :
-                        name == "Dashboard" ? "Read & Request Access" : "Read-Only";
-                    adminAccessBadge.Text = access;
-                    adminAccessBadge.Left = adminPageTitle.Right + 12;
                     string action = FacultyActionLabel(name);
-                    facultyHeaderAction.Visible = action != null;
+                    facultyActionAvailable = action != null;
                     facultyHeaderAction.Text = action ?? "";
                     LayoutAdminHeader();
                 }
@@ -715,6 +767,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                 !(page is AuditLogsAdminControl) && !(page is RegistrarDashboardControl) &&
                 !(page is RegistrarSubjectOfferingsControl) &&
                 !(page is RegistrarSectionManagementControl) && !(page is RegistrarFacultyManagementControl) &&
+                !(page is RegistrarSubjectLoadingControl) && !(page is RegistrarRoomAssignmentControl) &&
                 !(page is RegistrarScheduleManagementControl) && !(page is RegistrarConflictMonitoringControl) &&
                 !(page is RegistrarRequestsApprovalsControl) && !(page is RegistrarReportsPageControl) &&
                 !(page is RegistrarRoomManagementControl) && !(page is RegistrarSubjectManagementControl))

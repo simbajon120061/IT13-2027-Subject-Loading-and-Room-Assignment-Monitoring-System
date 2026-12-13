@@ -1,26 +1,22 @@
-﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
-using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Drawing.Drawing2D;
-using static System.Collections.Specialized.BitVector32;
-
+using System.Windows.Forms;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
 {
     public partial class LoginForm : Form
     {
-        private readonly UserManager userManager =
-            new UserManager(new UserRepository(DbConnectionFactory.Default));
+        private readonly IAuthenticationService authentication;
 
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public User AuthenticatedUser { get; private set; }
+
+        // Used by the WinForms designer. The application supplies authentication through the overload below.
         public LoginForm()
         {
             InitializeComponent();
@@ -34,12 +30,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             lblPasswordIcon.BringToFront();
         }
 
+        public LoginForm(IAuthenticationService authentication) : this()
+        {
+            this.authentication = authentication ?? throw new ArgumentNullException(nameof(authentication));
+        }
+
         private void btnLogin_Click(object sender, EventArgs e)
         {
             try
             {
                 string error;
-                User user = userManager.Authenticate(
+                if (authentication == null)
+                    throw new InvalidOperationException("An authentication service must be supplied to the login form.");
+                User user = authentication.Authenticate(
                     txtUsername.Text.Trim().ToLowerInvariant(),
                     txtPassword.Text,
                     out error);
@@ -51,7 +54,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                     return;
                 }
 
-                Session.CurrentUser = user;
+                AuthenticatedUser = user;
                 DialogResult = DialogResult.OK;
                 Close();
             }

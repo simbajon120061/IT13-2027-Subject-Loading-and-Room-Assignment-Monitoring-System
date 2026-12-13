@@ -31,22 +31,33 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             grid.CellPainting += PaintMatrixCell;
             grid.CellDoubleClick += (sender, e) => { if (e.RowIndex >= 0) EditRoom(grid.Rows[e.RowIndex].DataBoundItem as RoomMatrixRow); };
             Load += (sender, e) => LoadData();
+            ApplyFilters();
         }
 
         private void ConfigureScheduleViewFilter()
         {
             scheduleViewFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            scheduleViewFilter.Name = "scheduleViewFilter";
+            scheduleViewFilter.TabIndex = 2;
             scheduleViewFilter.Font = new Font("Segoe UI", 9F);
-            scheduleViewFilter.Dock = DockStyle.Fill;
-            scheduleViewFilter.Items.AddRange(new object[] { "Weekly overview", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
+            scheduleViewFilter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            scheduleViewFilter.Margin = new Padding(0, 0, 12, 0);
+            scheduleViewFilter.Items.AddRange(new object[] { "Weekly overview", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" });
             scheduleViewFilter.SelectedIndex = 0;
             scheduleViewFilter.SelectedIndexChanged += (sender, e) => ApplyFilters();
             toolbarLayout.ColumnCount = 5;
-            toolbarLayout.ColumnStyles[2].SizeType = SizeType.Absolute;
-            toolbarLayout.ColumnStyles[2].Width = 150F;
-            toolbarLayout.ColumnStyles[3].SizeType = SizeType.Percent;
-            toolbarLayout.ColumnStyles[3].Width = 100F;
+            toolbarLayout.ColumnStyles.Clear();
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 240F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 202F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 162F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
+            search.Dock = DockStyle.None;
+            search.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            filter.Dock = DockStyle.None;
+            filter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            filter.Margin = new Padding(0, 0, 12, 0);
+            btnAddRoom.TabIndex = 3;
             toolbarLayout.SetCellPosition(btnAddRoom, new TableLayoutPanelCellPosition(4, 0));
             toolbarLayout.Controls.Add(scheduleViewFilter, 2, 0);
         }
@@ -101,6 +112,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             if (loading || grid == null) return;
 
+            string view = Convert.ToString(scheduleViewFilter.SelectedItem);
+            matrixTitle.Text = string.IsNullOrEmpty(view) || view == "Weekly overview"
+                ? "Weekly Room Availability Matrix"
+                : "Daily Room Availability Matrix (" + view + ")";
+
             string keyword = search.Text == SearchHint ? "" : (search.Text ?? "").Trim();
             string roomType = Convert.ToString(filter.SelectedItem);
             IEnumerable<RoomRecord> filteredRooms = rooms.Where(room =>
@@ -113,6 +129,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             grid.DataSource = filteredRooms.Select(ToMatrixRow).ToList();
             grid.ClearSelection();
+            grid.CurrentCell = null;
         }
 
         private RoomMatrixRow ToMatrixRow(RoomRecord room)
@@ -141,13 +158,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private bool MatchesScheduleView(Schedule schedule)
         {
             string selected = Convert.ToString(scheduleViewFilter.SelectedItem);
-            return selected == "Weekly overview" || schedule.DayTokens().Any(day =>
+            return string.IsNullOrEmpty(selected) || selected == "Weekly overview" || schedule.DayTokens().Any(day =>
                 day.StartsWith(selected.Substring(0, 3), StringComparison.OrdinalIgnoreCase));
-        }
-
-        private static bool IsScheduledMonday(Schedule schedule)
-        {
-            return schedule.DayTokens().Any(day => day == "MON" || day == "MONDAY" || day == "M");
         }
 
         private static int RoomOrder(RoomRecord room)

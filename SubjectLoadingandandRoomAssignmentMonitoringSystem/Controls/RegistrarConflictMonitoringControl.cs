@@ -65,6 +65,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             departmentFilter.SelectedIndexChanged += (sender, args) => BindIssueList();
             slotPicker.SelectedIndexChanged += (sender, args) => UpdatePrecheck();
             roomPicker.SelectedIndexChanged += RoomPicker_SelectedIndexChanged;
+            slotPicker.DropDown += FitPickerDropDown;
+            roomPicker.DropDown += FitPickerDropDown;
             btnRunScan.Click += BtnRunScan_Click;
             btnMarkReviewed.Click += BtnMarkReviewed_Click;
             btnApplyResolution.Click += BtnApplyResolution_Click;
@@ -77,6 +79,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             ApplyRoundedRegion(btnRunScan, 8);
 
             InitializeFilters();
+            LayoutReadinessCard();
+            LayoutDetailHeader();
+            LayoutToolbarActions();
             search.HandleCreated += (sender, args) => SendMessage(search.Handle, 0x1501, 1, "Search subject, room, faculty...");
             Load += RegistrarConflictMonitoringControl_Load;
         }
@@ -714,13 +719,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             overrideLayout.Visible = isConflict;
             precheck.Visible = isConflict || isOverload;
             actionLayout.Visible = !isResolved;
-            detailLayout.RowStyles[4].Height = 91F;
-            detailLayout.RowStyles[5].Height = isResolved ? 0F : 78F;
-            detailLayout.RowStyles[6].Height = isConflict ? 25F : 0F;
-            detailLayout.RowStyles[7].Height = isConflict ? 64F : 0F;
-            detailLayout.RowStyles[8].Height = (isConflict || isOverload) ? 45F : 0F;
-            detailLayout.RowStyles[9].SizeType = SizeType.Absolute;
-            detailLayout.RowStyles[9].Height = isResolved ? 0F : 45F;
+            detailLayout.SuspendLayout();
+            detailLayout.RowStyles[4].SizeType = SizeType.Percent;
+            detailLayout.RowStyles[4].Height = 42F;
+            detailLayout.RowStyles[5].SizeType = isResolved ? SizeType.Absolute : SizeType.Percent;
+            detailLayout.RowStyles[5].Height = isResolved ? 0F : 34F;
+            detailLayout.RowStyles[6].Height = isConflict ? 22F : 0F;
+            detailLayout.RowStyles[7].Height = isConflict ? 52F : 0F;
+            detailLayout.RowStyles[8].Height = (isConflict || isOverload) ? 44F : 0F;
+            detailLayout.RowStyles[9].Height = isResolved ? 0F : 44F;
+            detailLayout.ResumeLayout(true);
         }
 
         private void ShowEmptyDetail()
@@ -747,7 +755,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnApproveOverload.Visible = false;
             if (detailLayout != null)
             {
+                detailLayout.RowStyles[4].SizeType = SizeType.Absolute;
                 detailLayout.RowStyles[4].Height = 0F;
+                detailLayout.RowStyles[5].SizeType = SizeType.Absolute;
                 detailLayout.RowStyles[5].Height = 0F;
                 detailLayout.RowStyles[6].Height = 0F;
                 detailLayout.RowStyles[7].Height = 0F;
@@ -1093,6 +1103,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             if (toolbarCard == null || btnRunScan == null) return;
             btnRunScan.Location = new Point(Math.Max(14, toolbarCard.ClientSize.Width - btnRunScan.Width - 14), 51);
+        }
+
+        private void FitPickerDropDown(object sender, EventArgs e)
+        {
+            var picker = (ComboBox)sender;
+            int width = picker.Width;
+            foreach (object item in picker.Items)
+                width = Math.Max(width, TextRenderer.MeasureText(picker.GetItemText(item), picker.Font).Width +
+                    SystemInformation.VerticalScrollBarWidth + 12);
+            picker.DropDownWidth = Math.Min(width, Screen.FromControl(picker).WorkingArea.Width - 40);
         }
 
         private void ShowLoadFailure(Exception ex)

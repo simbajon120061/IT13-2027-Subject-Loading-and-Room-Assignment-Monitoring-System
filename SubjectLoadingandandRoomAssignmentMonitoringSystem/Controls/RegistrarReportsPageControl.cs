@@ -55,7 +55,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             if (pageCanvas == null) return;
             int width = Math.Max(0, pageCanvas.ClientSize.Width);
             toolbarCard.SetBounds(0, 0, width, 70);
-            previewCard.SetBounds(0, 94, width, 262);
+            int previewHeight = Math.Max(180, pageCanvas.ClientSize.Height - 94);
+            previewCard.SetBounds(0, 94, width, previewHeight);
 
             int pdfX = Math.Max(690, width - 268);
             int excelX = Math.Max(pdfX + 119 + 8, width - 140);
@@ -67,7 +68,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             tabsCard.SetBounds(16, 17, 462, 36);
 
             previewHeader.SetBounds(12, 1, Math.Max(0, width - 24), 71);
-            previewGrid.SetBounds(12, 72, Math.Max(0, width - 24), 178);
+            previewGrid.SetBounds(12, 72, Math.Max(0, width - 24), Math.Max(0, previewHeight - 84));
             readyBadge.Location = new Point(Math.Max(12, previewHeader.ClientSize.Width - readyBadge.Width - 12), 20);
             previewTitle.Width = Math.Max(250, previewHeader.ClientSize.Width - 170);
             previewSummary.Width = Math.Max(250, previewHeader.ClientSize.Width - 35);
@@ -268,18 +269,22 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             previewGrid.SuspendLayout();
             previewGrid.Rows.Clear();
             previewGrid.Columns.Clear();
-            float weight = report.Headers.Length <= 5 ? 100F / report.Headers.Length : 100F / report.Headers.Length;
-            foreach (string header in report.Headers)
+            float[] facultyWeights = { 10F, 18F, 26F, 12F, 10F, 12F, 12F };
+            bool facultyReport = report.Headers.Length == facultyWeights.Length && report.Headers[0] == "Faculty ID";
+            for (int columnIndex = 0; columnIndex < report.Headers.Length; columnIndex++)
             {
+                string header = report.Headers[columnIndex];
                 previewGrid.Columns.Add(new DataGridViewTextBoxColumn
                 {
                     Name = header.Replace(" ", ""),
                     HeaderText = header,
-                    FillWeight = weight,
+                    FillWeight = facultyReport ? facultyWeights[columnIndex] : 100F / report.Headers.Length,
                     MinimumWidth = 62,
                     SortMode = DataGridViewColumnSortMode.NotSortable,
                     ReadOnly = true
                 });
+                if (header == "Department")
+                    previewGrid.Columns[columnIndex].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             }
 
             foreach (ReportRow row in report.Rows)

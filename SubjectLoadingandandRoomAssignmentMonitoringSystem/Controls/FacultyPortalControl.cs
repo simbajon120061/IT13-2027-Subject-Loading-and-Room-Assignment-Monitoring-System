@@ -34,6 +34,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private bool loaded;
         private ComboBox scheduleViewFilter;
         private ComboBox roomAssignmentViewFilter;
+        private Panel roomPageViewport;
+        private bool arrangingRoomAssignments;
+        private int roomCardPage;
+        private FlowLayoutPanel roomCardPager;
+        private Label roomCardPageLabel;
+        private Button previousRoomPage, nextRoomPage;
 
         public FacultyPortalControl() : this("Dashboard", null) { }
 
@@ -103,20 +109,44 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private static ComboBox CreateScheduleViewFilter()
         {
             var filter = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 155, Font = new Font("Segoe UI", 8.5F) };
-            filter.Items.AddRange(new object[] { "Week view", "Semester view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
+            filter.Items.AddRange(new object[] { "Week view", "Semester view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" });
             filter.SelectedIndex = 0;
             return filter;
         }
 
         private static void AddViewFilter(TabPage page, ComboBox filter, string label)
         {
-            var bar = new Panel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(12, 8, 12, 4), BackColor = Color.FromArgb(247, 249, 247) };
-            var caption = new Label { Text = label, AutoSize = true, Location = new Point(0, 11), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold), ForeColor = Color.FromArgb(45, 57, 54) };
-            filter.Location = new Point(118, 6);
+            var content = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
+            foreach (Control child in page.Controls.Cast<Control>().ToArray()) content.Controls.Add(child);
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+                Margin = Padding.Empty, Padding = Padding.Empty, BackColor = page.BackColor
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            var bar = new FlowLayoutPanel
+            {
+                Name = "viewFilterBar", Dock = DockStyle.Fill, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true,
+                Padding = new Padding(0, 0, 0, 12), Margin = Padding.Empty,
+                BackColor = page.BackColor
+            };
+            var caption = new Label
+            {
+                Text = label, AutoSize = true, Margin = new Padding(0, 5, 14, 0),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(45, 57, 54)
+            };
+            filter.Width = 200;
+            filter.DropDownWidth = 220;
+            filter.Margin = Padding.Empty;
             bar.Controls.Add(caption);
             bar.Controls.Add(filter);
-            page.Controls.Add(bar);
-            bar.BringToFront();
+            layout.Controls.Add(bar, 0, 0);
+            layout.Controls.Add(content, 0, 1);
+            page.Controls.Add(layout);
         }
 
         private void SelectPage(string name)
@@ -333,15 +363,20 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void BindSchedule(Dictionary<int, int> unitsBySubject)
         {
-            lblScheduleCalendarTitle.Text = "My Class Schedule";
+            string selectedView = Convert.ToString(scheduleViewFilter.SelectedItem);
+            int selectedDay = DayColumn(selectedView);
+            lblScheduleCalendarTitle.Text = selectedDay == 0 ? "My Class Schedule" : "My Class Schedule - " + selectedView;
             lblScheduleUnits.Text = currentUnits + " Units · " + facultySchedules.Sum(item => GetWeeklyHours(item, unitsBySubject)) + " Weekly Hours";
             gridSchedule.Rows.Clear();
+            for (int column = 1; column < gridSchedule.Columns.Count; column++)
+                gridSchedule.Columns[column].Visible = true;
+            gridSchedule.Columns[0].FillWeight = 72F;
             var visibleSchedules = facultySchedules.Where(MatchesScheduleView).ToList();
             var timeRows = visibleSchedules.GroupBy(item => FormatClock(item.StartTime) + "–" + FormatClock(item.EndTime))
                 .OrderBy(group => group.Min(item => item.StartTime));
             foreach (var group in timeRows)
             {
-                var cells = new object[6]; cells[0] = group.Key;
+                var cells = new object[gridSchedule.Columns.Count]; cells[0] = group.Key;
                 foreach (Schedule item in group)
                 {
                     Subject subject = subjects.FirstOrDefault(candidate => candidate.SubjectId == item.SubjectId);
@@ -355,7 +390,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     foreach (string token in item.DayTokens())
                     {
                         int column = DayColumn(token);
-                        if (column > 0) cells[column] = string.IsNullOrEmpty(Convert.ToString(cells[column])) ? text : cells[column] + "\n\n" + text;
+                        if (column > 0 && (selectedDay == 0 || column == selectedDay))
+                            cells[column] = string.IsNullOrEmpty(Convert.ToString(cells[column])) ? text : cells[column] + "\n\n" + text;
                     }
                 }
                 gridSchedule.Rows.Add(cells);
@@ -409,9 +445,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void BindRoomAssignments()
         {
-            roomCards.Controls.Clear();
-            int availableWidth = Math.Max(640, ClientSize.Width - SystemInformation.VerticalScrollBarWidth);
-            int width = Math.Max(300, (availableWidth - 32) / 2);
+            roomCardPage = 0;
+            foreach (Control card in roomCards.Controls.Cast<Control>().ToArray()) card.Dispose();
+            int width = Math.Max(280, roomCards.ClientSize.Width - 16);
             foreach (var group in facultySchedules.Where(item => !string.IsNullOrWhiteSpace(item.Room) && MatchesRoomAssignmentView(item))
                 .GroupBy(item => item.Room, StringComparer.OrdinalIgnoreCase).OrderBy(group => group.Key))
             {
@@ -422,12 +458,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     .Select(slot =>
                     {
                         Schedule first = slot.First();
+                        string selectedView = Convert.ToString(roomAssignmentViewFilter.SelectedItem);
+                        string displayDays = DayColumn(selectedView) > 0 ? selectedView : first.Days;
                         Subject subject = subjects.FirstOrDefault(candidate => candidate.SubjectId == first.SubjectId);
                         string code = subject == null ? first.SubjectCode : subject.Code;
                         string title = subject == null ? first.SubjectTitle : subject.Title;
                         string sections = string.Join(" & ", slot.Select(schedule => schedule.Section).Where(section => !string.IsNullOrWhiteSpace(section)).Distinct(StringComparer.OrdinalIgnoreCase));
                         string className = code + " — " + title + (sections.Length == 0 ? "" : " (" + sections + ")");
-                        return className + Environment.NewLine + first.Days + " · " + FormatRoomTime(first.StartTime) + "–" + FormatRoomTime(first.EndTime);
+                        return className + Environment.NewLine + displayDays + " · " + FormatRoomTime(first.StartTime) + "–" + FormatRoomTime(first.EndTime);
                     }).ToList();
                 string assignmentDetails = string.Join(Environment.NewLine + Environment.NewLine, assignmentsForRoom.Take(2));
                 if (assignmentsForRoom.Count > 2)
@@ -436,11 +474,112 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 roomCards.Controls.Add(CreateRoomAssignmentCard(group.Key, room, assignmentDetails, width));
             }
             if (roomCards.Controls.Count == 0) roomCards.Controls.Add(EmptyMessage("No room assignments have been published for your classes."));
+            LayoutRoomAssignments();
         }
 
         private bool MatchesScheduleView(Schedule schedule)
         {
             return MatchesSelectedDay(schedule, scheduleViewFilter);
+        }
+
+        private void LayoutRoomAssignments()
+        {
+            if (arrangingRoomAssignments || roomCards == null || combinedRoomsRoot == null || roomPageViewport == null) return;
+            arrangingRoomAssignments = true;
+            try
+            {
+                roomCards.AutoScroll = false;
+                roomPageViewport.AutoScroll = false;
+                int availableWidth = Math.Max(1, roomCards.ClientSize.Width);
+                int columns = availableWidth >= 760 ? 2 : 1;
+                int cardWidth = Math.Max(1, (availableWidth - columns * 12) / columns);
+                int pages = Math.Max(1, (roomCards.Controls.Count + columns - 1) / columns);
+                roomCardPage = Math.Max(0, Math.Min(roomCardPage, pages - 1));
+                int first = roomCardPage * columns;
+                int tallestCard = 0;
+                roomCards.SuspendLayout();
+                try
+                {
+                    for (int index = 0; index < roomCards.Controls.Count; index++)
+                    {
+                        Control control = roomCards.Controls[index];
+                        bool onPage = index >= first && index < first + columns;
+                        control.Visible = onPage;
+                        if (!onPage) continue;
+                        control.Width = cardWidth;
+                        var card = control as RoundedPanel;
+                        if (card != null) SizeRoomAssignmentCard(card);
+                        tallestCard = Math.Max(tallestCard, control.Height);
+                    }
+                }
+                finally { roomCards.ResumeLayout(true); }
+                bool showPager = pages > 1;
+                if (roomCardPager != null)
+                {
+                    roomCardPager.Visible = showPager;
+                    previousRoomPage.Enabled = roomCardPage > 0;
+                    nextRoomPage.Enabled = roomCardPage < pages - 1;
+                    roomCardPageLabel.Text = "Rooms " + (first + 1) + "-" +
+                        Math.Min(first + columns, roomCards.Controls.Count) + " of " + roomCards.Controls.Count;
+                }
+                int assignmentHeight = Math.Min(tallestCard + 86 + (showPager ? 32 : 0),
+                    Math.Max(180, (int)(roomPageViewport.ClientSize.Height * 0.45)));
+                combinedRoomsRoot.RowStyles[0].Height = assignmentHeight;
+                int cardHeight = Math.Max(1, assignmentHeight - 86 - (showPager ? 32 : 0));
+                for (int index = first; index < Math.Min(first + columns, roomCards.Controls.Count); index++)
+                {
+                    var card = roomCards.Controls[index] as RoundedPanel;
+                    if (card != null) SizeRoomAssignmentCard(card, cardHeight);
+                }
+            }
+            finally { arrangingRoomAssignments = false; }
+        }
+
+        private static int RoomLabelHeight(Label label, int width, int minimum)
+        {
+            return Math.Max(minimum, TextRenderer.MeasureText(label.Text, label.Font,
+                new Size(Math.Max(1, width), int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPrefix).Height);
+        }
+
+        private static void SizeRoomAssignmentCard(RoundedPanel card, int maximumHeight = 0)
+        {
+            var layout = card.Controls.OfType<TableLayoutPanel>().FirstOrDefault();
+            if (layout == null) return;
+            int width = Math.Max(1, card.Width - card.Padding.Horizontal);
+            var topLine = (TableLayoutPanel)layout.GetControlFromPosition(0, 0);
+            var badge = (RoundedPanel)topLine.GetControlFromPosition(1, 0);
+            var badgeLabel = (Label)badge.Controls[0];
+            topLine.ColumnStyles[1].Width = Math.Min(width / 2, TextRenderer.MeasureText(badgeLabel.Text, badgeLabel.Font).Width + 20);
+            var title = (Label)layout.GetControlFromPosition(0, 1);
+            var location = (Label)layout.GetControlFromPosition(0, 2);
+            var assignmentPanel = (RoundedPanel)layout.GetControlFromPosition(0, 3);
+            var assignment = (Label)assignmentPanel.Controls[0];
+            var footer = (Label)layout.GetControlFromPosition(0, 4);
+            footer.Visible = false;
+            int[] heights =
+            {
+                Math.Max(24, badgeLabel.PreferredHeight + 6),
+                RoomLabelHeight(title, width, title.PreferredHeight) + 4,
+                RoomLabelHeight(location, width, location.PreferredHeight) + 4,
+                RoomLabelHeight(assignment, width - assignmentPanel.Padding.Horizontal, 62) + assignmentPanel.Padding.Vertical + assignment.Font.Height + 4,
+                0
+            };
+            for (int row = 0; row < heights.Length; row++)
+            {
+                layout.RowStyles[row].SizeType = SizeType.Absolute;
+                layout.RowStyles[row].Height = heights[row];
+            }
+            card.Height = heights.Sum() + card.Padding.Vertical;
+            if (maximumHeight > 0)
+            {
+                bool compact = card.Height > maximumHeight;
+                card.Height = maximumHeight;
+                layout.RowStyles[3].SizeType = SizeType.Percent;
+                layout.RowStyles[3].Height = 100;
+                assignment.AutoEllipsis = compact;
+            }
+            else assignment.AutoEllipsis = false;
         }
 
         private bool MatchesRoomAssignmentView(Schedule schedule)
@@ -462,7 +601,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             bool hasCapacity = room != null && room.Capacity > 0;
             string capacity = !hasCapacity ? "Capacity not set" :
                 room.Capacity + (roomType.IndexOf("lab", StringComparison.OrdinalIgnoreCase) >= 0 ? " Workstations" : " Seats");
-            var card = new RoundedPanel { Width = width, Height = 184, Margin = new Padding(0, 0, 16, 16), Padding = new Padding(12),
+            var card = new RoundedPanel { Width = width, Height = 220, Margin = new Padding(0, 0, 12, 0), Padding = new Padding(12),
                 BackColor = Color.White, BorderColor = Color.FromArgb(193, 207, 203), CornerRadius = 8 };
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, BackColor = Color.White, Margin = Padding.Empty };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -473,21 +612,26 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 18));
 
             var topLine = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.White, Margin = Padding.Empty };
+            topLine.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             topLine.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             topLine.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Min(140, Math.Max(96, width / 3))));
             var roomCode = PortalLabel(roomName, 8.5F, true, Color.FromArgb(0, 75, 69));
+            roomCode.Margin = Padding.Empty;
             roomCode.Font = new Font("Consolas", 8.5F, FontStyle.Bold);
             var capacityBadge = new RoundedPanel { Dock = DockStyle.Fill, Padding = new Padding(4, 0, 4, 0), Margin = Padding.Empty,
                 CornerRadius = 8, BackColor = hasCapacity ? Color.FromArgb(220, 235, 231) : Color.FromArgb(255, 242, 199),
                 BorderColor = hasCapacity ? Color.FromArgb(220, 235, 231) : Color.FromArgb(255, 242, 199) };
-            var badgeText = PortalLabel(capacity, 7.2F, true, hasCapacity ? Color.FromArgb(0, 75, 69) : Color.FromArgb(143, 70, 12));
+            var badgeText = PortalLabel(capacity, 8F, true, hasCapacity ? Color.FromArgb(0, 75, 69) : Color.FromArgb(143, 70, 12));
+            badgeText.Margin = Padding.Empty;
             badgeText.TextAlign = ContentAlignment.MiddleCenter;
             capacityBadge.Controls.Add(badgeText);
             topLine.Controls.Add(roomCode, 0, 0); topLine.Controls.Add(capacityBadge, 1, 0);
             var assignmentPanel = new RoundedPanel { Dock = DockStyle.Fill, Padding = new Padding(9), Margin = new Padding(0, 2, 0, 2),
                 BackColor = Color.FromArgb(241, 245, 243), BorderColor = Color.FromArgb(193, 207, 203), CornerRadius = 6 };
             var assignmentLabel = PortalLabel(assignmentDetails, 8F, false, Color.FromArgb(42, 55, 52));
-            assignmentLabel.TextAlign = ContentAlignment.MiddleLeft;
+            assignmentLabel.TextAlign = ContentAlignment.TopLeft;
+            assignmentLabel.Margin = Padding.Empty;
+            assignmentLabel.AutoEllipsis = false;
             assignmentPanel.Controls.Add(assignmentLabel);
             string location = string.IsNullOrWhiteSpace(roomLocation) ? "Room " + roomName + " · " + roomType : roomLocation;
             string footer = string.IsNullOrWhiteSpace(roomDetails)
@@ -498,7 +642,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             layout.Controls.Add(PortalLabel(location, 8F, false, Color.FromArgb(82, 99, 95)), 0, 2);
             layout.Controls.Add(assignmentPanel, 0, 3);
             layout.Controls.Add(PortalLabel(footer, 7.5F, false, Color.FromArgb(82, 99, 95)), 0, 4);
+            foreach (Label label in layout.Controls.OfType<Label>())
+            {
+                label.Margin = Padding.Empty;
+                label.AutoEllipsis = false;
+            }
             card.Controls.Add(layout);
+            SizeRoomAssignmentCard(card);
             return card;
         }
 
@@ -954,7 +1104,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             host.Controls.Clear();
             bool compactIdentity = string.Equals(host.Name, "notificationIdentity", StringComparison.OrdinalIgnoreCase);
             var avatar = new RoundedPanel { Width = 54, Height = 54, Left = 0, Top = 0, CornerRadius = 27,
-                BackColor = Color.FromArgb(153, 83, 0), BorderColor = Color.FromArgb(153, 83, 0) };
+                BackColor = Color.FromArgb(153, 83, 0), BorderColor = Color.FromArgb(153, 83, 0), Padding = Padding.Empty };
             var initials = string.Concat((user.FullName ?? "F").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Take(2).Select(item => item.Substring(0, 1).ToUpperInvariant()));
             var avatarText = PortalLabel(initials, 12F, true, Color.White); avatarText.TextAlign = ContentAlignment.MiddleCenter; avatar.Controls.Add(avatarText);
             if (compactIdentity)
@@ -1126,6 +1276,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 case "WED": case "WEDNESDAY": return 3;
                 case "THU": case "THURSDAY": return 4;
                 case "FRI": case "FRIDAY": return 5;
+                case "SAT": case "SATURDAY": return 6;
                 default: return 0;
             }
         }

@@ -65,10 +65,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pageLayout.Margin = new System.Windows.Forms.Padding(0);
             this.pageLayout.Name = "pageLayout";
             this.pageLayout.Padding = new System.Windows.Forms.Padding(24);
-            this.pageLayout.RowCount = 4;
+            this.pageLayout.RowCount = 3;
             this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 68F));
             this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
-            this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 272F));
             this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.pageLayout.Size = new System.Drawing.Size(1835, 821);
             this.pageLayout.TabIndex = 0;
@@ -203,7 +202,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.matrixTitle.Name = "matrixTitle";
             this.matrixTitle.Size = new System.Drawing.Size(339, 23);
             this.matrixTitle.TabIndex = 0;
-            this.matrixTitle.Text = "Daily Room Availability Matrix (Monday)";
+            this.matrixTitle.Text = "Weekly Room Availability Matrix";
             // 
             // legend
             // 
@@ -224,6 +223,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.grid.AllowUserToDeleteRows = false;
             this.grid.AllowUserToResizeRows = false;
             this.grid.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.grid.AutoGenerateColumns = false;
             this.grid.BackgroundColor = System.Drawing.Color.White;
             this.grid.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.grid.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;

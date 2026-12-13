@@ -16,7 +16,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
     public partial class UserManagementControl : UserControl
     {
         private static readonly Font RowActionFont = new Font("Segoe UI", 8F, FontStyle.Bold);
-        private readonly UserManager manager = new UserManager(new UserRepository(DbConnectionFactory.Default));
+        private readonly IUserAdministrationService manager =
+            ApplicationServices.CreateDefault().CreateUserAdministrationService();
         private List<User> users = new List<User>();
         private User selected;
         private bool isNew;

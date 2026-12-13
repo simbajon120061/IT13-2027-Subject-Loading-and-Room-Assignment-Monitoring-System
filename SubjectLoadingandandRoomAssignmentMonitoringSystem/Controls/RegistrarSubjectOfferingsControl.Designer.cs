@@ -63,10 +63,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pageLayout.Margin = new System.Windows.Forms.Padding(0);
             this.pageLayout.Name = "pageLayout";
             this.pageLayout.Padding = new System.Windows.Forms.Padding(24);
-            this.pageLayout.RowCount = 4;
+            this.pageLayout.RowCount = 3;
             this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 68F));
             this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
-            this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 226F));
             this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.pageLayout.Size = new System.Drawing.Size(1280, 860);
             this.pageLayout.TabIndex = 0;

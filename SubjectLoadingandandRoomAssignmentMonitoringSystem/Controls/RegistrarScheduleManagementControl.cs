@@ -36,6 +36,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.StyleToolbarButton(this.btnCreateSchedule, "+ Create", true);
             this.StyleToolbarButton(this.btnEditSchedule, "Edit", false);
             this.StyleToolbarButton(this.btnDeleteSchedule, "Delete", false);
+            foreach (Button button in new[] { btnCreateSchedule, btnEditSchedule, btnDeleteSchedule, btnCheckConflicts, btnPublish })
+                button.Margin = new Padding(0, 4, 8, 4);
+            btnPublish.Margin = new Padding(0, 4, 0, 4);
             ConfigureColumn(this.codeColumn, "Subject", "Subject", 78F, 80);
             ConfigureColumn(this.classColumn, "Class & Section", "ClassSection", 115F, 110);
             ConfigureColumn(this.facultyColumn, "Faculty", "Faculty", 120F, 100);
@@ -74,28 +77,31 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void ConfigureScheduleViewFilter()
         {
             scheduleViewFilter.DropDownStyle = ComboBoxStyle.DropDownList;
-            scheduleViewFilter.Dock = DockStyle.Fill;
+            scheduleViewFilter.Name = "scheduleViewFilter";
+            scheduleViewFilter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            scheduleViewFilter.Margin = new Padding(4, 0, 10, 0);
             scheduleViewFilter.Font = new Font("Segoe UI", 8.5F);
-            scheduleViewFilter.Items.AddRange(new object[] { "Weekly view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" });
+            scheduleViewFilter.Items.AddRange(new object[] { "Weekly view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" });
             scheduleViewFilter.SelectedIndex = 0;
             scheduleViewFilter.SelectedIndexChanged += (sender, e) => { if (!loading) RefreshPage(); };
-            toolbarLayout.ColumnCount = 9;
-            toolbarLayout.ColumnStyles[2].SizeType = SizeType.Absolute;
-            toolbarLayout.ColumnStyles[2].Width = 130F;
-            toolbarLayout.ColumnStyles[3].SizeType = SizeType.Percent;
-            toolbarLayout.ColumnStyles[3].Width = 100F;
-            toolbarLayout.ColumnStyles[4].SizeType = SizeType.Absolute;
-            toolbarLayout.ColumnStyles[4].Width = 88F;
-            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70F));
-            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78F));
-            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 164F));
-            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 166F));
-            toolbarLayout.Controls.Add(btnCreateSchedule, 4, 0);
-            toolbarLayout.Controls.Add(btnEditSchedule, 5, 0);
-            toolbarLayout.Controls.Add(btnDeleteSchedule, 6, 0);
-            toolbarLayout.SetCellPosition(btnCheckConflicts, new TableLayoutPanelCellPosition(7, 0));
-            toolbarLayout.SetCellPosition(btnPublish, new TableLayoutPanelCellPosition(8, 0));
+            Control viewSelector = toolbarLayout.GetControlFromPosition(1, 0);
+            viewSelector.Dock = DockStyle.Fill;
+            viewSelector.Margin = new Padding(4, 4, 8, 4);
+            toolbarLayout.SuspendLayout();
+            toolbarLayout.ColumnCount = 8;
+            toolbarLayout.RowCount = 1;
+            toolbarLayout.ColumnStyles.Clear();
+            foreach (float weight in new[] { 20F, 17F, 11F, 8F, 6F, 7F, 15F, 16F })
+                toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, weight));
+            toolbarLayout.RowStyles.Clear();
+            toolbarLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             toolbarLayout.Controls.Add(scheduleViewFilter, 2, 0);
+            toolbarLayout.Controls.Add(btnCreateSchedule, 3, 0);
+            toolbarLayout.Controls.Add(btnEditSchedule, 4, 0);
+            toolbarLayout.Controls.Add(btnDeleteSchedule, 5, 0);
+            toolbarLayout.SetCellPosition(btnCheckConflicts, new TableLayoutPanelCellPosition(6, 0));
+            toolbarLayout.SetCellPosition(btnPublish, new TableLayoutPanelCellPosition(7, 0));
+            toolbarLayout.ResumeLayout(true);
         }
 
         private void RegistrarScheduleManagementControl_Load(object sender, EventArgs e)
@@ -197,7 +203,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 .ThenBy(schedule => schedule.SubjectCode)
                 .ToList();
 
-            if (selectedSchedule != null && !string.Equals(selectedSchedule.Section, section, StringComparison.OrdinalIgnoreCase))
+            if (selectedSchedule != null && !sectionSchedules.Any(schedule => schedule.ScheduleId == selectedSchedule.ScheduleId))
                 selectedSchedule = null;
 
             timetableTitle.Text = (masterMode ? "Schedule Master List" : "Weekly Timetable") + SectionTitleSuffix();
@@ -234,8 +240,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private bool MatchesScheduleView(Schedule schedule)
         {
             string selected = Convert.ToString(scheduleViewFilter.SelectedItem);
-            return selected == "Weekly view" || schedule.DayTokens().Any(day =>
-                day.StartsWith(selected.Substring(0, 3), StringComparison.OrdinalIgnoreCase));
+            return string.IsNullOrEmpty(selected) || selected == "Weekly view" || HasDay(schedule, selected.Substring(0, 3));
         }
 
         private string SectionTitleSuffix()
@@ -305,11 +310,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             scheduleHost.Controls.Add(weeklyGrid);
             weeklyGrid.Visible = !masterMode;
 
+            string[] dayNames = { "Time", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+            weeklyGrid.ColumnCount = dayNames.Length;
+            weeklyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106F));
+            for (int column = 1; column < dayNames.Length; column++)
+                weeklyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / 6F));
+            for (int column = 0; column < dayNames.Length; column++)
+                weeklyGrid.Controls.Add(CreateGridHeader(dayNames[column]), column, 0);
+
             if (sectionSchedules.Count == 0)
             {
-                weeklyGrid.ColumnCount = 1;
-                weeklyGrid.RowCount = 1;
-                weeklyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+                weeklyGrid.RowCount = 2;
+                weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
                 weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
                 var empty = new Label
                 {
@@ -319,7 +331,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     Font = new Font("Segoe UI", 9F),
                     ForeColor = Color.FromArgb(108, 119, 117)
                 };
-                weeklyGrid.Controls.Add(empty, 0, 0);
+                weeklyGrid.Controls.Add(empty, 0, 1);
+                weeklyGrid.SetColumnSpan(empty, dayNames.Length);
                 conflictEmpty.Text = "No conflicts detected for this section.";
                 return;
             }
@@ -331,36 +344,32 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 .ThenBy(range => range.End)
                 .ToList();
 
-            weeklyGrid.ColumnCount = 6;
-            weeklyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106F));
-            for (int column = 1; column < 6; column++)
-                weeklyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / 5F));
-
             weeklyGrid.RowCount = timeRanges.Count + 1;
             weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             for (int row = 1; row <= timeRanges.Count; row++)
                 weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F / timeRanges.Count));
 
-            string[] dayNames = { "Time", "Mon", "Tue", "Wed", "Thu", "Fri" };
-            for (int column = 0; column < dayNames.Length; column++)
-                weeklyGrid.Controls.Add(CreateGridHeader(dayNames[column]), column, 0);
-
+            string selectedDay = Convert.ToString(scheduleViewFilter.SelectedItem);
             for (int row = 0; row < timeRanges.Count; row++)
             {
                 TimeRange range = timeRanges[row];
                 weeklyGrid.Controls.Add(CreateTimeCell(range), 0, row + 1);
-                for (int dayColumn = 0; dayColumn < 5; dayColumn++)
+                for (int dayColumn = 0; dayColumn < 6; dayColumn++)
                 {
                     string day = dayNames[dayColumn + 1];
                     FlowLayoutPanel cell = CreateScheduleCell();
+                    cell.SizeChanged += (sender, args) => ResizeScheduleTiles(cell);
+                    bool showDay = string.IsNullOrEmpty(selectedDay) || selectedDay == "Weekly view" ||
+                        selectedDay.StartsWith(day, StringComparison.OrdinalIgnoreCase);
                     List<Schedule> classes = sectionSchedules.Where(schedule =>
-                        schedule.StartTime == range.Start && schedule.EndTime == range.End && HasDay(schedule, day)).ToList();
+                        showDay && schedule.StartTime == range.Start && schedule.EndTime == range.End && HasDay(schedule, day)).ToList();
                     foreach (Schedule schedule in classes)
                     {
-                    bool isConflict = conflictingScheduleIds.Contains(schedule.ScheduleId);
+                        bool isConflict = conflictingScheduleIds.Contains(schedule.ScheduleId);
                         cell.Controls.Add(CreateScheduleTile(schedule, isConflict));
                     }
                     weeklyGrid.Controls.Add(cell, dayColumn + 1, row + 1);
+                    ResizeScheduleTiles(cell);
                 }
             }
         }
@@ -403,7 +412,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 Dock = DockStyle.Fill,
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
-                AutoScroll = true,
+                AutoScroll = false,
                 BackColor = Color.White,
                 Padding = new Padding(4),
                 Margin = new Padding(0, 0, 1, 1)
@@ -422,7 +431,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 Padding = new Padding(8, 5, 5, 4),
                 Margin = new Padding(0, 1, 0, 5),
                 Height = 66,
-                Width = Math.Max(88, (scheduleHost.ClientSize.Width - 140) / 5),
+                Width = Math.Max(1, (scheduleHost.ClientSize.Width - 140) / 6),
                 Tag = schedule
             };
 
@@ -468,6 +477,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 case "Wed": aliases = new[] { "WED", "WEDNESDAY", "W" }; break;
                 case "Thu": aliases = new[] { "THU", "THURSDAY", "R" }; break;
                 case "Fri": aliases = new[] { "FRI", "FRIDAY", "F" }; break;
+                case "Sat": aliases = new[] { "SAT", "SATURDAY", "S" }; break;
                 default: return false;
             }
             return schedule.DayTokens().Any(token => aliases.Contains(token, StringComparer.OrdinalIgnoreCase));
@@ -566,17 +576,22 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void ScheduleHost_SizeChanged(object sender, EventArgs e)
         {
             if (weeklyGrid == null) return;
-            int width = Math.Max(88, (scheduleHost.ClientSize.Width - 140) / 5);
-            ResizeScheduleTiles(weeklyGrid, width);
+            ResizeScheduleTiles(weeklyGrid);
         }
 
-        private static void ResizeScheduleTiles(Control parent, int width)
+        private static void ResizeScheduleTiles(Control parent)
         {
+            int tileCount = parent.Controls.Cast<Control>().Count(control => control.Tag is Schedule);
             foreach (Control child in parent.Controls)
             {
                 RoundedPanel tile = child as RoundedPanel;
-                if (tile != null && tile.Tag is Schedule) tile.Width = width;
-                ResizeScheduleTiles(child, width);
+                if (tile != null && tile.Tag is Schedule)
+                {
+                    tile.Width = Math.Max(1, parent.ClientSize.Width - parent.Padding.Horizontal - 2);
+                    tile.Height = Math.Max(1, Math.Min(66, (parent.ClientSize.Height - parent.Padding.Vertical) /
+                        Math.Max(1, tileCount) - tile.Margin.Vertical));
+                }
+                ResizeScheduleTiles(child);
             }
         }
 

@@ -62,15 +62,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             const string sql =
                 "INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status) " +
                 "VALUES (@un, @pw, @fn, @em, @role, @dept, @st)";
-            using (var con = factory.CreateConnection())
-            using (var cmd = new MySqlCommand(sql, con))
+            try
             {
-                FillParameters(cmd, u);
-                cmd.Parameters.AddWithValue("@pw", u.PasswordHash);
-                con.Open();
-                cmd.ExecuteNonQuery();
-                return checked((int)cmd.LastInsertedId);
+                using (var con = factory.CreateConnection())
+                using (var cmd = new MySqlCommand(sql, con))
+                {
+                    FillParameters(cmd, u);
+                    cmd.Parameters.AddWithValue("@pw", u.PasswordHash);
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                    return checked((int)cmd.LastInsertedId);
+                }
             }
+            catch (MySqlException ex) when (ex.Number == 1062) { throw new DuplicateUserException(ex); }
         }
 
         public bool Update(User u)
@@ -80,7 +84,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 "DepartmentId = @dept, Status = @st, " +
                 "FailedAttempts = CASE WHEN @st = 'Active' THEN 0 ELSE FailedAttempts END " +
                 "WHERE UserId = @id";
-            return Execute(sql, c => { FillParameters(c, u); c.Parameters.AddWithValue("@id", u.UserId); }) > 0;
+            try { return Execute(sql, c => { FillParameters(c, u); c.Parameters.AddWithValue("@id", u.UserId); }) > 0; }
+            catch (MySqlException ex) when (ex.Number == 1062) { throw new DuplicateUserException(ex); }
         }
 
         public bool Delete(int id)

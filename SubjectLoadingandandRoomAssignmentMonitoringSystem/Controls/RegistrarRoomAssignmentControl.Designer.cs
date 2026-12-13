@@ -89,7 +89,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.scheduleCard.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(193)))), ((int)(((byte)(207)))), ((int)(((byte)(204)))));
             this.scheduleCard.Controls.Add(this.scheduleLayout);
             this.scheduleCard.CornerRadius = 9;
-            this.scheduleCard.Dock = System.Windows.Forms.DockStyle.Top;
+            this.scheduleCard.Dock = System.Windows.Forms.DockStyle.Fill;
             this.scheduleCard.Location = new System.Drawing.Point(0, 4);
             this.scheduleCard.Margin = new System.Windows.Forms.Padding(0, 0, 24, 0);
             this.scheduleCard.Name = "scheduleCard";
@@ -109,7 +109,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.scheduleLayout.Margin = new System.Windows.Forms.Padding(0);
             this.scheduleLayout.Name = "scheduleLayout";
             this.scheduleLayout.RowCount = 3;
-            this.scheduleLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 66F));
+            this.scheduleLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 100F));
             this.scheduleLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 1F));
             this.scheduleLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.scheduleLayout.Size = new System.Drawing.Size(1069, 332);
@@ -280,7 +280,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pnlAssignRoom.Controls.Add(this.roomChoices);
             this.pnlAssignRoom.Controls.Add(this.btnAssignRoom);
             this.pnlAssignRoom.CornerRadius = 9;
-            this.pnlAssignRoom.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlAssignRoom.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlAssignRoom.Location = new System.Drawing.Point(1095, 4);
             this.pnlAssignRoom.Margin = new System.Windows.Forms.Padding(0);
             this.pnlAssignRoom.Name = "pnlAssignRoom";

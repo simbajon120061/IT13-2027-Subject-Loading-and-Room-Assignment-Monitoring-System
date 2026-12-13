@@ -303,7 +303,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             int availableWidth = ClientSize.Width - margin * 2;
             int detailWidth = Math.Min(392, Math.Max(320, (int)(availableWidth * 0.40)));
             int listWidth = Math.Max(420, availableWidth - detailWidth - gap);
-            int listHeight = 370;
+            int listHeight = Math.Max(240, ClientSize.Height - top - margin);
             int detailHeight = 395;
 
             pnlListCard.SetBounds(margin, top, listWidth, listHeight);

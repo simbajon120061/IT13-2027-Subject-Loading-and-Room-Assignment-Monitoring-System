@@ -248,9 +248,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.leftLayout.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
             this.leftLayout.Name = "leftLayout";
             this.leftLayout.RowCount = 3;
-            this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 70F));
+            this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 14F));
-            this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 30F));
+            this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 140F));
             this.leftLayout.Size = new System.Drawing.Size(934, 459);
             this.leftLayout.TabIndex = 0;
             // 
@@ -711,16 +711,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             layout.Dock = DockStyle.Fill;
             layout.Margin = Padding.Empty;
             layout.RowCount = 10;
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 31F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 43F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 24F));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 91F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 78F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 25F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 45F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 42F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 34F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
             layout.Controls.Add(this.detailBadge, 0, 0);
             layout.Controls.Add(this.detailTitle, 0, 1);
             layout.Controls.Add(this.detailDescription, 0, 2);
@@ -867,7 +867,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private Control CreateActionLayout()
         {
-            this.actionLayout.Dock = DockStyle.Bottom;
+            this.actionLayout.Dock = DockStyle.Fill;
             this.actionLayout.Height = 43;
             this.actionLayout.FlowDirection = FlowDirection.RightToLeft;
             this.actionLayout.Margin = new Padding(0, 3, 0, 0);
