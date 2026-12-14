@@ -12,7 +12,8 @@ internal static class MySqlIntegration
 {
     private static void Check(bool result, string message)
     {
-        if (!result) throw new Exception(message);
+        if (!result)
+            throw new Exception(message);
         Console.WriteLine("PASS: " + message);
     }
 
@@ -29,8 +30,9 @@ internal static class MySqlIntegration
             {
                 connection.Open();
                 using (var command = new MySqlCommand("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()", connection))
-                    Check(Convert.ToInt32(command.ExecuteScalar()) == 16, "All 16 tables created from an empty database");
+                    Check(Convert.ToInt32(command.ExecuteScalar()) == 17, "All 17 tables, including the existing majors catalog, are created from an empty database");
             }
+
             var users = new UserRepository(factory);
             var manager = new UserManager(users);
             manager.EnsureDefaultAdmin();
@@ -56,15 +58,38 @@ internal static class MySqlIntegration
             var sections = new AcademicSectionRepository(factory);
             sections.Add(new AcademicSection { SectionCode = "IT-1A", ProgramCode = "BSIT", ProgramName = "IT", YearLevel = "1", MaxCapacity = 30 });
             Check(sections.GetActive().Count == 1, "Section creation and retrieval");
-            var faculty = new Faculty { Username = "teacher", FullName = "Test Teacher", Email = "teacher@school.edu", DepartmentId = departmentId };
+            var faculty = new Faculty
+            {
+                Username = "teacher",
+                FullName = "Test Teacher",
+                Email = "teacher@school.edu",
+                DepartmentId = departmentId
+            };
             faculty.UserId = manager.CreateUser(faculty, "Teacher@123");
             Check(users.GetById(faculty.UserId).DepartmentId == departmentId, "Faculty creation and mapping");
             bool duplicate = false;
-            try { manager.CreateUser(faculty, "Teacher@123"); }
-            catch (ValidationException) { duplicate = true; }
+            try
+            {
+                manager.CreateUser(faculty, "Teacher@123");
+            }
+            catch (ValidationException)
+            {
+                duplicate = true;
+            }
+
             Check(duplicate, "Duplicate account produces a validation error");
             var subjects = new SubjectRepository(factory);
-            var subject = new Subject { Code = "IT101", Title = "Introduction", Units = 3, LectureHours = 3, DepartmentId = departmentId, YearLevel = "1", ActiveThisTerm = true, Status = "Active" };
+            var subject = new Subject
+            {
+                Code = "IT101",
+                Title = "Introduction",
+                Units = 3,
+                LectureHours = 3,
+                DepartmentId = departmentId,
+                YearLevel = "1",
+                ActiveThisTerm = true,
+                Status = "Active"
+            };
             subject.SubjectId = subjects.Add(subject);
             subject.Title = "Introduction to IT";
             subjects.Update(subject);
@@ -88,16 +113,34 @@ internal static class MySqlIntegration
             limits.SetOverloadApproval(faculty.UserId, false);
             Check(limits.GetOverloadStatus(faculty.UserId) == "Pending", "Overload approval reset");
             var schedules = new ScheduleRepository(factory);
-            var schedule = new Schedule { SubjectId = subject.SubjectId, FacultyId = faculty.UserId, Section = "IT-1A", Days = "Monday", StartTime = new TimeSpan(8, 0, 0), EndTime = new TimeSpan(9, 0, 0), Room = "R101", ExpectedEnrollment = 30 };
+            var schedule = new Schedule
+            {
+                SubjectId = subject.SubjectId,
+                FacultyId = faculty.UserId,
+                Section = "IT-1A",
+                Days = "Monday",
+                StartTime = new TimeSpan(8, 0, 0),
+                EndTime = new TimeSpan(9, 0, 0),
+                Room = "R101",
+                ExpectedEnrollment = 30
+            };
             schedule.ScheduleId = schedules.Add(schedule);
             Check(schedule.ScheduleId > 0 && schedules.GetAll().Single().StartTime == schedule.StartTime, "Schedule identity and MySQL TIME mapping");
             schedules.SetStatus(schedule.ScheduleId, "Published");
             Check(schedules.GetAll().Single().Status == "Published", "Schedule publication");
             bool roomProtected = false;
-            try { rooms.Delete(roomId); }
-            catch (MySqlException ex) { roomProtected = ex.Number == 1451; }
+            try
+            {
+                rooms.Delete(roomId);
+            }
+            catch (MySqlException ex)
+            {
+                roomProtected = ex.Number == 1451;
+            }
+
             Check(roomProtected, "Scheduled room cannot be deleted");
-            var room = rooms.GetAll().Single(); room.Name = "R102";
+            var room = rooms.GetAll().Single();
+            room.Name = "R102";
             Check(rooms.Update(room) && schedules.GetAll().Single().Room == "R102", "Room rename cascades to schedules");
             schedules.UpdateAssignment(schedule.ScheduleId, "Tuesday", new TimeSpan(9, 0, 0), new TimeSpan(10, 0, 0), "R102");
             var changes = new ScheduleChangeRequestRepository(factory);
@@ -112,9 +155,11 @@ internal static class MySqlIntegration
             using (var connection = factory.CreateConnection())
             using (var command = new MySqlCommand("INSERT INTO FacultyProfilePreferences (FacultyId, ContactNumber, ConsultationHours) VALUES (@id, '123', 'Monday') ON DUPLICATE KEY UPDATE ContactNumber='456'; SELECT ContactNumber FROM FacultyProfilePreferences WHERE FacultyId=@id", connection))
             {
-                command.Parameters.AddWithValue("@id", faculty.UserId); connection.Open();
+                command.Parameters.AddWithValue("@id", faculty.UserId);
+                connection.Open();
                 Check(Convert.ToString(command.ExecuteScalar()) == "123", "Faculty profile preferences");
             }
+
             Check(new AuditLogRepository(factory).GetAll().Count > 0, "Audit log persistence");
             string backupPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "integration-backup.sql");
             DatabaseBackup.Create(factory, backupPath);
@@ -124,6 +169,10 @@ internal static class MySqlIntegration
             Console.WriteLine("All MySQL integration checks passed.");
             return 0;
         }
-        catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex);
+            return 1;
+        }
     }
 }

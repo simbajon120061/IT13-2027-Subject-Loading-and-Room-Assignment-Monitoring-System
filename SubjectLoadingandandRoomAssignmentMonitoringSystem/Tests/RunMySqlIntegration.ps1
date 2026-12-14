@@ -25,5 +25,13 @@ try {
     $testConfiguration.Save($testExe + '.config')
     & $testExe
     if ($LASTEXITCODE -ne 0) { throw 'MySQL integration verification failed.' }
+    $regressionExe = Join-Path $outputDirectory 'RequirementsRegression.exe'
+    $regressionArgs = @('/nologo', ('/out:' + $regressionExe), '/r:System.Data.dll', '/r:System.Configuration.dll', '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll') +
+        @($references | ForEach-Object { '/r:' + $_ }) + @((Resolve-Path 'Tests/RequirementsRegression.cs').Path)
+    & (Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe') @regressionArgs
+    if ($LASTEXITCODE -ne 0) { throw 'Requirement regression compilation failed.' }
+    $testConfiguration.Save($regressionExe + '.config')
+    & $regressionExe
+    if ($LASTEXITCODE -ne 0) { throw 'PDF requirement regression verification failed.' }
 }
 finally { Pop-Location }

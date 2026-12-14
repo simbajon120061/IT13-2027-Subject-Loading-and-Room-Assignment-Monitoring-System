@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -473,7 +473,7 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-  </ItemGroup>
+  <Compile Include="Data\SchedulingWriteLock.cs" /><Compile Include="Services\FacultyLoadingService.cs" /><Compile Include="Controls\SearchableComboBox.cs" /><Compile Include="Controls\SubjectOfferingEditorDialog.cs"><SubType>Form</SubType></Compile><Compile Include="Controls\SubjectOfferingEditorDialog.Designer.cs"><DependentUpon>SubjectOfferingEditorDialog.cs</DependentUpon></Compile></ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
     <None Include="Database\README.md" />

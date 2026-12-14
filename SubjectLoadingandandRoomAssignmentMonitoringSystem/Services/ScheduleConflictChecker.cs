@@ -9,41 +9,41 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
     {
         public IList<Schedule> FindConflicts(Schedule candidate, IEnumerable<Schedule> existing, int excludedScheduleId = 0)
         {
-            if (candidate == null) throw new ArgumentNullException("candidate");
-            if (existing == null) throw new ArgumentNullException("existing");
-
-            return existing.Where(schedule => schedule != null && schedule.ScheduleId != excludedScheduleId &&
-                candidate.Overlaps(schedule) &&
-                (SameRoom(candidate, schedule) || SameFaculty(candidate, schedule) || SameSection(candidate, schedule)))
-                .ToList();
+            if (candidate == null)
+                throw new ArgumentNullException("candidate");
+            if (existing == null)
+                throw new ArgumentNullException("existing");
+            return existing.Where(schedule => schedule != null && (excludedScheduleId <= 0 || schedule.ScheduleId != excludedScheduleId) && candidate.Overlaps(schedule) && (SameRoom(candidate, schedule) || SameFaculty(candidate, schedule) || SameSection(candidate, schedule))).ToList();
         }
 
         public void ValidateRoomCapacity(Schedule schedule, IEnumerable<RoomRecord> rooms)
         {
-            if (schedule == null) throw new ArgumentNullException("schedule");
-            if (rooms == null) throw new ArgumentNullException("rooms");
-            if (schedule.ExpectedEnrollment <= 0) return;
-
-            RoomRecord room = rooms.FirstOrDefault(item =>
-                string.Equals(item.Name, schedule.Room, StringComparison.OrdinalIgnoreCase));
-            if (room == null) throw new InvalidOperationException("The selected room does not exist in the room inventory.");
-            if (!room.IsActive) throw new InvalidOperationException("The selected room is inactive.");
+            if (schedule == null)
+                throw new ArgumentNullException("schedule");
+            if (rooms == null)
+                throw new ArgumentNullException("rooms");
+            if (string.IsNullOrWhiteSpace(schedule.Room))
+                return; // Rooms may be assigned after an offering is created.
+            RoomRecord room = rooms.FirstOrDefault(item => string.Equals(item.Name, schedule.Room, StringComparison.OrdinalIgnoreCase));
+            if (room == null)
+                throw new InvalidOperationException("The selected room does not exist in the room inventory.");
+            if (!room.IsActive)
+                throw new InvalidOperationException("The selected room is inactive.");
             if (room.Capacity > 0 && schedule.ExpectedEnrollment > room.Capacity)
-                throw new InvalidOperationException("Expected enrollment (" + schedule.ExpectedEnrollment +
-                    ") exceeds room capacity (" + room.Capacity + ").");
+                throw new InvalidOperationException("Expected enrollment (" + schedule.ExpectedEnrollment + ") exceeds room capacity (" + room.Capacity + ").");
         }
 
         public void ValidateFacultyLoad(FacultyLoad load)
         {
-            if (load == null) throw new ArgumentNullException("load");
+            if (load == null)
+                throw new ArgumentNullException("load");
             if (!load.IsWithinApprovedLimit)
                 throw new InvalidOperationException("Faculty load exceeds the maximum and has not been approved for overload.");
         }
 
         private static bool SameRoom(Schedule left, Schedule right)
         {
-            return !string.IsNullOrWhiteSpace(left.Room) &&
-                string.Equals(left.Room, right.Room, StringComparison.OrdinalIgnoreCase);
+            return !string.IsNullOrWhiteSpace(left.Room) && string.Equals(left.Room, right.Room, StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool SameFaculty(Schedule left, Schedule right)
@@ -53,8 +53,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
 
         private static bool SameSection(Schedule left, Schedule right)
         {
-            return !string.IsNullOrWhiteSpace(left.Section) &&
-                string.Equals(left.Section, right.Section, StringComparison.OrdinalIgnoreCase);
+            return !string.IsNullOrWhiteSpace(left.Section) && string.Equals(left.Section, right.Section, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
