@@ -9,7 +9,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
     public class SubjectRepository
     {
         private readonly DbConnectionFactory factory;
-
         public SubjectRepository(DbConnectionFactory factory)
         {
             this.factory = factory;
@@ -22,7 +21,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             const string sql = @"
                 SELECT s.SubjectId, s.Code, s.Title, s.LectureHours, s.LabHours / 3 AS LabUnits,
                        s.DepartmentId, d.Name AS DepartmentName, s.YearLevel, s.PrerequisiteId,
-                       p.Code AS PrerequisiteCode, s.RequiresLab, s.ActiveThisTerm, s.Status
+                       p.Code AS PrerequisiteCode, s.RequiresLab, s.ActiveThisTerm, s.Status, s.ProgramId
                 FROM Subjects s
                 LEFT JOIN Departments d ON d.DepartmentId = s.DepartmentId
                 LEFT JOIN Subjects p ON p.SubjectId = s.PrerequisiteId
@@ -31,7 +30,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                   AND (@yearLevel = '' OR s.YearLevel = @yearLevel)
                   AND (@status = '' OR s.Status = @status)
                 ORDER BY s.Code";
-
             using (var con = factory.CreateConnection())
             using (var cmd = new MySqlCommand(sql, con))
             {
@@ -43,9 +41,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 con.Open();
                 using (var reader = cmd.ExecuteReader())
                 {
-                    while (reader.Read()) subjects.Add(Map(reader));
+                    while (reader.Read())
+                        subjects.Add(Map(reader));
                 }
             }
+
             return subjects;
         }
 
@@ -53,9 +53,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             const string sql = @"INSERT INTO Subjects
                 (Code, Title, Units, LectureHours, LabHours, DepartmentId, YearLevel,
-                 PrerequisiteId, RequiresLab, ActiveThisTerm, Status)
+                 PrerequisiteId, RequiresLab, ActiveThisTerm, Status, ProgramId)
                 VALUES (@code, @title, @units, @lecture, @lab, @department, @year,
-                        @prerequisite, @requiresLab, @active, @status)";
+                        @prerequisite, @requiresLab, @active, @status, @program)";
             using (var con = factory.CreateConnection())
             using (var cmd = new MySqlCommand(sql, con))
             {
@@ -71,7 +71,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             const string sql = @"UPDATE Subjects SET Code = @code, Title = @title,
                 Units = @units, LectureHours = @lecture, LabHours = @lab,
                 DepartmentId = @department, YearLevel = @year, PrerequisiteId = @prerequisite,
-                RequiresLab = @requiresLab, ActiveThisTerm = @active, Status = @status
+                RequiresLab = @requiresLab, ActiveThisTerm = @active, Status = @status, ProgramId = @program
                 WHERE SubjectId = @id";
             using (var con = factory.CreateConnection())
             using (var cmd = new MySqlCommand(sql, con))
@@ -119,6 +119,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             cmd.Parameters.AddWithValue("@lecture", subject.LectureUnits);
             cmd.Parameters.AddWithValue("@lab", subject.LabUnits * 3m);
             cmd.Parameters.AddWithValue("@department", (object)subject.DepartmentId ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@program", (object)subject.ProgramId ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@year", (object)subject.YearLevel ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@prerequisite", (object)subject.PrerequisiteId ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@requiresLab", subject.RequiresLab);
@@ -133,15 +134,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             return new Subject
             {
                 SubjectId = Convert.ToInt32(reader["SubjectId"]),
+                ProgramId = reader["ProgramId"] == DBNull.Value ? (int? )null : Convert.ToInt32(reader["ProgramId"]),
                 Code = Convert.ToString(reader["Code"]),
                 Title = Convert.ToString(reader["Title"]),
                 Units = Convert.ToInt32(lectureUnits + labUnits),
                 LectureUnits = lectureUnits,
                 LabUnits = labUnits,
-                DepartmentId = reader["DepartmentId"] == DBNull.Value ? (int?)null : Convert.ToInt32(reader["DepartmentId"]),
+                DepartmentId = reader["DepartmentId"] == DBNull.Value ? (int? )null : Convert.ToInt32(reader["DepartmentId"]),
                 DepartmentName = reader["DepartmentName"] == DBNull.Value ? "" : Convert.ToString(reader["DepartmentName"]),
                 YearLevel = reader["YearLevel"] == DBNull.Value ? "" : Convert.ToString(reader["YearLevel"]),
-                PrerequisiteId = reader["PrerequisiteId"] == DBNull.Value ? (int?)null : Convert.ToInt32(reader["PrerequisiteId"]),
+                PrerequisiteId = reader["PrerequisiteId"] == DBNull.Value ? (int? )null : Convert.ToInt32(reader["PrerequisiteId"]),
                 PrerequisiteCode = reader["PrerequisiteCode"] == DBNull.Value ? "" : Convert.ToString(reader["PrerequisiteCode"]),
                 RequiresLab = Convert.ToBoolean(reader["RequiresLab"]),
                 ActiveThisTerm = Convert.ToBoolean(reader["ActiveThisTerm"]),
