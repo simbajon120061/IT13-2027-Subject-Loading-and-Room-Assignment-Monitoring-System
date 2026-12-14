@@ -22,27 +22,79 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public int ExpectedEnrollment { get; set; }
         public string Status { get; set; }
 
-        public string DisplayId { get { return "CLS-" + ScheduleId.ToString("000"); } }
-        public string SubjectText { get { return SubjectCode + " - " + SubjectTitle; } }
-        public string TimeText { get { return StartTime.ToString(@"hh\:mm") + " - " + EndTime.ToString(@"hh\:mm"); } }
-        public string RoomText { get { return string.IsNullOrWhiteSpace(Building) ? Room : Building + " · " + Room; } }
-        public string StatusText { get { return string.IsNullOrEmpty(Status) ? "Draft" : Status; } }
+        public string DisplayId
+        {
+            get
+            {
+                return "CLS-" + ScheduleId.ToString("000");
+            }
+        }
+
+        public string SubjectText
+        {
+            get
+            {
+                return SubjectCode + " - " + SubjectTitle;
+            }
+        }
+
+        public string TimeText
+        {
+            get
+            {
+                return StartTime.ToString(@"hh\:mm") + " - " + EndTime.ToString(@"hh\:mm");
+            }
+        }
+
+        public string RoomText
+        {
+            get
+            {
+                return string.IsNullOrWhiteSpace(Building) ? Room : Building + " · " + Room;
+            }
+        }
+
+        public string StatusText
+        {
+            get
+            {
+                return string.IsNullOrEmpty(Status) ? "Draft" : Status;
+            }
+        }
 
         public IEnumerable<string> DayTokens()
         {
-            return (Days ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(day => day.Trim().ToUpperInvariant());
+            return TimeSlot.NormalizeDays(Days);
         }
 
         public bool Overlaps(Schedule other)
         {
-            if (other == null || EndTime <= other.StartTime || StartTime >= other.EndTime) return false;
+            if (other == null || EndTime <= other.StartTime || StartTime >= other.EndTime)
+                return false;
+            if (AcademicTermId.HasValue && other.AcademicTermId.HasValue && AcademicTermId != other.AcademicTermId)
+                return false;
             return DayTokens().Intersect(other.DayTokens(), StringComparer.OrdinalIgnoreCase).Any();
         }
 
         public TimeSlot GetTimeSlot()
         {
-            return new TimeSlot { Days = Days, StartTime = StartTime, EndTime = EndTime };
+            return new TimeSlot
+            {
+                Days = Days,
+                StartTime = StartTime,
+                EndTime = EndTime
+            };
+        }
+
+        public int? AcademicTermId { get; set; }
+        public int? SubjectOfferingId { get; set; }
+
+        public string LoadKey
+        {
+            get
+            {
+                return SubjectId + ":" + (Section ?? "").Trim().ToUpperInvariant();
+            }
         }
     }
 
@@ -54,7 +106,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public int Capacity { get; set; }
         public string RoomType { get; set; }
         public bool IsActive { get; set; }
-        public string DisplayName { get { return string.IsNullOrWhiteSpace(Building) ? Name : Building + " · " + Name; } }
+
+        public string DisplayName
+        {
+            get
+            {
+                return string.IsNullOrWhiteSpace(Building) ? Name : Building + " · " + Name;
+            }
+        }
     }
 
     public sealed class ScheduleChangeRequest

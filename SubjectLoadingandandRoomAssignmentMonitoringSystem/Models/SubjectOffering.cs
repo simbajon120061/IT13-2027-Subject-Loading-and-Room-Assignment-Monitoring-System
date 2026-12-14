@@ -17,9 +17,41 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public string TermName { get; set; }
         public string ProgramCode { get; set; }
         public string ProgramName { get; set; }
-        public string DisplayId { get { return "OFF-" + SubjectOfferingId.ToString("0000"); } }
-        public string SubjectText { get { return SubjectCode + " — " + SubjectTitle + "\n" + Units + " unit(s)"; } }
-        public string ProgramYearText { get { return ProgramCode + " • " + YearLevel; } }
-        public string StatusText { get { return string.IsNullOrWhiteSpace(Status) ? "Active" : Status; } }
+
+        public string DisplayId
+        {
+            get
+            {
+                return "OFF-" + SubjectOfferingId.ToString("0000");
+            }
+        }
+
+        public string SubjectText
+        {
+            get
+            {
+                return SubjectCode + " — " + SubjectTitle + "\n" + Units + " unit(s)";
+            }
+        }
+
+        public string ProgramYearText
+        {
+            get
+            {
+                return ProgramCode + " • " + YearLevel;
+            }
+        }
+
+        public string StatusText
+        {
+            get
+            {
+                return string.IsNullOrWhiteSpace(Status) ? "Active" : Status;
+            }
+        }
+
+        public int DepartmentId { get; set; }
+        public string DepartmentName { get; set; }
+        public string ScheduleSummary { get; set; }
     }
 }
