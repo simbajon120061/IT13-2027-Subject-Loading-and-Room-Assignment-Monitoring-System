@@ -28,6 +28,13 @@ The script supports MySQL 8.0.16 or later. The older SQL files under
 `Documentation`, `Documentation (2)` and `SQLQuery2.sql` target SQL Server and
 should not be run in Workbench.
 
+The application also upgrades existing installations for scheduled subject
+offerings: optional subject/program and schedule/offering links are added,
+and room/faculty assignments can be deferred. Existing records are retained.
+Startup needs ALTER privileges for this upgrade. See
+`Documentation/PdfRequirementsReview.md` for the workflow changes and legacy
+record handling.
+
 When `Users` is empty, the existing account bootstrap creates:
 
 - Username: `admin` (or email `admin@school.edu`)
