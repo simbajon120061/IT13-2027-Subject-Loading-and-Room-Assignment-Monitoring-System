@@ -689,7 +689,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private string RequiredRoomType(Schedule schedule)
         {
             Subject subject;
-            bool requiresLab = subjectsById.TryGetValue(schedule.SubjectId, out subject) && (subject.RequiresLab || subject.LabHours > 0);
+            bool requiresLab = subjectsById.TryGetValue(schedule.SubjectId, out subject) && (subject.RequiresLab || subject.LabUnits > 0);
             string code = schedule.SubjectCode ?? "";
             string title = schedule.SubjectTitle ?? "";
             if (code.StartsWith("CPE", StringComparison.OrdinalIgnoreCase) || title.IndexOf("embedded", StringComparison.OrdinalIgnoreCase) >= 0 || title.IndexOf("hardware", StringComparison.OrdinalIgnoreCase) >= 0)

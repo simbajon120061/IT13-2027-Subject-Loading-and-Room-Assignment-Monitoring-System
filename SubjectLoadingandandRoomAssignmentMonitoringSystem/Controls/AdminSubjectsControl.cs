@@ -37,6 +37,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnDeactivate.Click += btnDeactivate_Click;
             btnSave.Click += btnSave_Click;
             btnCancel.Click += btnCancel_Click;
+            nudLecHours.ValueChanged += SubjectUnits_ValueChanged;
+            nudLabHours.ValueChanged += SubjectUnits_ValueChanged;
             txtSearch.TextChanged += FilterChanged;
             cboDepartmentFilter.SelectedIndexChanged += FilterChanged;
             cboYearFilter.SelectedIndexChanged += FilterChanged;
@@ -142,9 +144,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblFormSubtitle.Text = subject.DisplayId;
             txtCode.Text = subject.Code;
             txtTitle.Text = subject.Title;
-            nudUnits.Value = subject.Units;
-            nudLecHours.Value = subject.LectureHours;
-            nudLabHours.Value = subject.LabHours;
+            nudLecHours.Value = subject.LectureUnits;
+            nudLabHours.Value = subject.LabUnits;
+            UpdateTotalUnits();
             cboDepartment.SelectedValue = subject.DepartmentId ?? 0;
             cboYear.SelectedItem = subject.YearLevel;
             chkRequiresLab.Checked = subject.RequiresLab;
@@ -221,9 +223,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             Subject subject = selectedSubject ?? new Subject();
             subject.Code = txtCode.Text.Trim().ToUpperInvariant();
             subject.Title = txtTitle.Text.Trim();
-            subject.Units = (int)nudUnits.Value;
-            subject.LectureHours = nudLecHours.Value;
-            subject.LabHours = nudLabHours.Value;
+            subject.LectureUnits = nudLecHours.Value;
+            subject.LabUnits = nudLabHours.Value;
+            subject.Units = (int)(nudLecHours.Value + nudLabHours.Value);
             subject.DepartmentId = department == null ? (int? )null : department.DepartmentId;
             subject.YearLevel = Convert.ToString(cboYear.SelectedItem);
             Subject prerequisite = cboPrerequisite.SelectedItem as Subject;
@@ -267,9 +269,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblFormSubtitle.Text = "Create a subject record";
             txtCode.Clear();
             txtTitle.Clear();
-            nudUnits.Value = nudUnits.Minimum;
             nudLecHours.Value = 0;
             nudLabHours.Value = 0;
+            UpdateTotalUnits();
             if (cboDepartment.Items.Count > 0)
                 cboDepartment.SelectedIndex = 0;
             cboYear.SelectedIndex = -1;
@@ -299,6 +301,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private static string SelectedFilter(ComboBox combo, string allText)
         {
             return combo.SelectedItem == null || Convert.ToString(combo.SelectedItem) == allText ? "" : Convert.ToString(combo.SelectedItem);
+        }
+
+        private void SubjectUnits_ValueChanged(object sender, EventArgs e)
+        {
+            UpdateTotalUnits();
+        }
+
+        private void UpdateTotalUnits()
+        {
+            if (lblTotalUnits != null && nudLecHours != null && nudLabHours != null)
+                lblTotalUnits.Text = (nudLecHours.Value + nudLabHours.Value).ToString("0.0");
         }
     }
 }

@@ -19,6 +19,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Dictionary<int, Subject> subjects = new Dictionary<int, Subject>();
         private RoomRecord selectedRoom;
         private bool loading;
+        private int hoveredCalendarRow = -1;
         private const string SearchHint = "Search subject, section, or room...";
         public RegistrarRoomAssignmentControl()
         {
@@ -36,6 +37,28 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     ShowSelectedSchedule();
             };
             dgvSchedules.CellPainting += PaintScheduleCell;
+            dgvSchedules.CellContentClick += ScheduleCellContentClick;
+            dgvSchedules.CellMouseEnter += (sender, e) =>
+            {
+                if (e.ColumnIndex == dgvSchedules.Columns["calendarActionColumn"].Index)
+                {
+                    hoveredCalendarRow = e.RowIndex;
+                    if (e.RowIndex >= 0)
+                        dgvSchedules.InvalidateCell(e.ColumnIndex, e.RowIndex);
+                }
+            };
+            dgvSchedules.CellMouseLeave += (sender, e) =>
+            {
+                if (e.ColumnIndex == dgvSchedules.Columns["calendarActionColumn"].Index)
+                {
+                    int previousRow = hoveredCalendarRow;
+                    hoveredCalendarRow = -1;
+                    if (e.RowIndex >= 0)
+                        dgvSchedules.InvalidateCell(e.ColumnIndex, e.RowIndex);
+                    else if (previousRow >= 0 && previousRow < dgvSchedules.Rows.Count)
+                        dgvSchedules.InvalidateCell(e.ColumnIndex, previousRow);
+                }
+            };
             btnAssignRoom.Click += (sender, e) => AssignRoom();
             Load += (sender, e) => LoadData();
         }
@@ -44,6 +67,56 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             using (var dialog = new RoomAvailabilityCalendarDialog(rooms, schedules))
                 dialog.ShowDialog(FindForm());
+        }
+
+        private void ScheduleCellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || dgvSchedules.Columns[e.ColumnIndex].Name != "calendarActionColumn")
+                return;
+            ScheduleGridRow row = dgvSchedules.Rows[e.RowIndex].DataBoundItem as ScheduleGridRow;
+            if (row == null)
+                return;
+            using (var dialog = new ClassCalendarForm(row.Schedule, schedules, GetCalendarRoomOptions, SaveCalendarRoomAssignment))
+                dialog.ShowDialog(FindForm());
+        }
+
+        private List<CalendarRoomOption> GetCalendarRoomOptions(Schedule schedule)
+        {
+            return rooms.Select(room =>
+            {
+                RoomChoice choice = BuildRoomChoice(room, schedule);
+                return new CalendarRoomOption
+                {
+                    Room = choice.Room,
+                    IsOpen = choice.IsEligible && !choice.HasConflict,
+                    Status = choice.IsEligible && !choice.HasConflict ? "Open" : "Ineligible",
+                    Detail = choice.Detail
+                };
+            }).OrderByDescending(option => option.IsOpen).ThenBy(option => option.Room.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        private bool SaveCalendarRoomAssignment(Schedule schedule, RoomRecord room)
+        {
+            if (schedule == null || room == null)
+                return false;
+            try
+            {
+                RoomChoice choice = BuildRoomChoice(room, schedule);
+                if (!choice.IsEligible || choice.HasConflict)
+                {
+                    MessageBox.Show("This room is no longer open for the selected class. Choose another room.", "Room Assignment", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return false;
+                }
+                scheduleRepository.UpdateAssignment(schedule.ScheduleId, schedule.Days, schedule.StartTime, schedule.EndTime, room.Name);
+                schedule.Room = room.Name;
+                LoadData(schedule.ScheduleId);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to assign this room.\n\n" + ex.Message, "Room Assignment", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
         }
 
         private void LoadData(int? preferredScheduleId = null)
@@ -135,11 +208,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private string RequiredRoomType(Schedule schedule)
         {
             Subject subject;
-            bool requiresLab = subjects.TryGetValue(schedule.SubjectId, out subject) && (subject.RequiresLab || subject.LabHours > 0);
+            bool requiresLab = subjects.TryGetValue(schedule.SubjectId, out subject) && (subject.RequiresLab || subject.LabUnits > 0);
             string code = schedule.SubjectCode ?? "";
             string title = schedule.SubjectTitle ?? "";
             if (code.StartsWith("CPE", StringComparison.OrdinalIgnoreCase) || title.IndexOf("embedded", StringComparison.OrdinalIgnoreCase) >= 0 || title.IndexOf("hardware", StringComparison.OrdinalIgnoreCase) >= 0)
                 return "Hardware Lab";
+            if (requiresLab && (title.IndexOf("chemistry", StringComparison.OrdinalIgnoreCase) >= 0 || title.IndexOf("biology", StringComparison.OrdinalIgnoreCase) >= 0 || title.IndexOf("science lab", StringComparison.OrdinalIgnoreCase) >= 0 || title.IndexOf("microbiology", StringComparison.OrdinalIgnoreCase) >= 0))
+                return "Science Lab";
             return requiresLab ? "Computer Lab" : "Lecture";
         }
 
@@ -186,25 +261,25 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             string required = RequiredRoomType(schedule);
             bool typeMatches = RoomTypeMatches(room.RoomType, required);
             bool capacityMatches = schedule.ExpectedEnrollment <= 0 || (room.Capacity > 0 && room.Capacity >= schedule.ExpectedEnrollment);
-            result.HasConflict = schedules.Any(existing => existing.ScheduleId != schedule.ScheduleId && string.Equals(existing.Room, room.Name, StringComparison.OrdinalIgnoreCase) && schedule.Overlaps(existing));
+            Schedule occupied = schedules.FirstOrDefault(existing => existing.ScheduleId != schedule.ScheduleId && string.Equals(existing.Room, room.Name, StringComparison.OrdinalIgnoreCase) && schedule.Overlaps(existing));
+            result.HasConflict = occupied != null;
             result.IsEligible = typeMatches && capacityMatches;
-            if (!result.IsEligible)
+            var reasons = new List<string>();
+            if (!typeMatches)
+                reasons.Add("Type mismatch: " + ShortRoomType(room.RoomType) + "; requires " + required);
+            if (!capacityMatches)
+                reasons.Add("Capacity too small: " + room.Capacity + " seats; " + schedule.ExpectedEnrollment + " required");
+            if (occupied != null)
+                reasons.Add("Occupied: " + occupied.SubjectCode + " " + occupied.Section + " " + occupied.Days + " " + FormatClock(occupied.StartTime) + "–" + FormatClock(occupied.EndTime));
+            if (reasons.Count == 0)
             {
-                result.Status = "Ineligible";
-                if (!typeMatches)
-                    result.Detail = "Type Mismatch (" + ShortRoomType(room.RoomType) + " only)";
-                else
-                    result.Detail = "Capacity below " + schedule.ExpectedEnrollment + " seats";
-            }
-            else if (result.HasConflict)
-            {
-                result.Status = "Occupied";
-                result.Detail = BuildingFor(room) + CapacityText(room) + "Time conflict";
+                result.Status = "Open";
+                result.Detail = BuildingFor(room) + CapacityText(room) + required + " room is available";
             }
             else
             {
-                result.Status = "Open";
-                result.Detail = BuildingFor(room) + CapacityText(room) + "Type & Capacity Match";
+                result.Status = "Ineligible";
+                result.Detail = string.Join(" · ", reasons);
             }
 
             return result;
@@ -221,6 +296,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             string actual = (actualType ?? "").Trim().ToLowerInvariant();
             if (requiredType == "Hardware Lab")
                 return actual.Contains("hardware") || actual.Contains("engineering");
+            if (requiredType == "Science Lab")
+                return actual.Contains("science") || actual.Contains("chemistry") || actual.Contains("biology");
             if (requiredType == "Computer Lab")
                 return (actual.Contains("computer") || actual.Contains("data") || actual.Contains("ai") || (actual.Contains("lab") && !actual.Contains("hardware"))) && !actual.Contains("lecture");
             return actual.Contains("lecture") || actual == "general";

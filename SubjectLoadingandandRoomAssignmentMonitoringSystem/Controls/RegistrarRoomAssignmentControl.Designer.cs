@@ -25,6 +25,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DataGridViewTextBoxColumn timeColumn;
         private DataGridViewTextBoxColumn requiredTypeColumn;
         private DataGridViewTextBoxColumn assignedRoomColumn;
+        private DataGridViewButtonColumn calendarActionColumn;
         private RoundedPanel pnlAssignRoom;
         private Label lblSelectedClass;
         private Label lblAssignmentTitle;
@@ -56,6 +57,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.timeColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.requiredTypeColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.assignedRoomColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.calendarActionColumn = new System.Windows.Forms.DataGridViewButtonColumn();
             this.pnlAssignRoom = new SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls.RoundedPanel();
             this.lblSelectedClass = new System.Windows.Forms.Label();
             this.lblAssignmentTitle = new System.Windows.Forms.Label();
@@ -209,7 +211,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.dgvSchedules.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.dgvSchedules.ColumnHeadersHeight = 58;
             this.dgvSchedules.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.dgvSchedules.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.classColumn, this.timeColumn, this.requiredTypeColumn, this.assignedRoomColumn });
+            this.dgvSchedules.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.classColumn, this.timeColumn, this.requiredTypeColumn, this.assignedRoomColumn, this.calendarActionColumn });
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 8F);
@@ -268,6 +270,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.assignedRoomColumn.MinimumWidth = 90;
             this.assignedRoomColumn.Name = "assignedRoomColumn";
             this.assignedRoomColumn.ReadOnly = true;
+            // calendarActionColumn
+            this.calendarActionColumn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.calendarActionColumn.FillWeight = 90F;
+            this.calendarActionColumn.HeaderText = "Actions";
+            this.calendarActionColumn.MinimumWidth = 90;
+            this.calendarActionColumn.Name = "calendarActionColumn";
+            this.calendarActionColumn.ReadOnly = true;
+            this.calendarActionColumn.Text = "View Calendar";
+            this.calendarActionColumn.UseColumnTextForButtonValue = true;
             // 
             // pnlAssignRoom
             // 
@@ -583,12 +594,43 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             var item = dgvSchedules.Rows[e.RowIndex].DataBoundItem as ScheduleGridRow;
             if (item == null)
                 return;
-            if (e.ColumnIndex != 0 && e.ColumnIndex != 3)
+            if (e.ColumnIndex != 0 && e.ColumnIndex != 3 && e.ColumnIndex != dgvSchedules.Columns["calendarActionColumn"].Index)
                 return;
             bool selected = dgvSchedules.Rows[e.RowIndex].Selected;
             Color back = selected ? Color.FromArgb(238, 246, 244) : Color.White;
             using (var backBrush = new SolidBrush(back))
                 e.Graphics.FillRectangle(backBrush, e.CellBounds);
+            if (e.ColumnIndex == dgvSchedules.Columns["calendarActionColumn"].Index)
+            {
+                int buttonWidth = Math.Max(1, Math.Min(132, e.CellBounds.Width - 16));
+                int buttonHeight = Math.Max(1, Math.Min(34, e.CellBounds.Height - 12));
+                var button = new Rectangle(
+                    e.CellBounds.Left + (e.CellBounds.Width - buttonWidth) / 2,
+                    e.CellBounds.Top + (e.CellBounds.Height - buttonHeight) / 2,
+                    buttonWidth,
+                    buttonHeight);
+                bool hovered = e.RowIndex == hoveredCalendarRow;
+                Color buttonFill = hovered ? Color.FromArgb(225, 241, 237) : Color.FromArgb(248, 251, 250);
+                Color buttonBorder = hovered ? Color.FromArgb(11, 83, 69) : Color.FromArgb(183, 207, 201);
+                GraphicsState graphicsState = e.Graphics.Save();
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath path = RoundedButtonPath(button, 8))
+                using (var fill = new SolidBrush(buttonFill))
+                using (var border = new Pen(buttonBorder))
+                using (var font = new Font("Segoe UI", 7.5F, FontStyle.Bold))
+                {
+                    e.Graphics.FillPath(fill, path);
+                    e.Graphics.DrawPath(border, path);
+                    TextRenderer.DrawText(e.Graphics, "View Calendar", font, button,
+                        Color.FromArgb(0, 75, 69), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+                }
+                e.Graphics.Restore(graphicsState);
+                using (var rowLine = new Pen(Color.FromArgb(210, 220, 218)))
+                    e.Graphics.DrawLine(rowLine, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
+                e.Handled = true;
+                return;
+            }
             if (e.ColumnIndex == 0)
             {
                 using (var primaryFont = new Font("Consolas", 7.5F, FontStyle.Bold))
@@ -631,6 +673,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             using (var pen = new Pen(Color.FromArgb(210, 220, 218)))
                 e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
             e.Handled = true;
+        }
+
+        private static GraphicsPath RoundedButtonPath(Rectangle bounds, int radius)
+        {
+            var path = new GraphicsPath();
+            int diameter = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
+            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
         private static void DrawBadge(Graphics graphics, Rectangle bounds, Color color)

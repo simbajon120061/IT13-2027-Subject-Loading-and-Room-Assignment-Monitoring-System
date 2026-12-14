@@ -228,20 +228,20 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             loadProgressPercent = Math.Min(100, unitLimit <= 0 ? 0 : currentUnits * 100 / unitLimit);
             UpdateLoadProgress();
             lblLoadSections.Text = "Across " + facultySchedules.Count + " assigned sections";
-            decimal lectureHours = 0m;
-            decimal labHours = 0m;
+            decimal lectureUnits = 0m;
+            decimal labUnits = 0m;
             foreach (Schedule schedule in facultySchedules)
             {
                 Subject subject = subjects.FirstOrDefault(item => item.SubjectId == schedule.SubjectId);
                 if (subject == null)
                     continue;
-                lectureHours += subject.LectureHours;
-                labHours += subject.LabHours;
+                lectureUnits += subject.LectureUnits;
+                labUnits += subject.LabUnits;
             }
 
             FacultyOverloadRequest pendingOverload = overloadRequests.Where(item => IsStatus(item.Status, "Pending")).OrderByDescending(item => item.SubmittedAt).FirstOrDefault();
             string overloadNote = pendingOverload == null ? "No pending overload request" : "Pending Overload: +" + pendingOverload.RequestedUnits + " units (" + pendingOverload.SubjectCode + ")";
-            lblLoadBreakdown.Text = "Lecture: " + lectureHours.ToString("0.#") + " hrs/wk  ·  Laboratory: " + labHours.ToString("0.#") + " hrs/wk  ·  " + overloadNote;
+            lblLoadBreakdown.Text = "Lecture: " + lectureUnits.ToString("0.#") + " hrs/wk  ·  Laboratory: " + (labUnits * 3m).ToString("0.#") + " hrs/wk  ·  " + overloadNote;
             gridTeachingLoad.Rows.Clear();
             foreach (Schedule item in facultySchedules.OrderBy(item => item.StartTime))
                 AddScheduleRow(gridTeachingLoad, item, unitsBySubject, true);
@@ -265,7 +265,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             Subject subject = subjects.FirstOrDefault(item => item.SubjectId == schedule.SubjectId);
             if (subject != null)
-                return (int)Math.Ceiling(subject.LectureHours + subject.LabHours);
+                return (int)Math.Ceiling(subject.LectureUnits + subject.LabUnits * 3m);
             return (int)Math.Ceiling((schedule.EndTime - schedule.StartTime).TotalHours * Math.Max(1, schedule.DayTokens().Count()));
         }
 

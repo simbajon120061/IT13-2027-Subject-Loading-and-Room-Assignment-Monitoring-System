@@ -67,7 +67,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.label4 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
-            this.nudUnits = new System.Windows.Forms.NumericUpDown();
+            this.lblTotalUnits = new System.Windows.Forms.Label();
             this.txtTitle = new System.Windows.Forms.TextBox();
             this.txtCode = new System.Windows.Forms.TextBox();
             this.lblFormSubtitle = new System.Windows.Forms.Label();
@@ -77,7 +77,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pnlDetails.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudLabHours)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudLecHours)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudUnits)).BeginInit();
             this.SuspendLayout();
             // 
             // lblTitle
@@ -237,7 +236,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pnlDetails.Controls.Add(this.label4);
             this.pnlDetails.Controls.Add(this.label3);
             this.pnlDetails.Controls.Add(this.label1);
-            this.pnlDetails.Controls.Add(this.nudUnits);
+            this.pnlDetails.Controls.Add(this.lblTotalUnits);
             this.pnlDetails.Controls.Add(this.txtTitle);
             this.pnlDetails.Controls.Add(this.txtCode);
             this.pnlDetails.Controls.Add(this.lblFormSubtitle);
@@ -326,7 +325,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(84, 18);
             this.label6.TabIndex = 14;
-            this.label6.Text = "Lab  hrs/wk";
+            this.label6.Text = "Lab Units";
             // 
             // label5
             // 
@@ -335,7 +334,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(109, 18);
             this.label5.TabIndex = 13;
-            this.label5.Text = "Lecture  hrs/wk";
+            this.label5.Text = "Lec Units";
             // 
             // cboPrerequisite
             // 
@@ -391,7 +390,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(42, 18);
             this.label3.TabIndex = 6;
-            this.label3.Text = "Units";
+            this.label3.Text = "Total Units";
             // 
             // label1
             // 
@@ -402,17 +401,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.label1.TabIndex = 5;
             this.label1.Text = " Subject Code";
             // 
-            // nudUnits
+            // lblTotalUnits
             // 
-            this.nudUnits.DecimalPlaces = 1;
-            this.nudUnits.Increment = new decimal (new int[] { 5, 0, 0, 65536 });
-            this.nudUnits.Location = new System.Drawing.Point(182, 96);
-            this.nudUnits.Maximum = new decimal (new int[] { 12, 0, 0, 0 });
-            this.nudUnits.Minimum = new decimal (new int[] { 5, 0, 0, 65536 });
-            this.nudUnits.Name = "nudUnits";
-            this.nudUnits.Size = new System.Drawing.Size(140, 24);
-            this.nudUnits.TabIndex = 4;
-            this.nudUnits.Value = new decimal (new int[] { 5, 0, 0, 65536 });
+            this.lblTotalUnits.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblTotalUnits.Location = new System.Drawing.Point(182, 96);
+            this.lblTotalUnits.Name = "lblTotalUnits";
+            this.lblTotalUnits.Size = new System.Drawing.Size(140, 24);
+            this.lblTotalUnits.TabIndex = 4;
+            this.lblTotalUnits.Text = "0.0";
+            this.lblTotalUnits.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // txtTitle
             // 
@@ -467,7 +464,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pnlDetails.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudLabHours)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudLecHours)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudUnits)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
         }
@@ -495,7 +491,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.NumericUpDown nudUnits;
+        private System.Windows.Forms.Label lblTotalUnits;
         private System.Windows.Forms.CheckBox chkRequiresLab;
         private System.Windows.Forms.CheckBox chkActiveThisTerm;
         private System.Windows.Forms.Label label9;
@@ -539,9 +535,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             AddColumn("Title", "Descriptive Title", 2.2F);
             AddColumn("DepartmentName", "Department", 1.3F);
             AddColumn("YearLevel", "Year Level", 1.0F);
-            AddColumn("Units", "Units", 0.7F);
-            AddColumn("LectureHours", "Lec Hrs", 0.8F);
-            AddColumn("LabHours", "Lab Hrs", 0.8F);
+            AddColumn("UnitsDisplay", "Units (Lec / Lab)", 1.2F);
             AddColumn("StatusText", "Status", 0.9F);
             AddColumn("ActiveThisTerm", "Active", 0.8F);
             btnDelete = new Button
@@ -560,10 +554,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblFormTitle.Text = "Add Subject";
             lblFormSubtitle.Text = "Create a subject record";
             chkActiveThisTerm.Checked = true;
-            nudUnits.DecimalPlaces = 0;
-            nudUnits.Increment = 1;
-            nudUnits.Minimum = 1;
-            nudUnits.Maximum = 10;
             nudLecHours.Maximum = 20;
             nudLabHours.Maximum = 20;
         }

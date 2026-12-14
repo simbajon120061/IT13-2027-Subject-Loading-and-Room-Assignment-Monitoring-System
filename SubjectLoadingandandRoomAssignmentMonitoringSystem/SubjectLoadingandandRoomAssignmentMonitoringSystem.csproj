@@ -63,6 +63,7 @@
     <EmbeddedResource Include="Database\MySqlSchema.sql">
       <LogicalName>Database.MySqlSchema.sql</LogicalName>
     </EmbeddedResource>
+    <None Include="Database\MigrateUserNames.sql" />
     <Compile Include="Data\FacultyOverloadRequestRepository.cs" />
     <Compile Include="Models\FacultyOverloadRequest.cs" />
     <Compile Include="Controls\AdminReportsControl.cs">
@@ -183,6 +184,12 @@
     <Compile Include="Controls\RegistrarSubjectManagementControl.Designer.cs">
       <DependentUpon>RegistrarSubjectManagementControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\SubjectForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\SubjectForm.Designer.cs">
+      <DependentUpon>SubjectForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controls\RegistrarReportsControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -200,6 +207,12 @@
     </Compile>
     <Compile Include="Controls\RegistrarRoomAssignmentControl.Designer.cs">
       <DependentUpon>RegistrarRoomAssignmentControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ClassCalendarForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\ClassCalendarForm.Designer.cs">
+      <DependentUpon>ClassCalendarForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Controls\FacultyRoomsControl.cs">
       <SubType>UserControl</SubType>
@@ -296,6 +309,12 @@
     </Compile>
     <Compile Include="Controls\UserManagementControl.Designer.cs">
       <DependentUpon>UserManagementControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\UserForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\UserForm.Designer.cs">
+      <DependentUpon>UserForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Data\DbConnectionFactory.cs" />
     <Compile Include="Data\DepartmentRepository.cs" />

@@ -335,12 +335,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 #region Presentation and responsive layout
         private void LayoutContent()
         {
-            if (pageCanvas == null)
+            if (pageCanvas == null || reportCardsLayout == null)
                 return;
             int width = Math.Max(0, pageCanvas.ClientSize.Width);
             toolbarCard.SetBounds(0, 0, width, 70);
-            int previewHeight = Math.Max(180, pageCanvas.ClientSize.Height - 94);
-            previewCard.SetBounds(0, 94, width, previewHeight);
+            const int cardsHeight = 160;
+            int cardsTop = 82;
+            reportCardsLayout.SetBounds(0, cardsTop, width, cardsHeight);
+            int previewTop = cardsTop + cardsHeight + 12;
+            int previewHeight = Math.Max(180, pageCanvas.ClientSize.Height - previewTop);
+            previewCard.SetBounds(0, previewTop, width, previewHeight);
             int pdfX = Math.Max(690, width - 268);
             int excelX = Math.Max(pdfX + 119 + 8, width - 140);
             int excelWidth = Math.Max(96, Math.Min(124, width - excelX - 16));

@@ -53,14 +53,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             const string sql = @"
                 SELECT s.ScheduleId, s.SubjectId, sub.Code AS SubjectCode, sub.Title AS SubjectTitle,
-                       s.FacultyId, u.FullName AS FacultyName, s.Section, s.Days,
+                       s.FacultyId, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.middle_name, ''), u.last_name)) AS FacultyName, s.Section, s.Days,
                        s.StartTime, s.EndTime, s.Room, IFNULL(r.Building, '') AS Building, s.ExpectedEnrollment, s.Status
                 FROM Schedules s
                 INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId
                 INNER JOIN Users u ON u.UserId = s.FacultyId
                 LEFT JOIN Rooms r ON r.Name = s.Room
                 WHERE (@keyword = '' OR sub.Code LIKE @likeKeyword OR sub.Title LIKE @likeKeyword
-                       OR s.Section LIKE @likeKeyword OR u.FullName LIKE @likeKeyword)
+                       OR s.Section LIKE @likeKeyword OR u.first_name LIKE @likeKeyword OR u.middle_name LIKE @likeKeyword OR u.last_name LIKE @likeKeyword)
                   AND (@facultyId = 0 OR s.FacultyId = @facultyId)
                   AND (@selection = '' OR s.Section = @selection)
                   AND (@room = '' OR s.Room = @room)
@@ -168,6 +168,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             RoomRepository rooms = new RoomRepository(factory);
             rooms.EnsureRoom(room);
             new ScheduleConflictChecker().ValidateRoomCapacity(candidate, rooms.GetAll());
+            string occupied = FindRoomTimeOverlap(scheduleId, days, startTime, endTime, room);
+            if (!string.IsNullOrEmpty(occupied))
+                throw new InvalidOperationException("This room is already occupied: " + occupied);
             List<Schedule> conflicts = FindConflicts(candidate, scheduleId);
             if (conflicts.Count > 0)
                 throw new InvalidOperationException("This assignment conflicts with another class under the current Admin conflict settings.");
@@ -184,6 +187,52 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 command.Parameters.AddWithValue("@id", scheduleId);
                 connection.Open();
                 if (command.ExecuteNonQuery() == 0) throw new InvalidOperationException("The class was removed before the change could be saved.");
+            }
+        }
+
+        private string FindRoomTimeOverlap(int scheduleId, string days, TimeSpan startTime, TimeSpan endTime, string room)
+        {
+            const string sql = @"
+                SELECT sub.Code, s.Section, s.Days, s.StartTime, s.EndTime
+                FROM Schedules s
+                INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId
+                WHERE s.ScheduleId <> @id AND s.Room = @room
+                  AND s.StartTime < @end AND s.EndTime > @start
+                  AND (
+                    ((FIND_IN_SET('MONDAY', REPLACE(UPPER(s.Days), ' ', '')) > 0 OR FIND_IN_SET('MON', REPLACE(UPPER(s.Days), ' ', '')) > 0)
+                     AND (FIND_IN_SET('MONDAY', REPLACE(UPPER(@days), ' ', '')) > 0 OR FIND_IN_SET('MON', REPLACE(UPPER(@days), ' ', '')) > 0)) OR
+                    ((FIND_IN_SET('TUESDAY', REPLACE(UPPER(s.Days), ' ', '')) > 0 OR FIND_IN_SET('TUE', REPLACE(UPPER(s.Days), ' ', '')) > 0)
+                     AND (FIND_IN_SET('TUESDAY', REPLACE(UPPER(@days), ' ', '')) > 0 OR FIND_IN_SET('TUE', REPLACE(UPPER(@days), ' ', '')) > 0)) OR
+                    ((FIND_IN_SET('WEDNESDAY', REPLACE(UPPER(s.Days), ' ', '')) > 0 OR FIND_IN_SET('WED', REPLACE(UPPER(s.Days), ' ', '')) > 0)
+                     AND (FIND_IN_SET('WEDNESDAY', REPLACE(UPPER(@days), ' ', '')) > 0 OR FIND_IN_SET('WED', REPLACE(UPPER(@days), ' ', '')) > 0)) OR
+                    ((FIND_IN_SET('THURSDAY', REPLACE(UPPER(s.Days), ' ', '')) > 0 OR FIND_IN_SET('THU', REPLACE(UPPER(s.Days), ' ', '')) > 0)
+                     AND (FIND_IN_SET('THURSDAY', REPLACE(UPPER(@days), ' ', '')) > 0 OR FIND_IN_SET('THU', REPLACE(UPPER(@days), ' ', '')) > 0)) OR
+                    ((FIND_IN_SET('FRIDAY', REPLACE(UPPER(s.Days), ' ', '')) > 0 OR FIND_IN_SET('FRI', REPLACE(UPPER(s.Days), ' ', '')) > 0)
+                     AND (FIND_IN_SET('FRIDAY', REPLACE(UPPER(@days), ' ', '')) > 0 OR FIND_IN_SET('FRI', REPLACE(UPPER(@days), ' ', '')) > 0)) OR
+                    ((FIND_IN_SET('SATURDAY', REPLACE(UPPER(s.Days), ' ', '')) > 0 OR FIND_IN_SET('SAT', REPLACE(UPPER(s.Days), ' ', '')) > 0)
+                     AND (FIND_IN_SET('SATURDAY', REPLACE(UPPER(@days), ' ', '')) > 0 OR FIND_IN_SET('SAT', REPLACE(UPPER(@days), ' ', '')) > 0)) OR
+                    ((FIND_IN_SET('SUNDAY', REPLACE(UPPER(s.Days), ' ', '')) > 0 OR FIND_IN_SET('SUN', REPLACE(UPPER(s.Days), ' ', '')) > 0)
+                     AND (FIND_IN_SET('SUNDAY', REPLACE(UPPER(@days), ' ', '')) > 0 OR FIND_IN_SET('SUN', REPLACE(UPPER(@days), ' ', '')) > 0))
+                  )
+                ORDER BY s.StartTime LIMIT 1";
+            using (var connection = factory.CreateConnection())
+            using (var command = new MySqlCommand(sql, connection))
+            {
+                command.Parameters.AddWithValue("@id", scheduleId);
+                command.Parameters.AddWithValue("@room", room);
+                command.Parameters.AddWithValue("@start", startTime);
+                command.Parameters.AddWithValue("@end", endTime);
+                command.Parameters.AddWithValue("@days", days ?? "");
+                connection.Open();
+                using (var reader = command.ExecuteReader())
+                {
+                    if (!reader.Read())
+                        return null;
+                    TimeSpan occupiedStart = (TimeSpan)reader["StartTime"];
+                    TimeSpan occupiedEnd = (TimeSpan)reader["EndTime"];
+                    return Convert.ToString(reader["Code"]) + " " + Convert.ToString(reader["Section"]) + " " +
+                        Convert.ToString(reader["Days"]) + " " + occupiedStart.ToString(@"hh\:mm") + "–" + occupiedEnd.ToString(@"hh\:mm");
+                }
             }
         }
 
@@ -494,7 +543,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private List<ScheduleChangeRequest> Query(string filter, int? facultyId)
         {
-            string select = @"SELECT r.RequestId, r.ScheduleId, r.FacultyId, u.FullName AS FacultyName,
+            string select = @"SELECT r.RequestId, r.ScheduleId, r.FacultyId,
+                TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.middle_name, ''), u.last_name)) AS FacultyName,
                 sub.Code AS SubjectCode, s.Section, r.ChangeType, s.Days AS CurrentDays,
                 s.StartTime AS CurrentStart, s.EndTime AS CurrentEnd, s.Room AS CurrentRoom,
                 r.ProposedDays, r.ProposedStartTime, r.ProposedEndTime, r.ProposedRoom, r.Reason,

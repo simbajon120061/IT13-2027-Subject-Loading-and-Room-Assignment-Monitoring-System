@@ -17,7 +17,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Panel pageLayout;
         private TableLayoutPanel queueLayout;
         private TableLayoutPanel columnHeader;
-        private TableLayoutPanel reportLayout;
         private RoundedPanel queueCard;
         private Panel queueHeader;
         private FlowLayoutPanel requestRows;
@@ -35,7 +34,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pendingCount = new System.Windows.Forms.Label();
             this.columnHeader = new System.Windows.Forms.TableLayoutPanel();
             this.requestRows = new System.Windows.Forms.FlowLayoutPanel();
-            this.reportLayout = new System.Windows.Forms.TableLayoutPanel();
             this.pageLayout.SuspendLayout();
             this.queueCard.SuspendLayout();
             this.queueLayout.SuspendLayout();
@@ -46,7 +44,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             this.pageLayout.BackColor = this.BackColor;
             this.pageLayout.Controls.Add(this.queueCard);
-            this.pageLayout.Controls.Add(this.reportLayout);
             this.pageLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pageLayout.Location = new System.Drawing.Point(0, 0);
             this.pageLayout.Margin = new System.Windows.Forms.Padding(0);
@@ -107,7 +104,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.queueTitle.Name = "queueTitle";
             this.queueTitle.Size = new System.Drawing.Size(440, 27);
             this.queueTitle.TabIndex = 0;
-            this.queueTitle.Text = "Overload & Schedule Change Queue";
+            this.queueTitle.Text = "Overload / Schedule Change Queue";
             this.queueTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // queueDescription
@@ -164,22 +161,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.requestRows.TabIndex = 2;
             this.requestRows.WrapContents = false;
             // 
-            // reportLayout
-            // 
-            this.reportLayout.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.reportLayout.ColumnCount = 4;
-            this.reportLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.reportLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.reportLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.reportLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.reportLayout.Location = new System.Drawing.Point(0, 240);
-            this.reportLayout.Margin = new System.Windows.Forms.Padding(0);
-            this.reportLayout.Name = "reportLayout";
-            this.reportLayout.RowCount = 1;
-            this.reportLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.reportLayout.Size = new System.Drawing.Size(2709, 160);
-            this.reportLayout.TabIndex = 1;
-            // 
             // RegistrarRequestsApprovalsControl
             // 
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(249)))), ((int)(((byte)(247)))));
@@ -206,76 +187,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             };
         }
 
-        private static RoundedPanel CreateReportCard(string title, string description)
-        {
-            var card = new RoundedPanel
-            {
-                BackColor = Color.White,
-                BorderColor = Color.FromArgb(193, 207, 204),
-                CornerRadius = 8,
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 0, 16, 0),
-                Padding = new Padding(17, 14, 17, 12),
-                Tag = title
-            };
-            var titleLabel = new Label
-            {
-                Text = title,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(31, 40, 39),
-                Location = new Point(17, 13),
-                Size = new Size(250, 26),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
-                AutoEllipsis = true
-            };
-            var descriptionLabel = new Label
-            {
-                Text = description,
-                Font = new Font("Segoe UI", 7.5F),
-                ForeColor = Color.FromArgb(77, 91, 89),
-                Location = new Point(17, 43),
-                Size = new Size(250, 45),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
-                AutoEllipsis = true
-            };
-            var exportButton = new Button
-            {
-                Text = "Export PDF / CSV",
-                Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(31, 40, 39),
-                BackColor = Color.FromArgb(243, 246, 245),
-                FlatStyle = FlatStyle.Flat,
-                Location = new Point(17, 104),
-                Size = new Size(250, 34),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
-                Cursor = Cursors.Hand,
-                UseVisualStyleBackColor = false,
-                Tag = title
-            };
-            exportButton.FlatAppearance.BorderColor = Color.FromArgb(193, 207, 204);
-            exportButton.FlatAppearance.BorderSize = 1;
-            ApplyRoundedRegion(exportButton, 7);
-            card.Controls.Add(exportButton);
-            card.Controls.Add(descriptionLabel);
-            card.Controls.Add(titleLabel);
-            card.SizeChanged += (sender, args) =>
-            {
-                int contentWidth = Math.Max(100, card.ClientSize.Width - 34);
-                titleLabel.Width = contentWidth;
-                descriptionLabel.Width = contentWidth;
-                exportButton.SetBounds(17, Math.Max(94, card.ClientSize.Height - 48), contentWidth, 34);
-                ApplyRoundedRegion(exportButton, 7);
-            };
-            return card;
-        }
-
 #region Presentation and responsive layout
         private void ResizeContentCards()
         {
             int width = Math.Max(0, pageLayout.ClientSize.Width);
-            int queueHeight = Math.Max(216, pageLayout.ClientSize.Height - 184);
-            queueCard.SetBounds(0, 0, width, queueHeight);
-            reportLayout.SetBounds(0, queueHeight + 24, width, 160);
+            queueCard.SetBounds(0, 0, width, pageLayout.ClientSize.Height);
         }
 
         private Control CreateRequestRow(RequestRowData row)
@@ -441,10 +357,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             columnHeader.Controls.Add(CreateHeaderLabel("Decision", ContentAlignment.MiddleCenter), 3, 0);
             columnHeader.ColumnStyles[3].SizeType = SizeType.Absolute;
             columnHeader.ColumnStyles[3].Width = 164F;
-            reportLayout.Controls.Add(CreateReportCard("Faculty Loading Report", "Units, contact hours, and overload breakdown per faculty."), 0, 0);
-            reportLayout.Controls.Add(CreateReportCard("Room Utilization Report", "Hourly occupancy across classrooms and laboratories."), 1, 0);
-            reportLayout.Controls.Add(CreateReportCard("Master Class Schedule", "Complete published timetable by program and section."), 2, 0);
-            reportLayout.Controls.Add(CreateReportCard("Conflict Audit Report", "Verification log of resolved faculty, room, and section overlaps."), 3, 0);
         }
 
         private void InitializeQueueLayoutEvents()

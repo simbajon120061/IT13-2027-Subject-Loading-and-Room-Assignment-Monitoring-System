@@ -30,10 +30,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private int defaultMaxUnits = 24;
         private bool loading;
         private bool loaded;
+        private TableLayoutPanel reportCardsLayout;
         public RegistrarReportsPageControl()
         {
             InitializeComponent();
             InitializeReportAppearance();
+            InitializeReportCards();
             Load += RegistrarReportsPageControl_Load;
             departmentFilter.SelectedIndexChanged += (sender, args) =>
             {
@@ -47,6 +49,216 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnExportPdf.Click += (sender, args) => ExportReport(true);
             btnExportExcel.Click += (sender, args) => ExportReport(false);
             LayoutContent();
+        }
+
+        private void InitializeReportCards()
+        {
+            reportCardsLayout = new TableLayoutPanel
+            {
+                ColumnCount = 4,
+                RowCount = 1,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            for (int column = 0; column < 4; column++)
+                reportCardsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            reportCardsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            reportCardsLayout.Controls.Add(CreateReportCard("Faculty Loading Report", "Units, contact hours, and overload breakdown per faculty."), 0, 0);
+            reportCardsLayout.Controls.Add(CreateReportCard("Room Utilization Report", "Hourly occupancy across classrooms and laboratories."), 1, 0);
+            reportCardsLayout.Controls.Add(CreateReportCard("Master Class Schedule", "Complete published timetable by program and section."), 2, 0);
+            reportCardsLayout.Controls.Add(CreateReportCard("Conflict Audit Report", "Verification log of resolved faculty, room, and section overlaps."), 3, 0);
+            pageCanvas.Controls.Add(reportCardsLayout);
+            reportCardsLayout.BringToFront();
+        }
+
+        private RoundedPanel CreateReportCard(string title, string description)
+        {
+            var card = new RoundedPanel
+            {
+                BackColor = Color.White,
+                BorderColor = Color.FromArgb(193, 207, 204),
+                CornerRadius = 8,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 0, 12, 10),
+                Padding = new Padding(17, 14, 17, 12),
+                Tag = title
+            };
+            var titleLabel = new Label
+            {
+                Text = title,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(31, 40, 39),
+                Location = new Point(17, 13),
+                Size = new Size(250, 26),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                AutoEllipsis = true
+            };
+            var descriptionLabel = new Label
+            {
+                Text = description,
+                Font = new Font("Segoe UI", 7.5F),
+                ForeColor = Color.FromArgb(77, 91, 89),
+                Location = new Point(17, 43),
+                Size = new Size(250, 45),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                AutoEllipsis = true
+            };
+            var exportButton = new Button
+            {
+                Text = "Export PDF / CSV",
+                Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                ForeColor = Color.White,
+                BackColor = Color.FromArgb(0, 79, 73),
+                FlatStyle = FlatStyle.Flat,
+                Location = new Point(17, 104),
+                Size = new Size(250, 34),
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false,
+                Tag = title
+            };
+            exportButton.FlatAppearance.BorderSize = 0;
+            exportButton.Click += ExportCardButton_Click;
+            ApplyRoundedRegion(exportButton, 7);
+            card.Controls.Add(exportButton);
+            card.Controls.Add(descriptionLabel);
+            card.Controls.Add(titleLabel);
+            card.SizeChanged += (sender, args) =>
+            {
+                int contentWidth = Math.Max(100, card.ClientSize.Width - 34);
+                titleLabel.Width = contentWidth;
+                descriptionLabel.Width = contentWidth;
+                exportButton.SetBounds(17, Math.Max(88, card.ClientSize.Height - 48), contentWidth, 34);
+                ApplyRoundedRegion(exportButton, 7);
+            };
+            return card;
+        }
+
+        private void ExportCardButton_Click(object sender, EventArgs e)
+        {
+            Button button = sender as Button;
+            if (button == null)
+                return;
+            string report = Convert.ToString(button.Tag);
+            var menu = new ContextMenuStrip();
+            menu.Items.Add("Export as PDF", null, (menuSender, args) => ExportCardReport(report, true));
+            menu.Items.Add("Export as CSV", null, (menuSender, args) => ExportCardReport(report, false));
+            menu.Show(button, new Point(0, button.Height));
+        }
+
+        private void ExportCardReport(string title, bool pdf)
+        {
+            try
+            {
+                CardReportData data = BuildCardReport(title);
+                string safeName = string.Concat(title.Where(character => !Path.GetInvalidFileNameChars().Contains(character))).Replace(' ', '_');
+                using (var dialog = new SaveFileDialog
+                {
+                    Filter = pdf ? "PDF document (*.pdf)|*.pdf" : "CSV file (*.csv)|*.csv",
+                    FileName = safeName + (pdf ? ".pdf" : ".csv")
+                })
+                {
+                    if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+                        return;
+                    if (pdf)
+                    {
+                        var lines = new List<string> { title, "Generated " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"), "", string.Join(" | ", data.Headers) };
+                        lines.AddRange(data.Rows.Select(row => string.Join(" | ", row)));
+                        File.WriteAllBytes(dialog.FileName, CreatePdf(lines));
+                    }
+                    else
+                    {
+                        var csv = new StringBuilder();
+                        csv.AppendLine(string.Join(",", data.Headers.Select(EscapeCsv)));
+                        foreach (string[] row in data.Rows)
+                            csv.AppendLine(string.Join(",", row.Select(EscapeCsv)));
+                        File.WriteAllText(dialog.FileName, csv.ToString(), new UTF8Encoding(true));
+                    }
+                }
+                MessageBox.Show("Report exported successfully.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("The report could not be exported.\n\n" + ex.Message, "Reports", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private CardReportData BuildCardReport(string title)
+        {
+            if (title == "Faculty Loading Report")
+            {
+                var data = new CardReportData("Faculty", "Department", "Classes", "Assigned Units", "Maximum Units", "Load Status");
+                foreach (User member in faculty.OrderBy(item => item.FullName))
+                {
+                    List<Schedule> assigned = schedules.Where(item => item.FacultyId == member.UserId).ToList();
+                    int units = assigned.Sum(item => subjectsById.ContainsKey(item.SubjectId) ? subjectsById[item.SubjectId].Units : 0);
+                    int maximum = facultyLoadRepository.GetMaxUnits(member.UserId, defaultMaxUnits);
+                    data.Rows.Add(new[] { member.FullName, member.DepartmentName ?? "", assigned.Count.ToString(), units.ToString(), maximum.ToString(), units > maximum ? "Over Limit" : "Within Limit" });
+                }
+                return data;
+            }
+
+            if (title == "Room Utilization Report")
+            {
+                var data = new CardReportData("Room", "Type", "Capacity", "Scheduled Classes", "Availability");
+                foreach (RoomRecord room in rooms.OrderBy(item => item.Name))
+                {
+                    int assigned = schedules.Count(item => string.Equals(item.Room, room.Name, StringComparison.OrdinalIgnoreCase));
+                    data.Rows.Add(new[] { room.Name, room.RoomType, room.Capacity.ToString(), assigned.ToString(), assigned == 0 ? "No scheduled classes" : "In use by scheduled classes" });
+                }
+                return data;
+            }
+
+            if (title == "Master Class Schedule")
+            {
+                var data = new CardReportData("Subject", "Title", "Section", "Faculty", "Days", "Time", "Room", "Status");
+                foreach (Schedule item in schedules.OrderBy(item => item.Section).ThenBy(item => item.StartTime))
+                    data.Rows.Add(new[] { item.SubjectCode, item.SubjectTitle, item.Section, item.FacultyName, item.Days, item.TimeText, item.Room, item.StatusText });
+                return data;
+            }
+
+            var audit = new CardReportData("Issue", "Class 1", "Class 2", "Overlapping Time", "Schedule Status");
+            for (int i = 0; i < schedules.Count; i++)
+            {
+                for (int j = i + 1; j < schedules.Count; j++)
+                {
+                    Schedule first = schedules[i];
+                    Schedule second = schedules[j];
+                    if (!first.Overlaps(second))
+                        continue;
+                    var issues = new List<string>();
+                    if (string.Equals(first.Room, second.Room, StringComparison.OrdinalIgnoreCase))
+                        issues.Add("Room collision");
+                    if (first.FacultyId == second.FacultyId)
+                        issues.Add("Faculty overlap");
+                    if (string.Equals(first.Section, second.Section, StringComparison.OrdinalIgnoreCase))
+                        issues.Add("Section overlap");
+                    if (issues.Count == 0)
+                        continue;
+                    audit.Rows.Add(new[] { string.Join("; ", issues), first.SubjectCode + " / " + first.Section + " / " + first.Room, second.SubjectCode + " / " + second.Section + " / " + second.Room, string.Join(", ", first.DayTokens().Intersect(second.DayTokens(), StringComparer.OrdinalIgnoreCase)) + " " + first.StartTime.ToString(@"hh\:mm") + "–" + first.EndTime.ToString(@"hh\:mm"), first.StatusText + " / " + second.StatusText });
+                }
+            }
+            if (audit.Rows.Count == 0)
+                audit.Rows.Add(new[] { "No overlaps found", "", "", "", "" });
+            return audit;
+        }
+
+        private static string EscapeCsv(string value)
+        {
+            return "\"" + (value ?? "").Replace("\"", "\"\"") + "\"";
+        }
+
+        private sealed class CardReportData
+        {
+            public string[] Headers { get; private set; }
+            public List<string[]> Rows { get; private set; }
+
+            public CardReportData(params string[] headers)
+            {
+                Headers = headers;
+                Rows = new List<string[]>();
+            }
         }
 
         private void RegistrarReportsPageControl_Load(object sender, EventArgs e)

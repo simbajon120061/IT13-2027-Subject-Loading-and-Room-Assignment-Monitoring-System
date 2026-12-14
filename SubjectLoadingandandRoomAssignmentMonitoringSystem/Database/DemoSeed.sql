@@ -108,62 +108,62 @@ WHERE NOT EXISTS (SELECT 1 FROM AcademicSections WHERE SectionCode = 'DEMO-ED2A'
 -- 3. Demo user accounts (PBKDF2-SHA1, 10,000 iterations, salt:hash format)
 
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.admin', 'VnEoDwMisxqYE9ZY+jmONQ==:WlduNcB2ddUDmMp6lFo1PF17S86tQIM72IsQY9YQHuM=', 'Demo System Administrator', 'admin@demo.example', 1, NULL, 'Active', 0
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.admin', 'VnEoDwMisxqYE9ZY+jmONQ==:WlduNcB2ddUDmMp6lFo1PF17S86tQIM72IsQY9YQHuM=', 'Demo', 'System', 'Administrator', 'admin@demo.example', 1, NULL, 'Active', 0
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.admin' OR Email = 'admin@demo.example');
 
 SET @user_admin = (SELECT UserId FROM Users WHERE Username = 'demo.admin' LIMIT 1);
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.registrar', 'qV3CGebb0t2PzAXkpZ9vkA==:03Y2dHHsOOnbPdnyxZCA7D0QTN6xsC4VCzCI33QtPUk=', 'Demo Registrar', 'registrar@demo.example', 2, NULL, 'Active', 0
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.registrar', 'qV3CGebb0t2PzAXkpZ9vkA==:03Y2dHHsOOnbPdnyxZCA7D0QTN6xsC4VCzCI33QtPUk=', 'Demo', '', 'Registrar', 'registrar@demo.example', 2, NULL, 'Active', 0
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.registrar' OR Email = 'registrar@demo.example');
 
 SET @user_registrar = (SELECT UserId FROM Users WHERE Username = 'demo.registrar' LIMIT 1);
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.santos', 'FbGCqldnLCGle5JsDn29vQ==:wQKHRfFt7mFekXvth/ZAWZTHmDobTUcL3DnHKIMGPPA=', 'Maria Santos', 'santos@demo.example', 3, @dept_ccs, 'Active', 0
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.santos', 'FbGCqldnLCGle5JsDn29vQ==:wQKHRfFt7mFekXvth/ZAWZTHmDobTUcL3DnHKIMGPPA=', 'Maria', '', 'Santos', 'santos@demo.example', 3, @dept_ccs, 'Active', 0
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.santos' OR Email = 'santos@demo.example');
 
 SET @user_santos = (SELECT UserId FROM Users WHERE Username = 'demo.santos' LIMIT 1);
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.reyes', 'xTQrlrOgvFLL6pjL62KE7g==:FImcLYTS53PT+HS/6QdhtRa4l4klUL4bOf6gB9jfiz0=', 'Jose Reyes', 'reyes@demo.example', 3, @dept_ccs, 'Active', 0
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.reyes', 'xTQrlrOgvFLL6pjL62KE7g==:FImcLYTS53PT+HS/6QdhtRa4l4klUL4bOf6gB9jfiz0=', 'Jose', '', 'Reyes', 'reyes@demo.example', 3, @dept_ccs, 'Active', 0
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.reyes' OR Email = 'reyes@demo.example');
 
 SET @user_reyes = (SELECT UserId FROM Users WHERE Username = 'demo.reyes' LIMIT 1);
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.cruz', 'RI/zrUewdY1U2UjOX6aEGA==:qHp52549X2WSQwcieZbaHJDcXiof7Krfz9Sq0KH7SJc=', 'Ana Cruz', 'cruz@demo.example', 3, @dept_cba, 'Active', 0
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.cruz', 'RI/zrUewdY1U2UjOX6aEGA==:qHp52549X2WSQwcieZbaHJDcXiof7Krfz9Sq0KH7SJc=', 'Ana', '', 'Cruz', 'cruz@demo.example', 3, @dept_cba, 'Active', 0
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.cruz' OR Email = 'cruz@demo.example');
 
 SET @user_cruz = (SELECT UserId FROM Users WHERE Username = 'demo.cruz' LIMIT 1);
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.garcia', 'hmdXW1aklyZ+DIBhYNlERQ==:BF5QfNCilIg4wuLsizFHAwgowBqwQFPvmwS5tVfRK5Q=', 'Paolo Garcia', 'garcia@demo.example', 3, @dept_coe, 'Active', 0
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.garcia', 'hmdXW1aklyZ+DIBhYNlERQ==:BF5QfNCilIg4wuLsizFHAwgowBqwQFPvmwS5tVfRK5Q=', 'Paolo', '', 'Garcia', 'garcia@demo.example', 3, @dept_coe, 'Active', 0
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.garcia' OR Email = 'garcia@demo.example');
 
 SET @user_garcia = (SELECT UserId FROM Users WHERE Username = 'demo.garcia' LIMIT 1);
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.lim', 'LBXhtxy8pnlKUjF31ng/8Q==:uZSR5HjafXPl/nrv3IBYKDwOe5MLVYdHtJ3fWuem/TU=', 'Sofia Lim', 'lim@demo.example', 3, @dept_coe, 'Active', 0
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.lim', 'LBXhtxy8pnlKUjF31ng/8Q==:uZSR5HjafXPl/nrv3IBYKDwOe5MLVYdHtJ3fWuem/TU=', 'Sofia', '', 'Lim', 'lim@demo.example', 3, @dept_coe, 'Active', 0
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.lim' OR Email = 'lim@demo.example');
 
 SET @user_lim = (SELECT UserId FROM Users WHERE Username = 'demo.lim' LIMIT 1);
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.mendoza', 'rWeRB5FMEdgtb0kp0iaEXA==:9/Bn6ZZtLJMo+YVZ+H9FSn+fyf0t/D01EhiEE7m5bZ8=', 'Carlo Mendoza', 'mendoza@demo.example', 3, @dept_ccs, 'Active', 0
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.mendoza', 'rWeRB5FMEdgtb0kp0iaEXA==:9/Bn6ZZtLJMo+YVZ+H9FSn+fyf0t/D01EhiEE7m5bZ8=', 'Carlo', '', 'Mendoza', 'mendoza@demo.example', 3, @dept_ccs, 'Active', 0
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.mendoza' OR Email = 'mendoza@demo.example');
 
 SET @user_mendoza = (SELECT UserId FROM Users WHERE Username = 'demo.mendoza' LIMIT 1);
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.locked', 'oz9nDJKrqdlUmbq/Nfe41A==:TyWwuLhcoHXN3uQ4E/l1G4eT6WeM0a8HiHJX1Ob75Hg=', 'Demo Locked Faculty', 'locked@demo.example', 3, @dept_ccs, 'Locked', 5
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.locked', 'oz9nDJKrqdlUmbq/Nfe41A==:TyWwuLhcoHXN3uQ4E/l1G4eT6WeM0a8HiHJX1Ob75Hg=', 'Demo', 'Locked', 'Faculty', 'locked@demo.example', 3, @dept_ccs, 'Locked', 5
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.locked' OR Email = 'locked@demo.example');
 
 SET @user_locked = (SELECT UserId FROM Users WHERE Username = 'demo.locked' LIMIT 1);
 
-INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status, FailedAttempts)
-SELECT 'demo.inactive', '4SrwKLT+hKOpc2zoxNX5LA==:924dELIkwy7XUIyWhFTWmuQPN0rKFelIoJAKWKnXAdo=', 'Demo Inactive Faculty', 'inactive@demo.example', 3, @dept_cba, 'Inactive', 0
+INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status, FailedAttempts)
+SELECT 'demo.inactive', '4SrwKLT+hKOpc2zoxNX5LA==:924dELIkwy7XUIyWhFTWmuQPN0rKFelIoJAKWKnXAdo=', 'Demo', 'Inactive', 'Faculty', 'inactive@demo.example', 3, @dept_cba, 'Inactive', 0
 WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'demo.inactive' OR Email = 'inactive@demo.example');
 
 SET @user_inactive = (SELECT UserId FROM Users WHERE Username = 'demo.inactive' LIMIT 1);
@@ -711,7 +711,8 @@ COMMIT;
 -- Summary and demo logins (all passwords are Demo@123)
 
 
-SELECT Username, FullName, CASE RoleId WHEN 1 THEN 'Admin' WHEN 2 THEN 'Registrar' ELSE 'Faculty' END AS Role, Status
+SELECT Username, TRIM(CONCAT_WS(' ', first_name, NULLIF(middle_name, ''), last_name)) AS FullName,
+       CASE RoleId WHEN 1 THEN 'Admin' WHEN 2 THEN 'Registrar' ELSE 'Faculty' END AS Role, Status
 FROM Users WHERE Username LIKE 'demo.%' ORDER BY RoleId, Username;
 
 SELECT Status, COUNT(*) AS DemoSchedules FROM Schedules WHERE Section LIKE 'DEMO-%' AND AcademicTermId = @demo_term GROUP BY Status;

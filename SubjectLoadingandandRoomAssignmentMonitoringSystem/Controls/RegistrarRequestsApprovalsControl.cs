@@ -5,9 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
@@ -36,16 +34,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             InitializeQueueAppearance();
             Load += RegistrarRequestsApprovalsControl_Load;
             InitializeQueueLayoutEvents();
-            foreach (Control card in reportLayout.Controls)
-            {
-                foreach (Control child in card.Controls)
-                {
-                    var button = child as Button;
-                    if (button != null)
-                        button.Click += ExportButton_Click;
-                }
-            }
-
             ResizeContentCards();
         }
 
@@ -72,7 +60,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
             catch (Exception ex)
             {
-                MessageBox.Show("The requests and reports could not be loaded.\n\n" + ex.Message, "Requests & Approvals", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("The requests could not be loaded.\n\n" + ex.Message, "Requests & Approvals", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -156,194 +144,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
         }
 
-        private void ExportButton_Click(object sender, EventArgs e)
-        {
-            var button = sender as Button;
-            if (button == null)
-                return;
-            string report = Convert.ToString(button.Tag);
-            var menu = new ContextMenuStrip();
-            menu.Items.Add("Export as PDF", null, (s, args) => ExportReport(report, true));
-            menu.Items.Add("Export as CSV", null, (s, args) => ExportReport(report, false));
-            menu.Show(button, new Point(0, button.Height));
-        }
-
-        private void ExportReport(string title, bool pdf)
-        {
-            try
-            {
-                ReportData data = BuildReport(title);
-                string safeName = string.Concat(title.Where(character => !Path.GetInvalidFileNameChars().Contains(character))).Replace(' ', '_');
-                using (var dialog = new SaveFileDialog
-                {
-                    Filter = pdf ? "PDF document (*.pdf)|*.pdf" : "CSV file (*.csv)|*.csv",
-                    FileName = safeName + (pdf ? ".pdf" : ".csv")
-                }
-
-                )
-                {
-                    if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
-                        return;
-                    if (pdf)
-                    {
-                        var lines = new List<string>
-                        {
-                            title,
-                            "Generated " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
-                            ""
-                        };
-                        lines.Add(string.Join(" | ", data.Headers));
-                        lines.AddRange(data.Rows.Select(row => string.Join(" | ", row)));
-                        File.WriteAllBytes(dialog.FileName, CreatePdf(lines));
-                    }
-                    else
-                    {
-                        var csv = new StringBuilder();
-                        csv.AppendLine(string.Join(",", data.Headers.Select(EscapeCsv)));
-                        foreach (string[] row in data.Rows)
-                            csv.AppendLine(string.Join(",", row.Select(EscapeCsv)));
-                        File.WriteAllText(dialog.FileName, csv.ToString(), new UTF8Encoding(true));
-                    }
-                }
-
-                MessageBox.Show("Report exported successfully.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("The report could not be exported.\n\n" + ex.Message, "Reports", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private ReportData BuildReport(string title)
-        {
-            if (title == "Faculty Loading Report")
-            {
-                var data = new ReportData("Faculty", "Department", "Classes", "Assigned Units", "Maximum Units", "Load Status");
-                foreach (User member in faculty.OrderBy(item => item.FullName))
-                {
-                    List<Schedule> assigned = schedules.Where(item => item.FacultyId == member.UserId).ToList();
-                    int units = assigned.Sum(item => subjectsById.ContainsKey(item.SubjectId) ? subjectsById[item.SubjectId].Units : 0);
-                    int maximum = facultyLoadRepository.GetMaxUnits(member.UserId, defaultMaxUnits);
-                    data.Rows.Add(new[] { member.FullName, member.DepartmentName ?? "", assigned.Count.ToString(), units.ToString(), maximum.ToString(), units > maximum ? "Over Limit" : "Within Limit" });
-                }
-
-                return data;
-            }
-
-            if (title == "Room Utilization Report")
-            {
-                var data = new ReportData("Room", "Type", "Capacity", "Scheduled Classes", "Availability");
-                foreach (RoomRecord room in rooms.OrderBy(item => item.Name))
-                {
-                    int assigned = schedules.Count(item => string.Equals(item.Room, room.Name, StringComparison.OrdinalIgnoreCase));
-                    data.Rows.Add(new[] { room.Name, room.RoomType, room.Capacity.ToString(), assigned.ToString(), assigned == 0 ? "No scheduled classes" : "In use by scheduled classes" });
-                }
-
-                return data;
-            }
-
-            if (title == "Master Class Schedule")
-            {
-                var data = new ReportData("Subject", "Title", "Section", "Faculty", "Days", "Time", "Room", "Status");
-                foreach (Schedule item in schedules.OrderBy(item => item.Section).ThenBy(item => item.StartTime))
-                    data.Rows.Add(new[] { item.SubjectCode, item.SubjectTitle, item.Section, item.FacultyName, item.Days, item.TimeText, item.Room, item.StatusText });
-                return data;
-            }
-
-            var audit = new ReportData("Issue", "Class 1", "Class 2", "Overlapping Time", "Schedule Status");
-            for (int i = 0; i < schedules.Count; i++)
-            {
-                for (int j = i + 1; j < schedules.Count; j++)
-                {
-                    Schedule first = schedules[i];
-                    Schedule second = schedules[j];
-                    if (!first.Overlaps(second))
-                        continue;
-                    var issues = new List<string>();
-                    if (string.Equals(first.Room, second.Room, StringComparison.OrdinalIgnoreCase))
-                        issues.Add("Room collision");
-                    if (first.FacultyId == second.FacultyId)
-                        issues.Add("Faculty overlap");
-                    if (string.Equals(first.Section, second.Section, StringComparison.OrdinalIgnoreCase))
-                        issues.Add("Section overlap");
-                    if (issues.Count == 0)
-                        continue;
-                    audit.Rows.Add(new[] { string.Join("; ", issues), first.SubjectCode + " / " + first.Section + " / " + first.Room, second.SubjectCode + " / " + second.Section + " / " + second.Room, string.Join(", ", first.DayTokens().Intersect(second.DayTokens(), StringComparer.OrdinalIgnoreCase)) + " " + first.StartTime.ToString(@"hh\:mm") + "–" + first.EndTime.ToString(@"hh\:mm"), first.StatusText + " / " + second.StatusText });
-                }
-            }
-
-            if (audit.Rows.Count == 0)
-                audit.Rows.Add(new[] { "No overlaps found", "", "", "", "" });
-            return audit;
-        }
-
-        private static string EscapeCsv(string value)
-        {
-            string text = value ?? "";
-            return "\"" + text.Replace("\"", "\"\"") + "\"";
-        }
-
-        private static byte[] CreatePdf(List<string> lines)
-        {
-            const int linesPerPage = 48;
-            int pageCount = Math.Max(1, (int)Math.Ceiling(lines.Count / (double)linesPerPage));
-            int fontObject = 3;
-            int firstPageObject = 4;
-            var objects = new List<string>
-            {
-                "<< /Type /Catalog /Pages 2 0 R >>",
-                ""
-            };
-            objects.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
-            var pageReferences = new List<string>();
-            for (int page = 0; page < pageCount; page++)
-            {
-                int pageObject = firstPageObject + page * 2;
-                int streamObject = pageObject + 1;
-                pageReferences.Add(pageObject + " 0 R");
-                List<string> pageLines = lines.Skip(page * linesPerPage).Take(linesPerPage).ToList();
-                var content = new StringBuilder("BT /F1 10 Tf 40 760 Td ");
-                for (int line = 0; line < pageLines.Count; line++)
-                {
-                    if (line > 0)
-                        content.Append("0 -15 Td ");
-                    string value = pageLines[line] ?? "";
-                    if (value.Length > 100)
-                        value = value.Substring(0, 100);
-                    content.Append("(").Append(EscapePdf(value)).Append(") Tj ");
-                }
-
-                content.Append("ET");
-                string stream = content.ToString();
-                objects.Add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 " + fontObject + " 0 R >> >> /Contents " + streamObject + " 0 R >>");
-                objects.Add("<< /Length " + Encoding.ASCII.GetByteCount(stream) + ">>\nstream\n" + stream + "\nendstream");
-            }
-
-            objects[1] = "<< /Type /Pages /Kids [" + string.Join(" ", pageReferences) + "] /Count " + pageCount + " >>";
-            var pdf = new StringBuilder("%PDF-1.4\n");
-            var offsets = new List<int>
-            {
-                0
-            };
-            foreach (string item in objects)
-            {
-                offsets.Add(Encoding.ASCII.GetByteCount(pdf.ToString()));
-                pdf.Append(offsets.Count - 1).Append(" 0 obj\n").Append(item).Append("\nendobj\n");
-            }
-
-            int xref = Encoding.ASCII.GetByteCount(pdf.ToString());
-            pdf.Append("xref\n0 ").Append(offsets.Count).Append("\n0000000000 65535 f \n");
-            for (int i = 1; i < offsets.Count; i++)
-                pdf.Append(offsets[i].ToString("D10")).Append(" 00000 n \n");
-            pdf.Append("trailer\n<< /Size ").Append(offsets.Count).Append(" /Root 1 0 R >>\nstartxref\n").Append(xref).Append("\n%%EOF");
-            return Encoding.ASCII.GetBytes(pdf.ToString());
-        }
-
-        private static string EscapePdf(string value)
-        {
-            return new string ((value ?? "").Where(character => character >= 32 && character <= 126).ToArray()).Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
-        }
-
         private sealed class RequestRowData
         {
             public int FacultyId;
@@ -355,16 +155,5 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             public bool IsOverload;
         }
 
-        private sealed class ReportData
-        {
-            public string[] Headers { get; private set; }
-            public List<string[]> Rows { get; private set; }
-
-            public ReportData(params string[] headers)
-            {
-                Headers = headers;
-                Rows = new List<string[]>();
-            }
-        }
     }
 }

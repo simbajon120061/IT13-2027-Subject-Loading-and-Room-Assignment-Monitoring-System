@@ -1022,10 +1022,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                         adminPageTitle.Text = "Schedule & Conflict Monitoring";
                         break;
                     case "Requests & Approvals":
-                        adminPageTitle.Text = "Requests, Approvals & Reports";
+                        adminPageTitle.Text = "Requests & Approvals";
                         break;
                     case "Reports":
-                        adminPageTitle.Text = registrarShell ? "Registrar Reports & Export" : "Reports & Analytics";
+                        adminPageTitle.Text = registrarShell ? "Reports" : "Reports & Analytics";
                         break;
                     case "User Management":
                         adminPageTitle.Text = "Admin Dashboard & User Management";
