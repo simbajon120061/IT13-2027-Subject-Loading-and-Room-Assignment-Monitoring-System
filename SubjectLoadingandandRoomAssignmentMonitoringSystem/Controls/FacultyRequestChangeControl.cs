@@ -80,7 +80,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             ClassChoice choice = cboClass.SelectedItem as ClassChoice;
             if (choice == null)
                 return;
-            cboPreferredDay.Text = choice.Schedule.Days;
+            cboPreferredDay.SelectedDays = choice.Schedule.Days;
             dtpStartTime.Value = DateTime.Today.Add(choice.Schedule.StartTime);
             dtpEndTime.Value = DateTime.Today.Add(choice.Schedule.EndTime);
             RoomRecord room = cboPreferredRoom.Items.Cast<RoomRecord>().FirstOrDefault(candidate => string.Equals(candidate.Name, choice.Schedule.Room, StringComparison.OrdinalIgnoreCase));
@@ -124,7 +124,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 string type = Convert.ToString(cboChangeType.SelectedItem);
                 bool changesTime = type == "Time/day change" || type == "Room and time/day change";
                 bool changesRoom = type == "Room change" || type == "Room and time/day change";
-                string days = changesTime ? cboPreferredDay.Text.Trim() : current.Days;
+                string days = changesTime ? cboPreferredDay.SelectedDays : current.Days;
+                if (changesTime && string.IsNullOrWhiteSpace(days))
+                    throw new InvalidOperationException("Select at least one proposed day.");
                 TimeSpan start = changesTime ? dtpStartTime.Value.TimeOfDay : current.StartTime;
                 TimeSpan end = changesTime ? dtpEndTime.Value.TimeOfDay : current.EndTime;
                 RoomRecord room = changesRoom ? cboPreferredRoom.SelectedItem as RoomRecord : null;
@@ -279,6 +281,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             {
                 this.request = request;
             }
+        }
+
+        private void cboPreferredDay_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

@@ -35,10 +35,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
-            this.label4 = new System.Windows.Forms.Label();
             this.lblEmailIcon = new System.Windows.Forms.Label();
-            this.lblPasswordIcon = new System.Windows.Forms.Label();
             this.txtUsername = new System.Windows.Forms.TextBox();
+            this.label4 = new System.Windows.Forms.Label();
+            this.lblPasswordIcon = new System.Windows.Forms.Label();
             this.txtPassword = new System.Windows.Forms.TextBox();
             this.cbShowHide = new System.Windows.Forms.CheckBox();
             this.lblForgotPassword = new System.Windows.Forms.Label();
@@ -50,8 +50,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             this.loginPanel.SuspendLayout();
             this.card.SuspendLayout();
             this.SuspendLayout();
+            // 
             // brandPanel
-            this.brandPanel.BackColor = System.Drawing.Color.FromArgb(0, 75, 69);
+            // 
+            this.brandPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(75)))), ((int)(((byte)(69)))));
             this.brandPanel.Controls.Add(this.brandMark);
             this.brandPanel.Controls.Add(this.lblAppName);
             this.brandPanel.Controls.Add(this.lblAppTagline);
@@ -65,35 +67,43 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             this.brandPanel.Size = new System.Drawing.Size(390, 560);
             this.brandPanel.TabIndex = 0;
             this.brandPanel.Paint += new System.Windows.Forms.PaintEventHandler(this.brandPanel_Paint);
+            // 
             // brandMark
-            this.brandMark.BackColor = System.Drawing.Color.FromArgb(207, 231, 225);
+            // 
+            this.brandMark.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(207)))), ((int)(((byte)(231)))), ((int)(((byte)(225)))));
             this.brandMark.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
-            this.brandMark.ForeColor = System.Drawing.Color.FromArgb(0, 75, 69);
+            this.brandMark.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(75)))), ((int)(((byte)(69)))));
             this.brandMark.Location = new System.Drawing.Point(42, 46);
             this.brandMark.Name = "brandMark";
             this.brandMark.Size = new System.Drawing.Size(52, 52);
             this.brandMark.TabIndex = 0;
             this.brandMark.Text = "AP";
             this.brandMark.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
             // lblAppName
+            // 
             this.lblAppName.AutoSize = true;
             this.lblAppName.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
             this.lblAppName.ForeColor = System.Drawing.Color.White;
             this.lblAppName.Location = new System.Drawing.Point(108, 49);
             this.lblAppName.Name = "lblAppName";
-            this.lblAppName.Size = new System.Drawing.Size(160, 28);
+            this.lblAppName.Size = new System.Drawing.Size(198, 35);
             this.lblAppName.TabIndex = 1;
             this.lblAppName.Text = "Academic Pulse";
+            // 
             // lblAppTagline
+            // 
             this.lblAppTagline.AutoSize = true;
             this.lblAppTagline.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblAppTagline.ForeColor = System.Drawing.Color.FromArgb(182, 220, 212);
+            this.lblAppTagline.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(182)))), ((int)(((byte)(220)))), ((int)(((byte)(212)))));
             this.lblAppTagline.Location = new System.Drawing.Point(110, 78);
             this.lblAppTagline.Name = "lblAppTagline";
-            this.lblAppTagline.Size = new System.Drawing.Size(184, 15);
+            this.lblAppTagline.Size = new System.Drawing.Size(224, 20);
             this.lblAppTagline.TabIndex = 2;
             this.lblAppTagline.Text = "Academic scheduling workspace";
+            // 
             // lblBrandHeading
+            // 
             this.lblBrandHeading.Font = new System.Drawing.Font("Segoe UI", 25F, System.Drawing.FontStyle.Bold);
             this.lblBrandHeading.ForeColor = System.Drawing.Color.White;
             this.lblBrandHeading.Location = new System.Drawing.Point(42, 177);
@@ -101,40 +111,51 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             this.lblBrandHeading.Size = new System.Drawing.Size(300, 108);
             this.lblBrandHeading.TabIndex = 3;
             this.lblBrandHeading.Text = "A clearer way to plan every class.";
+            // 
             // lblBrandBody
+            // 
             this.lblBrandBody.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.lblBrandBody.ForeColor = System.Drawing.Color.FromArgb(207, 231, 225);
+            this.lblBrandBody.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(207)))), ((int)(((byte)(231)))), ((int)(((byte)(225)))));
             this.lblBrandBody.Location = new System.Drawing.Point(44, 300);
             this.lblBrandBody.Name = "lblBrandBody";
             this.lblBrandBody.Size = new System.Drawing.Size(286, 50);
             this.lblBrandBody.TabIndex = 4;
             this.lblBrandBody.Text = "Coordinate subject loading, room assignments, and schedule updates in one place.";
+            // 
             // lblBrandFeatures
+            // 
             this.lblBrandFeatures.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblBrandFeatures.ForeColor = System.Drawing.Color.White;
             this.lblBrandFeatures.Location = new System.Drawing.Point(45, 382);
             this.lblBrandFeatures.Name = "lblBrandFeatures";
             this.lblBrandFeatures.Size = new System.Drawing.Size(285, 80);
             this.lblBrandFeatures.TabIndex = 5;
-            this.lblBrandFeatures.Text = "✓  Teaching load visibility\r\n\r\n✓  Room and schedule coordination\r\n\r\n✓  Request updates in one workspace";
+            this.lblBrandFeatures.Text = "✓  Teaching load visibility\r\n\r\n✓  Room and schedule coordination\r\n\r\n✓  Request up" +
+    "dates in one workspace";
+            // 
             // lblBrandFooter
+            // 
             this.lblBrandFooter.AutoSize = true;
             this.lblBrandFooter.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.lblBrandFooter.ForeColor = System.Drawing.Color.FromArgb(158, 204, 195);
+            this.lblBrandFooter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(158)))), ((int)(((byte)(204)))), ((int)(((byte)(195)))));
             this.lblBrandFooter.Location = new System.Drawing.Point(44, 517);
             this.lblBrandFooter.Name = "lblBrandFooter";
-            this.lblBrandFooter.Size = new System.Drawing.Size(174, 13);
+            this.lblBrandFooter.Size = new System.Drawing.Size(216, 19);
             this.lblBrandFooter.TabIndex = 6;
             this.lblBrandFooter.Text = "SECURE ACADEMIC OPERATIONS";
+            // 
             // loginPanel
-            this.loginPanel.BackColor = System.Drawing.Color.FromArgb(244, 248, 247);
+            // 
+            this.loginPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(248)))), ((int)(((byte)(247)))));
             this.loginPanel.Controls.Add(this.card);
             this.loginPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.loginPanel.Location = new System.Drawing.Point(390, 0);
             this.loginPanel.Name = "loginPanel";
             this.loginPanel.Size = new System.Drawing.Size(510, 560);
             this.loginPanel.TabIndex = 1;
+            // 
             // card
+            // 
             this.card.BackColor = System.Drawing.Color.White;
             this.card.Controls.Add(this.lblEyebrow);
             this.card.Controls.Add(this.lblTitle);
@@ -157,121 +178,147 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             this.card.TabIndex = 0;
             this.card.Paint += new System.Windows.Forms.PaintEventHandler(this.card_Paint);
             this.card.Resize += new System.EventHandler(this.card_Resize);
+            // 
             // lblEyebrow
+            // 
             this.lblEyebrow.AutoSize = true;
             this.lblEyebrow.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.lblEyebrow.ForeColor = System.Drawing.Color.FromArgb(0, 112, 101);
+            this.lblEyebrow.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(112)))), ((int)(((byte)(101)))));
             this.lblEyebrow.Location = new System.Drawing.Point(38, 39);
             this.lblEyebrow.Name = "lblEyebrow";
-            this.lblEyebrow.Size = new System.Drawing.Size(100, 13);
+            this.lblEyebrow.Size = new System.Drawing.Size(118, 19);
             this.lblEyebrow.TabIndex = 0;
             this.lblEyebrow.Text = "WELCOME BACK";
+            // 
             // lblTitle
+            // 
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(28, 43, 42);
+            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(43)))), ((int)(((byte)(42)))));
             this.lblTitle.Location = new System.Drawing.Point(37, 60);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(320, 40);
             this.lblTitle.TabIndex = 1;
             this.lblTitle.Text = "Sign in";
+            // 
             // lblSubtitle
+            // 
             this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(94, 108, 105);
+            this.lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(108)))), ((int)(((byte)(105)))));
             this.lblSubtitle.Location = new System.Drawing.Point(40, 104);
             this.lblSubtitle.Name = "lblSubtitle";
             this.lblSubtitle.Size = new System.Drawing.Size(322, 36);
             this.lblSubtitle.TabIndex = 2;
             this.lblSubtitle.Text = "Use your institutional account to access your workspace.";
+            // 
             // label3
+            // 
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.label3.ForeColor = System.Drawing.Color.FromArgb(43, 57, 56);
+            this.label3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(57)))), ((int)(((byte)(56)))));
             this.label3.Location = new System.Drawing.Point(40, 157);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(64, 15);
+            this.label3.Size = new System.Drawing.Size(91, 20);
             this.label3.TabIndex = 3;
             this.label3.Text = "USERNAME";
+            // 
             // lblEmailIcon
+            // 
             this.lblEmailIcon.Font = new System.Drawing.Font("Segoe UI Symbol", 10F);
-            this.lblEmailIcon.ForeColor = System.Drawing.Color.FromArgb(0, 100, 91);
-            this.lblEmailIcon.Location = new System.Drawing.Point(52, 182);
+            this.lblEmailIcon.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(100)))), ((int)(((byte)(91)))));
+            this.lblEmailIcon.Location = new System.Drawing.Point(21, 180);
             this.lblEmailIcon.Name = "lblEmailIcon";
             this.lblEmailIcon.Size = new System.Drawing.Size(22, 30);
             this.lblEmailIcon.TabIndex = 4;
             this.lblEmailIcon.Text = "✉";
             this.lblEmailIcon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
             // txtUsername
-            this.txtUsername.BackColor = System.Drawing.Color.FromArgb(250, 252, 251);
+            // 
+            this.txtUsername.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(252)))), ((int)(((byte)(251)))));
             this.txtUsername.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtUsername.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtUsername.ForeColor = System.Drawing.Color.FromArgb(32, 49, 47);
+            this.txtUsername.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(49)))), ((int)(((byte)(47)))));
             this.txtUsername.Location = new System.Drawing.Point(43, 181);
             this.txtUsername.Name = "txtUsername";
-            this.txtUsername.Size = new System.Drawing.Size(316, 25);
+            this.txtUsername.Size = new System.Drawing.Size(316, 30);
             this.txtUsername.TabIndex = 0;
             this.txtUsername.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            // 
             // label4
+            // 
             this.label4.AutoSize = true;
             this.label4.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.label4.ForeColor = System.Drawing.Color.FromArgb(43, 57, 56);
+            this.label4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(57)))), ((int)(((byte)(56)))));
             this.label4.Location = new System.Drawing.Point(40, 232);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(66, 15);
+            this.label4.Size = new System.Drawing.Size(91, 20);
             this.label4.TabIndex = 6;
             this.label4.Text = "PASSWORD";
+            // 
             // lblPasswordIcon
+            // 
             this.lblPasswordIcon.Font = new System.Drawing.Font("Segoe UI Symbol", 10F);
-            this.lblPasswordIcon.ForeColor = System.Drawing.Color.FromArgb(0, 100, 91);
-            this.lblPasswordIcon.Location = new System.Drawing.Point(52, 257);
+            this.lblPasswordIcon.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(100)))), ((int)(((byte)(91)))));
+            this.lblPasswordIcon.Location = new System.Drawing.Point(18, 256);
             this.lblPasswordIcon.Name = "lblPasswordIcon";
             this.lblPasswordIcon.Size = new System.Drawing.Size(22, 30);
             this.lblPasswordIcon.TabIndex = 7;
             this.lblPasswordIcon.Text = "♢";
             this.lblPasswordIcon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
             // txtPassword
-            this.txtPassword.BackColor = System.Drawing.Color.FromArgb(250, 252, 251);
+            // 
+            this.txtPassword.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(252)))), ((int)(((byte)(251)))));
             this.txtPassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtPassword.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.txtPassword.ForeColor = System.Drawing.Color.FromArgb(32, 49, 47);
+            this.txtPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(49)))), ((int)(((byte)(47)))));
             this.txtPassword.Location = new System.Drawing.Point(43, 256);
             this.txtPassword.Name = "txtPassword";
-            this.txtPassword.Size = new System.Drawing.Size(316, 25);
+            this.txtPassword.Size = new System.Drawing.Size(316, 30);
             this.txtPassword.TabIndex = 1;
             this.txtPassword.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             this.txtPassword.UseSystemPasswordChar = true;
+            // 
             // cbShowHide
+            // 
             this.cbShowHide.AutoSize = true;
             this.cbShowHide.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.cbShowHide.ForeColor = System.Drawing.Color.FromArgb(76, 92, 88);
+            this.cbShowHide.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(76)))), ((int)(((byte)(92)))), ((int)(((byte)(88)))));
             this.cbShowHide.Location = new System.Drawing.Point(41, 300);
             this.cbShowHide.Name = "cbShowHide";
-            this.cbShowHide.Size = new System.Drawing.Size(109, 19);
+            this.cbShowHide.Size = new System.Drawing.Size(134, 24);
             this.cbShowHide.TabIndex = 2;
             this.cbShowHide.Text = "Show password";
             this.cbShowHide.CheckedChanged += new System.EventHandler(this.cbShowHide_CheckedChanged);
+            // 
             // lblForgotPassword
+            // 
             this.lblForgotPassword.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.lblForgotPassword.ForeColor = System.Drawing.Color.FromArgb(85, 101, 97);
+            this.lblForgotPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(85)))), ((int)(((byte)(101)))), ((int)(((byte)(97)))));
             this.lblForgotPassword.Location = new System.Drawing.Point(173, 299);
             this.lblForgotPassword.Name = "lblForgotPassword";
             this.lblForgotPassword.Size = new System.Drawing.Size(186, 20);
             this.lblForgotPassword.TabIndex = 10;
             this.lblForgotPassword.Text = "Password help? Contact the registrar";
             this.lblForgotPassword.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
             // lblError
+            // 
             this.lblError.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.lblError.ForeColor = System.Drawing.Color.FromArgb(174, 44, 42);
+            this.lblError.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(174)))), ((int)(((byte)(44)))), ((int)(((byte)(42)))));
             this.lblError.Location = new System.Drawing.Point(42, 329);
             this.lblError.Name = "lblError";
             this.lblError.Size = new System.Drawing.Size(316, 23);
             this.lblError.TabIndex = 11;
             this.lblError.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
             // btnLogin
-            this.btnLogin.BackColor = System.Drawing.Color.FromArgb(0, 88, 80);
+            // 
+            this.btnLogin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(88)))), ((int)(((byte)(80)))));
             this.btnLogin.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnLogin.FlatAppearance.BorderSize = 0;
-            this.btnLogin.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(0, 65, 59);
-            this.btnLogin.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(0, 107, 97);
+            this.btnLogin.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(65)))), ((int)(((byte)(59)))));
+            this.btnLogin.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(107)))), ((int)(((byte)(97)))));
             this.btnLogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLogin.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnLogin.ForeColor = System.Drawing.Color.White;
@@ -282,28 +329,34 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             this.btnLogin.Text = "Sign in to Academic Pulse  →";
             this.btnLogin.UseVisualStyleBackColor = false;
             this.btnLogin.Click += new System.EventHandler(this.btnLogin_Click);
+            // 
             // lblFooter
+            // 
             this.lblFooter.Font = new System.Drawing.Font("Segoe UI", 7.5F);
-            this.lblFooter.ForeColor = System.Drawing.Color.FromArgb(100, 113, 110);
+            this.lblFooter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(113)))), ((int)(((byte)(110)))));
             this.lblFooter.Location = new System.Drawing.Point(42, 423);
             this.lblFooter.Name = "lblFooter";
             this.lblFooter.Size = new System.Drawing.Size(220, 21);
             this.lblFooter.TabIndex = 13;
             this.lblFooter.Text = "Authorized users only";
             this.lblFooter.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
             // lblVersion
+            // 
             this.lblVersion.Font = new System.Drawing.Font("Segoe UI", 7.5F);
-            this.lblVersion.ForeColor = System.Drawing.Color.FromArgb(100, 113, 110);
+            this.lblVersion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(113)))), ((int)(((byte)(110)))));
             this.lblVersion.Location = new System.Drawing.Point(273, 423);
             this.lblVersion.Name = "lblVersion";
             this.lblVersion.Size = new System.Drawing.Size(86, 21);
             this.lblVersion.TabIndex = 14;
             this.lblVersion.Text = "v2.4.8";
             this.lblVersion.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
             // LoginForm
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 19F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(244, 248, 247);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(248)))), ((int)(((byte)(247)))));
             this.ClientSize = new System.Drawing.Size(900, 560);
             this.Controls.Add(this.loginPanel);
             this.Controls.Add(this.brandPanel);
@@ -320,6 +373,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             this.card.ResumeLayout(false);
             this.card.PerformLayout();
             this.ResumeLayout(false);
+
         }
 
 #endregion

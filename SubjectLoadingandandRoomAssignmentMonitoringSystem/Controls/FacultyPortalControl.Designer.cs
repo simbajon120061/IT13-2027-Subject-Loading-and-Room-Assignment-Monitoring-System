@@ -20,7 +20,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private TabPage tabChangeRequest, tabOverloadRequest, tabNotifications, tabProfile;
         private DataGridView gridDashboardLoad, gridTeachingLoad, gridSchedule, gridAvailability, gridChangeHistory, gridOverloadHistory;
         private FlowLayoutPanel roomCards, notificationCards;
-        private ComboBox cboRequestSchedule, cboRequestType, cboRequestRoom, cboRequestDay;
+        private ComboBox cboRequestSchedule, cboRequestType, cboRequestRoom;
+        private DayPickerControl cboRequestDay;
         private ComboBox cboOverloadOffering, cboAvailabilityDay, cboAvailabilityType;
         private DateTimePicker timeRequestStart, timeRequestEnd;
         private TextBox txtRequestReason, txtOverloadReason, txtProfileEmail, txtProfilePhone, txtConsultationHours;
@@ -775,7 +776,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             {
                 Name = "availabilityFilterLayout",
                 Dock = DockStyle.Fill,
-                ColumnCount = 3,
+                ColumnCount = 1,
                 RowCount = 1,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty,
@@ -884,13 +885,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 41F));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 20F));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 59F));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 520F));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 596F));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             var form = new RoundedPanel
             {
                 Name = "submitRequestCard",
                 Dock = DockStyle.Top,
-                Height = 520,
+                Height = 596,
                 Margin = Padding.Empty,
                 Padding = new Padding(18),
                 BackColor = Color.White,
@@ -901,7 +902,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 4,
+                RowCount = 5,
                 BackColor = Color.White,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
@@ -955,20 +956,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 },
                 SelectedIndex = 0
             };
-            cboRequestDay = new ComboBox
+            cboRequestDay = new DayPickerControl
             {
-                Name = "cboRequestDay",
-                Items =
-                {
-                    "Mon/Wed",
-                    "Tue/Thu",
-                    "Monday",
-                    "Tuesday",
-                    "Wednesday",
-                    "Thursday",
-                    "Friday"
-                },
-                SelectedIndex = 0
+                Name = "cboRequestDay"
             };
             cboRequestRoom = new ComboBox
             {
@@ -1022,7 +1012,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 8F));
             fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 66F));
             fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 8F));
-            fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 76F));
+            fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 152F));
             fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 8F));
             fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 108F));
             fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 8F));
@@ -1041,13 +1031,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 Name = "preferredSlotLayout",
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 5,
                 BackColor = Color.White,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
             preferenceLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             preferenceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            preferenceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 16F));
+            preferenceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
             preferenceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 16F));
             preferenceLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
             var preferenceTitle = TextLabel("Preferred Time / Room", 8.5F, true);
@@ -1056,23 +1048,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             var preferenceLabels = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                ColumnCount = 4,
+                ColumnCount = 1,
                 RowCount = 1,
                 BackColor = Color.White,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
-            preferenceLabels.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
-            preferenceLabels.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 23F));
-            preferenceLabels.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 23F));
-            preferenceLabels.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 21F));
-            string[] preferenceCaptions =
-            {
-                "Days",
-                "Start",
-                "End",
-                "Room"
-            };
+            preferenceLabels.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            string[] preferenceCaptions = { "Days" };
             for (int i = 0; i < preferenceCaptions.Length; i++)
             {
                 var caption = TextLabel(preferenceCaptions[i], 7.5F, true);
@@ -1084,19 +1067,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             var preferenceInputs = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                ColumnCount = 4,
+                ColumnCount = 3,
                 RowCount = 1,
                 BackColor = Color.White,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
             preferenceInputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
-            preferenceInputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 23F));
-            preferenceInputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 23F));
-            preferenceInputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 21F));
+            preferenceInputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
+            preferenceInputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
             foreach (Control input in new Control[]
             {
-                cboRequestDay,
                 timeRequestStart,
                 timeRequestEnd,
                 cboRequestRoom
@@ -1114,13 +1095,27 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 }
             }
 
-            preferenceInputs.Controls.Add(cboRequestDay, 0, 0);
-            preferenceInputs.Controls.Add(timeRequestStart, 1, 0);
-            preferenceInputs.Controls.Add(timeRequestEnd, 2, 0);
-            preferenceInputs.Controls.Add(cboRequestRoom, 3, 0);
+            cboRequestDay.Dock = DockStyle.Fill;
+            cboRequestDay.Margin = Padding.Empty;
+            var timeLabels = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Color.White, Margin = Padding.Empty, Padding = Padding.Empty };
+            timeLabels.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
+            timeLabels.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
+            timeLabels.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
+            foreach (string captionText in new[] { "Start", "End", "Room" })
+            {
+                var caption = TextLabel(captionText, 7.5F, true);
+                caption.Dock = DockStyle.Fill;
+                caption.ForeColor = Color.FromArgb(83, 98, 95);
+                timeLabels.Controls.Add(caption);
+            }
+            preferenceInputs.Controls.Add(timeRequestStart, 0, 0);
+            preferenceInputs.Controls.Add(timeRequestEnd, 1, 0);
+            preferenceInputs.Controls.Add(cboRequestRoom, 2, 0);
             preferenceLayout.Controls.Add(preferenceTitle, 0, 0);
             preferenceLayout.Controls.Add(preferenceLabels, 0, 1);
-            preferenceLayout.Controls.Add(preferenceInputs, 0, 2);
+            preferenceLayout.Controls.Add(cboRequestDay, 0, 2);
+            preferenceLayout.Controls.Add(timeLabels, 0, 3);
+            preferenceLayout.Controls.Add(preferenceInputs, 0, 4);
             btnRequestSubmit = ActionButton("Submit Request to Registrar");
             btnRequestSubmit.Height = 38;
             btnRequestSubmit.Margin = Padding.Empty;

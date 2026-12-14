@@ -387,7 +387,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             cboRequestType.DropDownStyle = ComboBoxStyle.DropDownList;
             cboRequestSchedule.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboRequestDay.DropDownStyle = ComboBoxStyle.DropDownList;
             cboRequestRoom.DropDownStyle = ComboBoxStyle.DropDownList;
             cboOverloadOffering.DropDownStyle = ComboBoxStyle.DropDownList;
             cboRequestSchedule.Items.Clear();
@@ -401,23 +400,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 cboRequestRoom.Items.Add(room.Name);
             if (cboRequestRoom.Items.Count > 0)
                 cboRequestRoom.SelectedIndex = 0;
-            cboRequestDay.Items.Clear();
-            foreach (string days in facultySchedules.Select(item => item.Days).Where(item => !string.IsNullOrWhiteSpace(item)).Distinct(StringComparer.OrdinalIgnoreCase))
-                cboRequestDay.Items.Add(days);
-            foreach (string days in new[]
-            {
-                "Mon/Wed",
-                "Tue/Thu",
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday"
-            }
-
-            )
-                if (!cboRequestDay.Items.Cast<object>().Any(item => string.Equals(Convert.ToString(item), days, StringComparison.OrdinalIgnoreCase)))
-                    cboRequestDay.Items.Add(days);
             cboOverloadOffering.Items.Clear();
             foreach (Subject subject in subjects.Where(item => item.ActiveThisTerm || string.Equals(item.Status, "Active", StringComparison.OrdinalIgnoreCase)))
                 cboOverloadOffering.Items.Add(new OfferingChoice(subject));
@@ -438,9 +420,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             Schedule schedule = choice.Schedule;
             lblRequestSelectedClass.Text = schedule.SubjectCode + " · " + schedule.Section;
-            int dayIndex = cboRequestDay.Items.IndexOf(schedule.Days);
-            if (dayIndex >= 0)
-                cboRequestDay.SelectedIndex = dayIndex;
+            cboRequestDay.SelectedDays = schedule.Days;
             timeRequestStart.Value = DateTime.Today.Add(schedule.StartTime);
             timeRequestEnd.Value = DateTime.Today.Add(schedule.EndTime);
             int roomIndex = cboRequestRoom.Items.IndexOf(schedule.Room);
@@ -742,7 +722,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 if (timeRequestEnd.Value.TimeOfDay <= timeRequestStart.Value.TimeOfDay)
                     throw new InvalidOperationException("The end time must be later than the start time.");
                 string type = Convert.ToString(cboRequestType.SelectedItem) == "Room Swap" ? "Room change" : "Time/day change";
-                new ScheduleChangeRequestRepository(DbConnectionFactory.Default).Create(new ScheduleChangeRequest { ScheduleId = choice.Schedule.ScheduleId, FacultyId = faculty.UserId, ChangeType = type, ProposedDays = cboRequestDay.Text.Trim(), ProposedStartTime = timeRequestStart.Value.TimeOfDay, ProposedEndTime = timeRequestEnd.Value.TimeOfDay, ProposedRoom = Convert.ToString(cboRequestRoom.SelectedItem), Reason = txtRequestReason.Text.Trim() });
+                if (type != "Room change" && string.IsNullOrWhiteSpace(cboRequestDay.SelectedDays))
+                    throw new InvalidOperationException("Select at least one proposed day.");
+                new ScheduleChangeRequestRepository(DbConnectionFactory.Default).Create(new ScheduleChangeRequest { ScheduleId = choice.Schedule.ScheduleId, FacultyId = faculty.UserId, ChangeType = type, ProposedDays = type == "Room change" ? choice.Schedule.Days : cboRequestDay.SelectedDays, ProposedStartTime = timeRequestStart.Value.TimeOfDay, ProposedEndTime = timeRequestEnd.Value.TimeOfDay, ProposedRoom = Convert.ToString(cboRequestRoom.SelectedItem), Reason = txtRequestReason.Text.Trim() });
                 MessageBox.Show("Your request was submitted for Registrar review.", "Schedule Change Request", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadRequestRefresh();
             }

@@ -975,7 +975,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private partial class ScheduleAssignmentDialog
         {
-            private readonly TextBox days = new TextBox();
+            private readonly DayPickerControl days = new DayPickerControl();
             private readonly DateTimePicker start = CreateTimePicker();
             private readonly DateTimePicker end = CreateTimePicker();
             private readonly ComboBox room = new ComboBox();
@@ -998,9 +998,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 MinimizeBox = false;
                 ClientSize = new Size(420, 250);
                 Controls.Add(new Label { Text = schedule.SubjectCode + " · " + schedule.Section, Location = new Point(18, 15), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) });
-                AddRow("Days (Mon,Wed)", days, 50);
-                AddRow("Start time", start, 86);
-                AddRow("End time", end, 122);
+                Controls.Add(new Label { Text = "Days", Location = new Point(18, 66), AutoSize = true });
+                days.Location = new Point(150, 52);
+                days.Size = new Size(254, 60);
+                Controls.Add(days);
+                AddRow("Start time", start, 122);
+                AddRow("End time", end, 158);
+                ClientSize = new Size(420, 280);
                 room.DropDownStyle = ComboBoxStyle.DropDownList;
                 room.DisplayMember = "DisplayName";
             }
@@ -1010,7 +1014,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 var save = new Button
                 {
                     Text = "Save Changes",
-                    Location = new Point(212, 206),
+                    Location = new Point(212, 228),
                     Size = new Size(96, 30)
                 };
                 save.Click += Save_Click;
@@ -1018,7 +1022,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     Text = "Cancel",
                     DialogResult = DialogResult.Cancel,
-                    Location = new Point(316, 206),
+                    Location = new Point(316, 228),
                     Size = new Size(88, 30)
                 };
                 Controls.Add(save);

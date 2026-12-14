@@ -506,7 +506,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             {
                 get
                 {
-                    return days.Text.Trim();
+                    return days.SelectedDays;
                 }
             }
 
@@ -539,8 +539,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             {
                 InitializeAssignmentAppearance(schedule);
                 room.DataSource = new RoomRepository(DbConnectionFactory.Default).GetAll().Where(item => item.IsActive).ToList();
-                AddRow("Room", room, 158);
-                days.Text = schedule.Days;
+                AddRow("Room", room, 194);
+                days.SelectedDays = schedule.Days;
                 start.Value = DateTime.Today.Add(schedule.StartTime);
                 end.Value = DateTime.Today.Add(schedule.EndTime);
                 RoomRecord selectedRoom = ((List<RoomRecord>)room.DataSource).FirstOrDefault(item => string.Equals(item.Name, schedule.Room, StringComparison.OrdinalIgnoreCase));
@@ -560,6 +560,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             private void Save_Click(object sender, EventArgs e)
             {
+                if (string.IsNullOrWhiteSpace(Days))
+                {
+                    MessageBox.Show("Select at least one class day.", "Edit Schedule", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
                 if (string.IsNullOrWhiteSpace(Days) || room.SelectedItem == null || EndTime <= StartTime)
                 {
                     MessageBox.Show("Enter class days, a valid time range, and a room.", "Edit Schedule", MessageBoxButtons.OK, MessageBoxIcon.Warning);

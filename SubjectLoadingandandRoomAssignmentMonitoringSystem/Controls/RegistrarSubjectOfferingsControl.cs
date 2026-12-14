@@ -2,6 +2,8 @@ using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -13,6 +15,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private readonly SubjectOfferingRepository repository = new SubjectOfferingRepository(DbConnectionFactory.Default);
         private List<SubjectOffering> offerings = new List<SubjectOffering>();
         private List<AcademicProgram> programs = new List<AcademicProgram>();
+        private int hoveredActionRow = -1;
         public RegistrarSubjectOfferingsControl()
         {
             InitializeComponent();
@@ -21,6 +24,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             programFilter.SelectedIndexChanged += (sender, args) => BindOfferings();
             yearFilter.SelectedIndexChanged += (sender, args) => BindOfferings();
             grid.CellContentClick += Grid_CellContentClick;
+            grid.CellPainting += Grid_CellPainting;
+            grid.CellMouseEnter += Grid_CellMouseEnter;
+            grid.CellMouseLeave += Grid_CellMouseLeave;
             Load += (sender, args) => LoadData();
         }
 
@@ -73,6 +79,66 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             if (e.RowIndex < 0 || e.ColumnIndex < 0 || grid.Columns[e.ColumnIndex].Name != "colAction")
                 return;
             EditOffering(grid.Rows[e.RowIndex].Tag as SubjectOffering);
+        }
+
+        private void Grid_CellMouseEnter(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || grid.Columns[e.ColumnIndex].Name != "colAction")
+                return;
+            hoveredActionRow = e.RowIndex;
+            grid.InvalidateCell(e.ColumnIndex, e.RowIndex);
+        }
+
+        private void Grid_CellMouseLeave(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || grid.Columns[e.ColumnIndex].Name != "colAction")
+                return;
+            hoveredActionRow = -1;
+            grid.InvalidateCell(e.ColumnIndex, e.RowIndex);
+        }
+
+        private void Grid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || grid.Columns[e.ColumnIndex].Name != "colAction")
+                return;
+
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
+            Rectangle buttonBounds = Rectangle.Inflate(e.CellBounds, -8, -8);
+            if (buttonBounds.Width <= 0 || buttonBounds.Height <= 0)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            bool hovered = e.RowIndex == hoveredActionRow;
+            Color fill = hovered ? Color.FromArgb(222, 239, 234) : Color.FromArgb(242, 248, 246);
+            Color border = hovered ? Color.FromArgb(119, 163, 153) : Color.FromArgb(190, 212, 205);
+            using (GraphicsPath path = CreateRoundedPath(buttonBounds, 7))
+            using (SolidBrush brush = new SolidBrush(fill))
+            using (Pen pen = new Pen(border, 1F))
+            {
+                SmoothingMode previousSmoothingMode = e.Graphics.SmoothingMode;
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.FillPath(brush, path);
+                e.Graphics.DrawPath(pen, path);
+                e.Graphics.SmoothingMode = previousSmoothingMode;
+            }
+
+            TextRenderer.DrawText(e.Graphics, Convert.ToString(e.FormattedValue), e.CellStyle.Font ?? grid.Font,
+                buttonBounds, Color.FromArgb(0, 75, 69), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            e.Handled = true;
+        }
+
+        private static GraphicsPath CreateRoundedPath(Rectangle bounds, int radius)
+        {
+            int diameter = radius * 2;
+            var path = new GraphicsPath();
+            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
         private void EditOffering(SubjectOffering existing)

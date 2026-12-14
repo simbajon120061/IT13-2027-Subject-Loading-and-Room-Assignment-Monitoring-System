@@ -427,7 +427,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // pnlToolbar
             // 
-            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
             this.pnlToolbar.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(204)))), ((int)(((byte)(201)))));
             this.pnlToolbar.Controls.Add(this.btnDelete);
@@ -451,7 +452,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             dataGridViewCellStyle1.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             dataGridViewCellStyle1.ForeColor = System.Drawing.Color.Black;
             this.dgvUsers.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
-            this.dgvUsers.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
+            this.dgvUsers.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvUsers.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvUsers.BackgroundColor = System.Drawing.Color.White;
             this.dgvUsers.BorderStyle = System.Windows.Forms.BorderStyle.None;
@@ -467,7 +470,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.dgvUsers.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvUsers.ColumnHeadersHeight = 40;
             this.dgvUsers.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.dgvUsers.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.colId, this.colName, this.colRole, this.colDept, this.colStatus, this.colLogin, this.colActions });
+            this.dgvUsers.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colId,
+            this.colName,
+            this.colRole,
+            this.colDept,
+            this.colStatus,
+            this.colLogin,
+            this.colActions});
             this.dgvUsers.ContextMenuStrip = this.userActionsMenu;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
@@ -547,7 +557,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // userActionsMenu
             // 
             this.userActionsMenu.ImageScalingSize = new System.Drawing.Size(20, 20);
-            this.userActionsMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.menuEdit, this.menuResetPassword, this.menuDelete });
+            this.userActionsMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.menuEdit,
+            this.menuResetPassword,
+            this.menuDelete});
             this.userActionsMenu.Name = "userActionsMenu";
             this.userActionsMenu.Size = new System.Drawing.Size(182, 76);
             // 
@@ -571,7 +584,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // pnlDetails
             // 
-            this.pnlDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlDetails.BackColor = System.Drawing.Color.White;
             this.pnlDetails.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlDetails.Controls.Add(this.btnCancel);
@@ -799,6 +813,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pnlDetails.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
 
 #endregion

@@ -395,7 +395,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     "THU",
                     "FRI"
                 };
-                string[] tokens = candidate.DayTokens().ToArray();
+                string[] tokens = candidate.DayTokens().Select(day =>
+                {
+                    string normalized = new string(day.Where(character => !char.IsWhiteSpace(character)).ToArray()).ToUpperInvariant();
+                    switch (normalized)
+                    {
+                        case "MONDAY": return "MON";
+                        case "TUESDAY": return "TUE";
+                        case "WEDNESDAY": return "WED";
+                        case "THURSDAY": return "THU";
+                        case "FRIDAY": return "FRI";
+                        default: return normalized;
+                    }
+                }).ToArray();
                 if (tokens.Length == 0 || tokens.Any(day => !allowedDays.Contains(day)))
                     return "Enter valid class days within the configured " + classDays + " schedule.";
                 return null;
@@ -403,7 +415,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             private void Save_Click(object sender, EventArgs e)
             {
-                if (subject.SelectedItem == null || faculty.SelectedItem == null || string.IsNullOrWhiteSpace(section.Text) || string.IsNullOrWhiteSpace(days.Text) || string.IsNullOrWhiteSpace(room.Text))
+                if (string.IsNullOrWhiteSpace(days.SelectedDays))
+                {
+                    MessageBox.Show("Select at least one class day.", "Add Class", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (subject.SelectedItem == null || faculty.SelectedItem == null || string.IsNullOrWhiteSpace(section.Text) || string.IsNullOrWhiteSpace(room.Text))
                 {
                     MessageBox.Show("Complete all class fields.", "Add Class", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
@@ -428,7 +446,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     SubjectId = selectedSubject.SubjectId,
                     FacultyId = selectedFaculty.UserId,
                     Section = section.Text.Trim(),
-                    Days = days.Text.Trim(),
+                    Days = days.SelectedDays,
                     StartTime = start.Value.TimeOfDay,
                     EndTime = end.Value.TimeOfDay,
                     Room = ((RoomRecord)room.SelectedItem).Name,

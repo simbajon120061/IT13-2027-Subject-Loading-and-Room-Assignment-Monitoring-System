@@ -499,7 +499,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             private readonly ComboBox subject = new ComboBox();
             private readonly ComboBox faculty = new ComboBox();
             private readonly TextBox section = new TextBox();
-            private readonly TextBox days = new TextBox();
+            private readonly DayPickerControl days = new DayPickerControl();
             private readonly NumericUpDown enrollment = new NumericUpDown();
             private readonly ComboBox room = new ComboBox();
             private readonly DateTimePicker start = CreateTimePicker();
@@ -529,18 +529,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 AddRow("Subject", subject, 12);
                 AddRow("Faculty", faculty, 48);
                 AddRow("Section", section, 84);
-                AddRow("Days (Mon,Wed)", days, 120);
-                AddRow("Start time", start, 156);
-                AddRow("End time", end, 192);
-                AddRow("Room", room, 228);
+                Controls.Add(new Label { Text = "Days", Location = new Point(18, 130), AutoSize = true });
+                days.Location = new Point(150, 116);
+                days.Size = new Size(250, 60);
+                Controls.Add(days);
+                AddRow("Start time", start, 180);
+                AddRow("End time", end, 216);
+                AddRow("Room", room, 252);
                 enrollment.Minimum = 0;
                 enrollment.Maximum = 10000;
-                AddRow("Expected enrollment", enrollment, 264);
+                AddRow("Expected enrollment", enrollment, 288);
                 var save = new Button
                 {
                     Text = "Add Class",
                     DialogResult = DialogResult.None,
-                    Location = new Point(214, 320),
+                    Location = new Point(214, 340),
                     Size = new Size(ninety(), 36),
                     BackColor = Color.RoyalBlue,
                     ForeColor = Color.White
@@ -551,7 +554,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     Text = "Cancel",
                     DialogResult = DialogResult.Cancel,
-                    Location = new Point(315, 320),
+                    Location = new Point(315, 340),
                     Size = new Size(90, 36)
                 };
                 Controls.Add(cancel);
