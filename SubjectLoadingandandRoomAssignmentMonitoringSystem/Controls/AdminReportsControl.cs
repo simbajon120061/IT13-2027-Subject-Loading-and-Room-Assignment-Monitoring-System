@@ -236,7 +236,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private static ReportRow CreateReportRow(User user, List<Schedule> schedules, Dictionary<int, Subject> subjectById, int maxUnits)
         {
             List<Schedule> facultySchedules = schedules.Where(schedule => schedule.FacultyId == user.UserId).ToList();
-            decimal units = facultySchedules.Sum(schedule => subjectById.ContainsKey(schedule.SubjectId) ? subjectById[schedule.SubjectId].Units : 0);
+            decimal units = facultySchedules.GroupBy(item => item.LoadKey).Select(group => group.First()).Sum(schedule => subjectById.ContainsKey(schedule.SubjectId) ? subjectById[schedule.SubjectId].Units : 0);
             double hours = facultySchedules.Sum(schedule => Math.Max(0, (schedule.EndTime - schedule.StartTime).TotalHours) * Math.Max(1, schedule.DayTokens().Count()));
             bool hasConflict = facultySchedules.Any(schedule => schedule.StatusText == "Conflict");
             return new ReportRow

@@ -7,6 +7,8 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
+using System.IO;
+using System.Text;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -83,7 +85,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             var rows = new List<RequestRowData>();
             rows.AddRange(changeRequests.Where(request => string.Equals(request.Status, "Pending", StringComparison.OrdinalIgnoreCase)).Select(request => new RequestRowData { FacultyId = request.FacultyId, Faculty = request.FacultyName, RequestType = request.ChangeType, Details = request.SubjectCode + " (" + request.Section + ")  ·  " + request.ProposedAssignment + (string.IsNullOrWhiteSpace(request.Reason) ? "" : "  ·  " + request.Reason), IsOverload = false, RequestId = request.RequestId }));
             rows.AddRange(overloadRequests.Where(request => string.Equals(request.Status, "Pending", StringComparison.OrdinalIgnoreCase)).Select(request => new RequestRowData { FacultyId = request.FacultyId, Faculty = request.FacultyName, RequestType = "Overload (+" + request.RequestedUnits + "u)", Details = request.SubjectCode + " · " + request.SubjectTitle + " | Current load " + request.CurrentUnits + " / " + request.MaximumUnits + " units · " + request.Reason, IsOverload = true, OverloadRequestId = request.RequestId }));
-            Dictionary<int, int> unitsByFaculty = schedules.GroupBy(schedule => schedule.FacultyId).ToDictionary(group => group.Key, group => group.Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0));
+            Dictionary<int, int> unitsByFaculty = schedules.GroupBy(schedule => schedule.FacultyId).ToDictionary(group => group.Key, group => group.GroupBy(item => item.LoadKey).Select(items => items.First()).Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0));
             foreach (User member in faculty)
             {
                 int currentUnits;
@@ -154,6 +156,5 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             public string Details;
             public bool IsOverload;
         }
-
     }
 }

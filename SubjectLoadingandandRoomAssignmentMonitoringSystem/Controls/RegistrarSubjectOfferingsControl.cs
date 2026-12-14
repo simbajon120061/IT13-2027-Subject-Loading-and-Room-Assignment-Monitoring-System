@@ -20,9 +20,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             InitializeComponent();
             InitializeOfferingFiltersAppearance();
+            ConfigureOfferingFilters();
             btnCreateOffering.Click += (sender, args) => EditOffering(null);
             programFilter.SelectedIndexChanged += (sender, args) => BindOfferings();
             yearFilter.SelectedIndexChanged += (sender, args) => BindOfferings();
+            termFilter.SelectedIndexChanged += (sender, args) => BindOfferings();
+            departmentFilter.SelectedIndexChanged += (sender, args) => BindPrograms();
+            searchFilter.TextChanged += (sender, args) => BindOfferings();
             grid.CellContentClick += Grid_CellContentClick;
             grid.CellPainting += Grid_CellPainting;
             grid.CellMouseEnter += Grid_CellMouseEnter;
@@ -34,51 +38,52 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             try
             {
-                programs = LoadPrograms();
-                programFilter.BeginUpdate();
-                programFilter.Items.Clear();
-                programFilter.Items.Add(new ProgramChoice { ProgramId = 0, Text = "All Programs" });
-                foreach (AcademicProgram program in programs.Where(item => item.IsActive))
-                    programFilter.Items.Add(new ProgramChoice { ProgramId = program.ProgramId, Text = program.Code + " — " + program.Name });
-                programFilter.EndUpdate();
-                programFilter.SelectedIndex = 0;
+                loading = true;
+                departments = new DepartmentRepository(DbConnectionFactory.Default).GetAll();
+                programs = departments.SelectMany(item => new AcademicProgramRepository(DbConnectionFactory.Default).GetByDepartment(item.DepartmentId)).ToList();
+                terms = new AcademicTermRepository(DbConnectionFactory.Default).GetAll();
+                termFilter.DisplayMember = "Name";
+                termFilter.DataSource = terms;
+                termFilter.SelectedItem = terms.FirstOrDefault(item => item.IsCurrent);
+                departmentFilter.Items.Clear();
+                departmentFilter.Items.Add("All Departments");
+                departmentFilter.Items.AddRange(departments.Select(item => item.Name).Cast<object>().ToArray());
+                departmentFilter.SelectedIndex = 0;
                 offerings = repository.GetAll();
-                BindOfferings();
+                var schedules = new ScheduleRepository(DbConnectionFactory.Default).GetAll(0);
+                foreach (SubjectOffering offering in offerings)
+                    offering.ScheduleSummary = string.Join("; ", schedules.Where(item => item.SubjectOfferingId == offering.SubjectOfferingId).Select(item => item.Section + ": " + item.Days + " " + item.TimeText + " / " + (string.IsNullOrWhiteSpace(item.Room) ? "Room pending" : item.Room)));
+                loading = false;
+                BindPrograms();
             }
             catch (Exception ex)
             {
+                loading = false;
                 MessageBox.Show("Unable to load subject offerings.\n\n" + ex.Message, "Subject Offerings", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private List<AcademicProgram> LoadPrograms()
-        {
-            var result = new List<AcademicProgram>();
-            foreach (Department department in new DepartmentRepository(DbConnectionFactory.Default).GetAll())
-                result.AddRange(new AcademicProgramRepository(DbConnectionFactory.Default).GetByDepartment(department.DepartmentId));
-            return result;
-        }
-
         private void BindOfferings()
         {
-            if (programFilter.SelectedItem == null || yearFilter.SelectedItem == null)
+            if (loading)
                 return;
-            int programId = ((ProgramChoice)programFilter.SelectedItem).ProgramId;
-            string year = Convert.ToString(yearFilter.SelectedItem);
-            IEnumerable<SubjectOffering> rows = offerings.Where(item => (programId == 0 || item.ProgramId == programId) && (year == "All Year Levels" || item.YearLevel == year));
+            AcademicTerm term = termFilter.SelectedItem as AcademicTerm;
+            ProgramChoice program = programFilter.SelectedItem as ProgramChoice;
+            btnCreateOffering.Enabled = term != null && term.IsCurrent;
+            string year = Convert.ToString(yearFilter.SelectedItem), keyword = searchFilter.Text.Trim();
+            var rows = offerings.Where(item => term != null && item.AcademicTermId == term.AcademicTermId && (program == null || program.ProgramId == 0 || item.ProgramId == program.ProgramId) && (departmentFilter.SelectedIndex <= 0 || item.DepartmentName == Convert.ToString(departmentFilter.SelectedItem)) && (year == "All Year Levels" || item.YearLevel == year) && (item.SubjectCode + " " + item.SubjectTitle + " " + item.Sections).IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0);
             grid.Rows.Clear();
             foreach (SubjectOffering item in rows)
             {
-                int row = grid.Rows.Add(item.DisplayId, item.SubjectText, item.ProgramYearText, item.Sections, item.StatusText, "Manage");
+                int row = grid.Rows.Add(item.DisplayId, item.SubjectText, item.ProgramYearText, item.Sections, item.ScheduleSummary, item.StatusText, "Manage");
                 grid.Rows[row].Tag = item;
             }
         }
 
         private void Grid_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0 || e.ColumnIndex < 0 || grid.Columns[e.ColumnIndex].Name != "colAction")
-                return;
-            EditOffering(grid.Rows[e.RowIndex].Tag as SubjectOffering);
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && grid.Columns[e.ColumnIndex].Name == "colAction")
+                EditOffering(grid.Rows[e.RowIndex].Tag as SubjectOffering);
         }
 
         private void Grid_CellMouseEnter(object sender, DataGridViewCellEventArgs e)
@@ -101,7 +106,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0 || grid.Columns[e.ColumnIndex].Name != "colAction")
                 return;
-
             e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
             Rectangle buttonBounds = Rectangle.Inflate(e.CellBounds, -8, -8);
             if (buttonBounds.Width <= 0 || buttonBounds.Height <= 0)
@@ -124,8 +128,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 e.Graphics.SmoothingMode = previousSmoothingMode;
             }
 
-            TextRenderer.DrawText(e.Graphics, Convert.ToString(e.FormattedValue), e.CellStyle.Font ?? grid.Font,
-                buttonBounds, Color.FromArgb(0, 75, 69), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(e.Graphics, Convert.ToString(e.FormattedValue), e.CellStyle.Font ?? grid.Font, buttonBounds, Color.FromArgb(0, 75, 69), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
             e.Handled = true;
         }
 
@@ -143,30 +146,35 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void EditOffering(SubjectOffering existing)
         {
-            List<Subject> subjects = new SubjectRepository(DbConnectionFactory.Default).Search("", "", "", "Active");
-            List<AcademicTerm> terms = new AcademicTermRepository(DbConnectionFactory.Default).GetAll();
-            if (subjects.Count == 0 || programs.Count == 0 || terms.Count == 0)
+            AcademicTerm selectedTerm = termFilter.SelectedItem as AcademicTerm;
+            if (selectedTerm == null || (existing == null && !selectedTerm.IsCurrent))
             {
-                MessageBox.Show("Create at least one active subject, program, and academic term first.", "Subject Offerings", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Select the active academic term before configuring offerings. Configure it in Academic Terms if none exists.", "Subject Offerings");
                 return;
             }
 
-            using (var dialog = new OfferingEditorDialog(existing, subjects, programs.Where(item => item.IsActive).ToList(), terms))
+            var subjects = new SubjectRepository(DbConnectionFactory.Default).Search("", "", "", "Active");
+            if (subjects.Count == 0 || !programs.Any(item => item.IsActive))
+            {
+                MessageBox.Show("Create an active subject and program first.", "Subject Offerings");
+                return;
+            }
+
+            using (var dialog = new SubjectOfferingEditorDialog(existing, subjects, programs.Where(item => item.IsActive).ToList(), departments, terms, selectedTerm))
             {
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
                     return;
                 try
                 {
-                    if (dialog.DeleteRequested)
+                    if (dialog.CancelRequested && existing != null)
                         repository.Delete(existing.SubjectOfferingId);
-                    else
-                        repository.Save(dialog.Offering);
-                    offerings = repository.GetAll();
-                    BindOfferings();
+                    int selectedTermId = selectedTerm.AcademicTermId;
+                    LoadData();
+                    termFilter.SelectedItem = terms.FirstOrDefault(item => item.AcademicTermId == selectedTermId);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Unable to save the subject offering.\n\n" + ex.Message, "Subject Offerings", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(ex.Message, "Subject Offerings", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -181,75 +189,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
         }
 
-        private sealed partial class OfferingEditorDialog : Form
+        private List<Department> departments = new List<Department>();
+        private List<AcademicTerm> terms = new List<AcademicTerm>();
+        private bool loading;
+        private void BindPrograms()
         {
-            private readonly SubjectOffering editing;
-            public SubjectOffering Offering { get; private set; }
-            public bool DeleteRequested { get; private set; }
-
-            public OfferingEditorDialog(SubjectOffering existing, List<Subject> subjects, List<AcademicProgram> programs, List<AcademicTerm> terms)
-            {
-                editing = existing;
-                InitializeOfferingEditorAppearance(existing);
-                subject.DataSource = subjects;
-                subject.DisplayMember = "ScheduleDisplay";
-                subject.ValueMember = "SubjectId";
-                term.DataSource = terms;
-                term.DisplayMember = "Name";
-                term.ValueMember = "AcademicTermId";
-                program.DataSource = programs;
-                program.DisplayMember = "Name";
-                program.ValueMember = "ProgramId";
-                year.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
-                InitializeOfferingStatusAppearance();
-                if (existing != null)
-                {
-                    subject.SelectedValue = existing.SubjectId;
-                    term.SelectedValue = existing.AcademicTermId;
-                    program.SelectedValue = existing.ProgramId;
-                    year.SelectedItem = existing.YearLevel;
-                    sections.Text = existing.Sections;
-                    active.Checked = existing.StatusText == "Active";
-                }
-                else
-                {
-                    term.SelectedItem = terms.FirstOrDefault(item => item.IsCurrent) ?? terms[0];
-                    year.SelectedIndex = 0;
-                    active.Checked = true;
-                }
-
-                InitializeOfferingEditorButtons(existing);
-            }
-
-            private void Save(object sender, EventArgs e)
-            {
-                if (string.IsNullOrWhiteSpace(sections.Text))
-                {
-                    MessageBox.Show("Enter the section or sections included in this offering.", "Subject Offerings");
-                    return;
-                }
-
-                Offering = new SubjectOffering
-                {
-                    SubjectOfferingId = editing == null ? 0 : editing.SubjectOfferingId,
-                    SubjectId = Convert.ToInt32(subject.SelectedValue),
-                    AcademicTermId = Convert.ToInt32(term.SelectedValue),
-                    ProgramId = Convert.ToInt32(program.SelectedValue),
-                    YearLevel = Convert.ToString(year.SelectedItem),
-                    Sections = sections.Text.Trim(),
-                    Status = active.Checked ? "Active" : "Inactive"
-                };
-                DialogResult = DialogResult.OK;
-            }
-
-            private void DeleteOffering_Click(object s, EventArgs e)
-            {
-                if (MessageBox.Show("Delete this subject offering?", "Subject Offerings", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
-                {
-                    DeleteRequested = true;
-                    DialogResult = DialogResult.OK;
-                }
-            }
+            if (loading)
+                return;
+            loading = true;
+            programFilter.Items.Clear();
+            programFilter.Items.Add(new ProgramChoice { Text = "All Programs" });
+            foreach (AcademicProgram item in programs.Where(item => item.IsActive && (departmentFilter.SelectedIndex <= 0 || departments.Any(department => department.DepartmentId == item.DepartmentId && department.Name == Convert.ToString(departmentFilter.SelectedItem)))))
+                programFilter.Items.Add(new ProgramChoice { ProgramId = item.ProgramId, Text = item.Code + " - " + item.Name });
+            programFilter.SelectedIndex = 0;
+            loading = false;
+            BindOfferings();
         }
     }
 }

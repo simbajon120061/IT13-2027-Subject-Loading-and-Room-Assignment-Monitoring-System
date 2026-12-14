@@ -16,19 +16,20 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private readonly BindingSource subjectBindingSource = new BindingSource();
         private List<Subject> subjects = new List<Subject>();
         private bool loading;
-
+        private List<AcademicProgram> programs = new List<AcademicProgram>();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
         private const int EM_SETCUEBANNER = 0x1501;
-
         public RegistrarSubjectManagementControl()
         {
             InitializeComponent();
             repository = new SubjectRepository(DbConnectionFactory.Default);
             ConfigureControls();
+            ConfigureProgramFilter();
             btnAdd.Click += btnAdd_Click;
             txtSearch.TextChanged += FilterChanged;
             cboDepartmentFilter.SelectedIndexChanged += FilterChanged;
+            cboProgramFilter.SelectedIndexChanged += FilterChanged;
             dgvSubjects.CellContentClick += dgvSubjects_CellContentClick;
             txtSearch.HandleCreated += (sender, args) => SetSearchHint();
             Load += RegistrarSubjectManagementControl_Load;
@@ -40,6 +41,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             try
             {
                 LoadDepartments();
+                programs = new DepartmentRepository(DbConnectionFactory.Default).GetAll().SelectMany(item => new AcademicProgramRepository(DbConnectionFactory.Default).GetByDepartment(item.DepartmentId)).Where(item => item.IsActive).ToList();
+                cboProgramFilter.DisplayMember = "Name";
+                cboProgramFilter.DataSource = new[]
+                {
+                    new AcademicProgram
+                    {
+                        Name = "All Programs"
+                    }
+                }.Concat(programs).ToList();
                 LoadSubjects();
             }
             catch (Exception ex)
@@ -79,7 +89,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboDepartmentFilter.Items.Add("All departments");
             foreach (Department department in new DepartmentRepository(DbConnectionFactory.Default).GetAll())
                 cboDepartmentFilter.Items.Add(department.Name);
-            cboDepartmentFilter.SelectedIndex = 0;
+            cboDepartmentFilter.SelectedIndex = cboDepartmentFilter.Items.Count > 1 ? 1 : 0;
             cboDepartmentFilter.EndUpdate();
         }
 
@@ -87,11 +97,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             string department = cboDepartmentFilter.SelectedIndex <= 0 ? "" : Convert.ToString(cboDepartmentFilter.SelectedItem);
             subjects = repository.Search(txtSearch.Text.Trim(), department, "", "");
+            AcademicProgram selectedProgram = cboProgramFilter.SelectedItem as AcademicProgram;
+            if (selectedProgram != null && selectedProgram.ProgramId > 0)
+                subjects = subjects.Where(item => item.ProgramId == selectedProgram.ProgramId || (!item.ProgramId.HasValue && (!item.DepartmentId.HasValue || item.DepartmentId == selectedProgram.DepartmentId))).ToList();
             lblCatalogCount.Text = subjects.Count.ToString("N0") + " subjects in catalog";
             subjectBindingSource.DataSource = null;
             subjectBindingSource.DataSource = subjects;
             subjectBindingSource.ResetBindings(false);
-
             if (!focusSubjectId.HasValue)
                 return;
             foreach (DataGridViewRow row in dgvSubjects.Rows)
@@ -140,7 +152,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             using (var dialog = new SubjectForm(existingSubject))
             {
                 if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
-                    LoadSubjects(dialog.WasDeleted ? (int?)null : dialog.AffectedSubjectId);
+                    LoadSubjects(dialog.WasDeleted ? (int? )null : dialog.AffectedSubjectId);
             }
         }
 
@@ -194,6 +206,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 e.Graphics.FillPath(brush, path);
                 e.Graphics.DrawPath(pen, path);
             }
+
             e.Graphics.Restore(state);
             using (Font buttonFont = new Font("Segoe UI", 8F, FontStyle.Bold))
                 TextRenderer.DrawText(e.Graphics, "Edit", buttonFont, buttonBounds, Color.FromArgb(0, 75, 69), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);

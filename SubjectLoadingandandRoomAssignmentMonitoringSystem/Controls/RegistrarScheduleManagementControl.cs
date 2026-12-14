@@ -45,6 +45,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             try
             {
                 repository = new ScheduleRepository(DbConnectionFactory.Default);
+                var settings = new SystemSettingsStore(DbConnectionFactory.Default);
+                if (!TimeSpan.TryParse(settings.Get("DayStart", "08:00"), out campusStart))
+                    campusStart = TimeSpan.FromHours(8);
+                if (!TimeSpan.TryParse(settings.Get("DayEnd", "17:00"), out campusEnd) || campusEnd <= campusStart)
+                    campusEnd = campusStart.Add(TimeSpan.FromHours(9));
+                if (!int.TryParse(settings.Get("SlotLength", "60"), out intervalMinutes) || intervalMinutes < 15)
+                    intervalMinutes = 60;
                 allSchedules = repository.GetAll();
                 PopulateSections();
                 RefreshPage();
@@ -63,9 +70,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             loading = true;
             sectionPicker.Items.Clear();
-            foreach (IGrouping<string, Schedule> section in allSchedules.Where(schedule => !string.IsNullOrWhiteSpace(schedule.Section)).GroupBy(schedule => schedule.Section.Trim(), StringComparer.OrdinalIgnoreCase).OrderBy(group => group.Key))
+            foreach (IGrouping<string, Schedule> section in allSchedules.GroupBy(ViewKey, StringComparer.OrdinalIgnoreCase).OrderBy(group => group.Key))
             {
-                sectionPicker.Items.Add(new SectionChoice { Section = section.Key, Enrollment = section.Select(schedule => schedule.ExpectedEnrollment).DefaultIfEmpty(0).Max() });
+                sectionPicker.Items.Add(new SectionChoice { Section = section.Key, Kind = viewByFilter.SelectedIndex, Enrollment = section.Select(schedule => schedule.ExpectedEnrollment).DefaultIfEmpty(0).Max() });
             }
 
             if (sectionPicker.Items.Count > 0)
@@ -113,7 +120,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             SectionChoice choice = sectionPicker.SelectedItem as SectionChoice;
             string section = choice == null ? "" : choice.Section;
-            List<Schedule> sectionSchedules = allSchedules.Where(schedule => string.Equals(schedule.Section, section, StringComparison.OrdinalIgnoreCase)).Where(MatchesScheduleView).OrderBy(schedule => schedule.StartTime).ThenBy(schedule => schedule.SubjectCode).ToList();
+            List<Schedule> sectionSchedules = allSchedules.Where(schedule => string.Equals(ViewKey(schedule), section, StringComparison.OrdinalIgnoreCase)).Where(MatchesScheduleView).OrderBy(schedule => schedule.StartTime).ThenBy(schedule => schedule.SubjectCode).ToList();
             if (selectedSchedule != null && !sectionSchedules.Any(schedule => schedule.ScheduleId == selectedSchedule.ScheduleId))
                 selectedSchedule = null;
             timetableTitle.Text = (masterMode ? "Schedule Master List" : "Weekly Timetable") + SectionTitleSuffix();
@@ -132,7 +139,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             masterList.DataSource = null;
             masterList.DataSource = sectionSchedules.Select(schedule => new ScheduleRow(schedule)).ToList();
             PopulateWeeklyGrid(sectionSchedules, conflicts);
-            btnPublish.Enabled = sectionSchedules.Count > 0 && conflicts.Count == 0;
+            btnPublish.Enabled = sectionSchedules.Count > 0 && conflicts.Count == 0 && sectionSchedules.All(item => item.FacultyId > 0 && !string.IsNullOrWhiteSpace(item.Room));
             btnPublish.BackColor = btnPublish.Enabled ? Color.FromArgb(0, 75, 69) : Color.FromArgb(151, 174, 171);
             UpdateSelectionActions();
             masterList.Visible = masterMode;
@@ -268,7 +275,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private static string FormatTime(TimeSpan time)
         {
             DateTime value = DateTime.Today.Add(time);
-            return value.ToString("hh:mm");
+            return value.ToString("HH:mm");
         }
 
         private void BuildConflictCards(List<ConflictItem> conflicts)
@@ -459,7 +466,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             SectionChoice choice = sectionPicker.SelectedItem as SectionChoice;
             if (choice == null)
                 return;
-            List<Schedule> sectionSchedules = allSchedules.Where(schedule => string.Equals(schedule.Section, choice.Section, StringComparison.OrdinalIgnoreCase)).ToList();
+            List<Schedule> sectionSchedules = allSchedules.Where(schedule => string.Equals(ViewKey(schedule), choice.Section, StringComparison.OrdinalIgnoreCase)).ToList();
             List<ConflictItem> conflicts = LoadConflicts(sectionSchedules);
             if (conflicts.Count > 0)
             {
@@ -565,6 +572,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     MessageBox.Show("Select at least one class day.", "Edit Schedule", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
+
                 if (string.IsNullOrWhiteSpace(Days) || room.SelectedItem == null || EndTime <= StartTime)
                 {
                     MessageBox.Show("Enter class days, a valid time range, and a room.", "Edit Schedule", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -583,8 +591,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             public override string ToString()
             {
-                return "Section: " + Section + " (" + Enrollment + " students)";
+                return (Kind == 0 ? "Section: " : Kind == 1 ? "Faculty: " : Kind == 2 ? "Room: " : "Subject: ") + Section;
             }
+
+            public int Kind { get; set; }
         }
 
         private sealed class ScheduleRow
@@ -693,6 +703,25 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             public override int GetHashCode()
             {
                 return Start.GetHashCode() * 397 ^ End.GetHashCode();
+            }
+        }
+
+        private readonly ComboBox viewByFilter = new ComboBox();
+        private TimeSpan campusStart = TimeSpan.FromHours(8);
+        private TimeSpan campusEnd = TimeSpan.FromHours(17);
+        private int intervalMinutes = 60;
+        private string ViewKey(Schedule schedule)
+        {
+            switch (viewByFilter.SelectedIndex)
+            {
+                case 1:
+                    return schedule.FacultyId > 0 ? schedule.FacultyName + " (FAC-" + schedule.FacultyId + ")" : "Faculty unassigned";
+                case 2:
+                    return string.IsNullOrWhiteSpace(schedule.Room) ? "Room unassigned" : schedule.Room;
+                case 3:
+                    return schedule.SubjectCode;
+                default:
+                    return schedule.Section ?? "Section unassigned";
             }
         }
     }

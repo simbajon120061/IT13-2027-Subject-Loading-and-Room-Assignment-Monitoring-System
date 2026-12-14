@@ -54,13 +54,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 List<User> faculty = userRepository.Search("", UserRole.Faculty, null);
                 cboFaculty.DisplayMember = "FullName";
                 cboFaculty.DataSource = faculty.Where(user => user.Status == UserStatus.Active).ToList();
-                cboSubject.DisplayMember = "ScheduleDisplay";
-                cboSubject.DataSource = subjectRepository.Search("", "", "", "Active");
+                cboSubject.DisplayMember = "SubjectText";
                 cboSubject.Format += (sender, e) =>
                 {
-                    Subject subject = e.ListItem as Subject;
-                    if (subject != null)
-                        e.Value = subject.Code + " · " + subject.Title + " (" + subject.Units + " units)";
+                    Schedule schedule = e.ListItem as Schedule;
+                    if (schedule != null)
+                        e.Value = schedule.SubjectCode + " - " + schedule.Section + " | " + schedule.Days + " " + schedule.TimeText;
                 };
                 loading = false;
                 RefreshRows();
@@ -76,8 +75,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             List<User> faculty = userRepository.Search("", UserRole.Faculty, null);
             List<Schedule> schedules = scheduleRepository.GetAll();
+            availableSchedules = schedules;
+            availableOfferings = new SubjectOfferingRepository(DbConnectionFactory.Default).GetAll();
             List<Subject> subjects = subjectRepository.Search("", "", "", "");
             Dictionary<int, int> units = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
+            subjectUnits = units;
             var settings = new SystemSettingsStore(DbConnectionFactory.Default);
             int defaultMax;
             if (!int.TryParse(settings.Get("FullTimeMaxUnits", "24"), out defaultMax))
@@ -85,7 +87,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             facultyRows = faculty.Where(user => user.Status == UserStatus.Active).Select(user =>
             {
                 List<Schedule> assigned = schedules.Where(schedule => schedule.FacultyId == user.UserId).ToList();
-                int currentUnits = assigned.Sum(schedule => units.ContainsKey(schedule.SubjectId) ? units[schedule.SubjectId] : 0);
+                int currentUnits = assigned.GroupBy(item => item.LoadKey).Sum(group => units.ContainsKey(group.First().SubjectId) ? units[group.First().SubjectId] : 0);
                 int max = loadRepository.GetMaxUnits(user.UserId, defaultMax);
                 return new FacultyLoadRow(user, assigned, currentUnits, max, units);
             }).OrderBy(row => row.Faculty).ToList();
@@ -118,9 +120,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             try
             {
-                Subject subject = cboSubject.SelectedItem as Subject;
-                if (AdminScheduleManagementControl.AddClassForFaculty(faculty, FindForm(), subject))
-                    RefreshRows();
+                Schedule offering = cboSubject.SelectedItem as Schedule;
+                if (offering == null)
+                {
+                    MessageBox.Show("No compatible unassigned offering is selected. Create a scheduled offering first.", "Faculty Loading");
+                    return;
+                }
+
+                scheduleRepository.AssignFaculty(offering.ScheduleId, faculty.UserId);
+                RefreshRows();
             }
             catch (Exception ex)
             {
@@ -178,16 +186,22 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblRemaining.Text = "+" + Math.Max(0, row.MaxUnits - row.Units) + "u Left";
             lblAssignedTitle.Text = "Current Assigned Subjects (" + row.Units + " units)";
             lblAssignedCourses.Text = string.IsNullOrWhiteSpace(row.AssignedCourseLines) ? "No subjects assigned yet." : row.AssignedCourseLines;
+            cboSubject.DataSource = new FacultyLoadingService().AvailableOfferings(row.User.UserId, availableSchedules, availableOfferings).ToList();
             UpdateLoadPreview();
         }
 
         private void UpdateLoadPreview()
         {
             var row = dgvFacultyLoad.CurrentRow == null ? null : dgvFacultyLoad.CurrentRow.DataBoundItem as FacultyLoadRow;
-            Subject subject = cboSubject.SelectedItem as Subject;
-            if (row == null || subject == null)
+            Schedule offering = cboSubject.SelectedItem as Schedule;
+            btnAssignSubject.Enabled = row != null && offering != null;
+            if (row == null || offering == null)
+            {
+                lblLoadResult.Text = "No unassigned offerings fit this faculty member's schedule. Create or adjust an offering first.";
                 return;
-            int next = row.Units + subject.Units;
+            }
+
+            int next = row.Units + (subjectUnits.ContainsKey(offering.SubjectId) ? subjectUnits[offering.SubjectId] : 0);
             bool withinLimit = next <= row.MaxUnits;
             lblLoadResult.BackColor = withinLimit ? Color.FromArgb(220, 250, 231) : Color.FromArgb(255, 242, 193);
             lblLoadResult.ForeColor = withinLimit ? Color.FromArgb(22, 100, 55) : Color.FromArgb(133, 70, 0);
@@ -247,11 +261,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 MaxUnits = maxUnits;
                 ClassDetails = schedules.Count == 0 ? "No assigned classes" : string.Join("; ", schedules.Select(schedule => schedule.SubjectCode + "/" + schedule.Section + " " + schedule.Days + " " + schedule.TimeText + " " + schedule.Room));
                 AssignedSubjectCount = schedules.Select(schedule => schedule.SubjectId).Distinct().Count();
-                AssignedCourseLines = string.Join(Environment.NewLine, schedules.Take(2).Select(schedule => schedule.SubjectCode + "  •  " + schedule.Section + "                 " + (unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId].ToString("0.0") : "0.0") + " u"));
+                AssignedCourseLines = string.Join(Environment.NewLine, schedules.Select(schedule => schedule.SubjectCode + " - " + schedule.Section + "\n" + schedule.Days + " " + schedule.TimeText));
                 double weeklyHours = schedules.Sum(schedule => (schedule.EndTime - schedule.StartTime).TotalHours * Math.Max(1, schedule.DayTokens().Count()));
                 WeeklyHoursText = weeklyHours.ToString("0") + " hrs";
                 Status = schedules.Any(schedule => schedule.StatusText == "Conflict") ? "Conflict" : schedules.Count == 0 ? "No classes" : units > maxUnits ? "Overload" : units == maxUnits ? "Full Load" : "Available";
             }
         }
+
+        private List<Schedule> availableSchedules = new List<Schedule>();
+        private List<SubjectOffering> availableOfferings = new List<SubjectOffering>();
+        private Dictionary<int, int> subjectUnits = new Dictionary<int, int>();
     }
 }

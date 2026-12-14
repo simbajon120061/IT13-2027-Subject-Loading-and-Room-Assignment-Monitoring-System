@@ -17,6 +17,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             InitializeComponent();
             InitializeSettingsAppearance();
+            foreach (var check in new[]
+            {
+                checkBox1,
+                checkBox2,
+                checkBox3
+            }
+
+            )
+            {
+                check.Checked = true;
+                check.Enabled = false;
+            }
+
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
             {
                 ConfigureChoices();
@@ -94,9 +107,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 dtpTimeStart.Value = DateTime.Today.Add(ReadTime(saved, "DayStart", "08:00"));
                 dtpTimeEnd.Value = DateTime.Today.Add(ReadTime(saved, "DayEnd", "17:00"));
                 SetChoice(cmbClassDays, Get(saved, "ClassDays", "Mon-Fri"));
-                checkBox1.Checked = ReadBool(saved, "BlockRoomConflicts", true);
-                checkBox2.Checked = ReadBool(saved, "BlockSectionConflicts", true);
-                checkBox3.Checked = ReadBool(saved, "BlockFacultyConflicts", true);
+                checkBox1.Checked = true;
+                checkBox2.Checked = true;
+                checkBox3.Checked = true;
                 SetChoice(cmbFullTimeMax, Get(saved, "FullTimeMaxUnits", "24"));
                 SetChoice(cmbPartTimeMax, Get(saved, "PartTimeMaxUnits", "18"));
                 SetChoice(cmbOverloadCap, Get(saved, "OverloadCapUnits", "6"));

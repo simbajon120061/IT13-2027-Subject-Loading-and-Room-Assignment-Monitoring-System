@@ -111,7 +111,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             List<Subject> subjects = subjectRepository.Search("", "", "", "");
             Dictionary<int, int> units = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
-            int totalUnits = schedules.Sum(schedule => units.ContainsKey(schedule.SubjectId) ? units[schedule.SubjectId] : 0);
+            int totalUnits = schedules.GroupBy(item => item.LoadKey).Select(group => group.First()).Sum(schedule => units.ContainsKey(schedule.SubjectId) ? units[schedule.SubjectId] : 0);
             lblTotalLoad.Text = "Assigned load: " + totalUnits + " unit(s) | " + schedules.Count + " class(es)";
             string today = DateTime.Today.DayOfWeek.ToString().Substring(0, 3).ToUpperInvariant();
             Schedule current = schedules.Where(schedule => schedule.DayTokens().Contains(today) && schedule.StartTime <= DateTime.Now.TimeOfDay && schedule.EndTime > DateTime.Now.TimeOfDay).OrderBy(schedule => schedule.StartTime).FirstOrDefault();

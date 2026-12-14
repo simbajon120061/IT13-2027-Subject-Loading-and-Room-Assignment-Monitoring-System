@@ -63,7 +63,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 foreach (User user in faculty)
                 {
                     List<Schedule> assigned = schedules.Where(item => item.FacultyId == user.UserId).ToList();
-                    int units = assigned.Sum(item =>
+                    int units = assigned.GroupBy(item => item.LoadKey).Select(group => group.First()).Sum(item =>
                     {
                         Subject subject;
                         return subjects.TryGetValue(item.SubjectId, out subject) ? subject.Units : 0;

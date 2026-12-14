@@ -137,7 +137,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 overloadRequests = overloadRequestRepository.GetForFaculty(faculty.UserId);
                 unitLimit = loadRepository.GetMaxUnits(faculty.UserId, 21);
                 var unitsBySubject = subjects.ToDictionary(item => item.SubjectId, item => item.Units);
-                currentUnits = facultySchedules.Sum(item => unitsBySubject.ContainsKey(item.SubjectId) ? unitsBySubject[item.SubjectId] : 0);
+                currentUnits = facultySchedules.GroupBy(item => item.LoadKey).Select(group => group.First()).Sum(item => unitsBySubject.ContainsKey(item.SubjectId) ? unitsBySubject[item.SubjectId] : 0);
                 BindDashboard(unitsBySubject);
                 BindTeachingLoad(unitsBySubject);
                 BindSchedule(unitsBySubject);
@@ -263,9 +263,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private int GetWeeklyHours(Schedule schedule, Dictionary<int, int> unitsBySubject)
         {
-            Subject subject = subjects.FirstOrDefault(item => item.SubjectId == schedule.SubjectId);
-            if (subject != null)
-                return (int)Math.Ceiling(subject.LectureUnits + subject.LabUnits * 3m);
             return (int)Math.Ceiling((schedule.EndTime - schedule.StartTime).TotalHours * Math.Max(1, schedule.DayTokens().Count()));
         }
 

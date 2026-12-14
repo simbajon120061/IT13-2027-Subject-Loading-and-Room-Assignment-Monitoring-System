@@ -5,6 +5,39 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class SubjectForm
     {
+        private ComboBox cboProgram;
+        private void InitializeProgramAppearance()
+        {
+            cboProgram = new ComboBox
+            {
+                Name = "cboProgram",
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(24, 294),
+                Size = new Size(488, 28),
+                DropDownWidth = 488
+            };
+            var caption = new Label
+            {
+                Text = "Program",
+                Location = new Point(24, 272),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
+            };
+            editorCard.Controls.Add(caption);
+            editorCard.Controls.Add(cboProgram);
+            lblUnits.Top += 66;
+            lblTotalUnits.Top += 66;
+            lblLectureUnits.Top += 66;
+            lblLabUnits.Top += 66;
+            nudLectureUnits.Top += 66;
+            nudLabUnits.Top += 66;
+            btnSave.Top += 45;
+            btnCancel.Top += 45;
+            btnDelete.Top += 45;
+            editorCard.Height += 45;
+            ClientSize = new Size(ClientSize.Width, ClientSize.Height + 45);
+        }
+
         private System.ComponentModel.IContainer components = null;
         private RoundedPanel editorCard;
         private Label lblHeader;
@@ -24,7 +57,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Button btnSave;
         private Button btnCancel;
         private Button btnDelete;
-
         protected override void Dispose(bool disposing)
         {
             if (disposing && components != null)
@@ -56,7 +88,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             ((System.ComponentModel.ISupportInitialize)nudLectureUnits).BeginInit();
             ((System.ComponentModel.ISupportInitialize)nudLabUnits).BeginInit();
             SuspendLayout();
-
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
@@ -70,7 +101,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             Text = "Add New Subject";
-
             editorCard.BackColor = Color.White;
             editorCard.BorderColor = Color.FromArgb(193, 207, 204);
             editorCard.CornerRadius = 10;
@@ -78,21 +108,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             editorCard.Name = "editorCard";
             editorCard.Size = new Size(536, 466);
             editorCard.TabIndex = 0;
-
             lblHeader.AutoSize = true;
             lblHeader.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point);
             lblHeader.ForeColor = Color.FromArgb(30, 39, 37);
             lblHeader.Location = new Point(24, 20);
             lblHeader.Name = "lblHeader";
             lblHeader.Text = "Add New Subject";
-
             lblSubtitle.AutoSize = true;
             lblSubtitle.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
             lblSubtitle.ForeColor = Color.FromArgb(78, 89, 87);
             lblSubtitle.Location = new Point(25, 53);
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Text = "Add a subject to the master curriculum catalog.";
-
             lblCode.AutoSize = true;
             lblCode.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblCode.Location = new Point(24, 92);
@@ -104,7 +131,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             txtCode.Size = new Size(488, 27);
             txtCode.Name = "txtCode";
             txtCode.TabIndex = 0;
-
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblTitle.Location = new Point(24, 151);
@@ -116,7 +142,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             txtTitle.Size = new Size(488, 27);
             txtTitle.Name = "txtTitle";
             txtTitle.TabIndex = 1;
-
             lblDepartment.AutoSize = true;
             lblDepartment.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblDepartment.Location = new Point(24, 210);
@@ -127,7 +152,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboDepartment.Size = new Size(488, 28);
             cboDepartment.Name = "cboDepartment";
             cboDepartment.TabIndex = 2;
-
             lblUnits.AutoSize = true;
             lblUnits.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblUnits.Location = new Point(24, 278);
@@ -148,10 +172,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblLabUnits.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblLabUnits.Location = new Point(356, 278);
             lblLabUnits.Text = "Lab Units";
-
             ConfigureNumeric(nudLectureUnits, new Point(190, 300), 100, 0, 20, 0, 1);
             ConfigureNumeric(nudLabUnits, new Point(356, 300), 100, 0, 20, 0, 2);
-
             btnDelete.BackColor = Color.FromArgb(255, 247, 246);
             btnDelete.FlatAppearance.BorderColor = Color.FromArgb(224, 190, 186);
             btnDelete.FlatStyle = FlatStyle.Flat;
@@ -164,7 +186,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnDelete.Text = "Delete Subject";
             btnDelete.UseVisualStyleBackColor = false;
             btnDelete.Visible = false;
-
             btnCancel.BackColor = Color.White;
             btnCancel.FlatAppearance.BorderColor = Color.FromArgb(193, 207, 204);
             btnCancel.FlatStyle = FlatStyle.Flat;
@@ -177,7 +198,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnCancel.Text = "Cancel";
             btnCancel.DialogResult = DialogResult.Cancel;
             btnCancel.UseVisualStyleBackColor = false;
-
             btnSave.BackColor = Color.FromArgb(11, 83, 69);
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatStyle = FlatStyle.Flat;
@@ -189,7 +209,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnSave.TabIndex = 4;
             btnSave.Text = "Save Subject";
             btnSave.UseVisualStyleBackColor = false;
-
             editorCard.Controls.Add(lblHeader);
             editorCard.Controls.Add(lblSubtitle);
             editorCard.Controls.Add(lblCode);

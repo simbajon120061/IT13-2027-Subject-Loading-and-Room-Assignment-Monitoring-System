@@ -276,92 +276,78 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnCreateOffering.Text = "+   Create Subject Offering";
         }
 
-        private partial class OfferingEditorDialog
+        private System.Windows.Forms.ComboBox termFilter;
+        private System.Windows.Forms.ComboBox departmentFilter;
+        private System.Windows.Forms.TextBox searchFilter;
+        private void ConfigureOfferingFilters()
         {
-            private readonly ComboBox subject = new ComboBox
+            termFilter = new System.Windows.Forms.ComboBox
             {
-                DropDownStyle = ComboBoxStyle.DropDownList
+                DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList,
+                Width = 240
             };
-            private readonly ComboBox term = new ComboBox
+            departmentFilter = new System.Windows.Forms.ComboBox
             {
-                DropDownStyle = ComboBoxStyle.DropDownList
+                DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList,
+                Width = 220
             };
-            private readonly ComboBox program = new ComboBox
+            searchFilter = new System.Windows.Forms.TextBox
             {
-                DropDownStyle = ComboBoxStyle.DropDownList
+                Width = 230
             };
-            private readonly ComboBox year = new ComboBox
+            var filters = new System.Windows.Forms.FlowLayoutPanel
             {
-                DropDownStyle = ComboBoxStyle.DropDownList
+                Dock = System.Windows.Forms.DockStyle.Fill,
+                Padding = new System.Windows.Forms.Padding(12),
+                WrapContents = true
             };
-            private readonly TextBox sections = new TextBox();
-            private readonly CheckBox active = new CheckBox
+            toolbarCard.Controls.Clear();
+            toolbarCard.Padding = new System.Windows.Forms.Padding(0);
+            programFilter.Width = 200;
+            yearFilter.Width = 118;
+            btnCreateOffering.Width = 200;
+            btnCreateOffering.Height = 30;
+            btnCreateOffering.Text = "+ Create Subject Offering";
+            filters.Controls.AddRange(new System.Windows.Forms.Control[] { termFilter, departmentFilter, programFilter, yearFilter, searchFilter, btnCreateOffering });
+            toolbarCard.Controls.Add(filters);
+            pageLayout.RowCount = 3;
+            pageLayout.RowStyles.Clear();
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 16));
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            pageLayout.SetRow(listCard, 2);
+            grid.Columns.Insert(4, new System.Windows.Forms.DataGridViewTextBoxColumn { HeaderText = "Schedule / Room", Name = "colSchedule", FillWeight = 180 });
+            float[] weights =
             {
-                Text = "Active offering"
+                9,
+                22,
+                15,
+                10,
+                26,
+                9,
+                9
             };
-#region Presentation and responsive layout
-            private void AddRow(string label, Control input, int top)
+            for (int index = 0; index < grid.Columns.Count; index++)
+                grid.Columns[index].FillWeight = weights[index];
+            grid.ColumnHeadersDefaultCellStyle.Padding = new System.Windows.Forms.Padding(6, 0, 4, 0);
+            grid.DefaultCellStyle.Padding = new System.Windows.Forms.Padding(6, 3, 4, 3);
+            colLoadingStatus.HeaderText = "Status";
+            grid.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            grid.AutoSizeRowsMode = System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCells;
+            yearFilter.Items.Clear();
+            yearFilter.Items.AddRange(new object[] { "All Year Levels", "1st Year", "2nd Year", "3rd Year", "4th Year" });
+            yearFilter.SelectedIndex = 0;
+            foreach (var combo in new[]
             {
-                Controls.Add(new Label { Text = label, Location = new System.Drawing.Point(18, top + 5), AutoSize = true });
-                input.SetBounds(165, top, 249, 28);
-                Controls.Add(input);
+                programFilter,
+                departmentFilter
             }
 
-#endregion
-            private void InitializeOfferingEditorAppearance(SubjectOffering existing)
+            )
             {
-                Text = existing == null ? "Create Subject Offering" : "Manage Subject Offering";
-                StartPosition = FormStartPosition.CenterParent;
-                FormBorderStyle = FormBorderStyle.FixedDialog;
-                ClientSize = new System.Drawing.Size(430, 360);
-                MaximizeBox = false;
-                MinimizeBox = false;
-                AddRow("Subject", subject, 18);
-                AddRow("Academic term", term, 72);
-                AddRow("Program", program, 126);
-                AddRow("Year level", year, 180);
-                AddRow("Sections", sections, 234);
-            }
-
-            private void InitializeOfferingStatusAppearance()
-            {
-                active.Location = new System.Drawing.Point(165, 272);
-                active.AutoSize = true;
-                Controls.Add(active);
-            }
-
-            private void InitializeOfferingEditorButtons(SubjectOffering existing)
-            {
-                var save = new Button
-                {
-                    Text = "Save",
-                    Location = new System.Drawing.Point(248, 310),
-                    Size = new System.Drawing.Size(78, 32)
-                };
-                save.Click += Save;
-                var cancel = new Button
-                {
-                    Text = "Cancel",
-                    Location = new System.Drawing.Point(336, 310),
-                    Size = new System.Drawing.Size(78, 32),
-                    DialogResult = DialogResult.Cancel
-                };
-                Controls.Add(save);
-                Controls.Add(cancel);
-                if (existing != null)
-                {
-                    var delete = new Button
-                    {
-                        Text = "Delete",
-                        Location = new System.Drawing.Point(18, 310),
-                        Size = new System.Drawing.Size(78, 32)
-                    };
-                    delete.Click += DeleteOffering_Click;
-                    Controls.Add(delete);
-                }
-
-                AcceptButton = save;
-                CancelButton = cancel;
+                combo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+                combo.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+                combo.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
             }
         }
     }

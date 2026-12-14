@@ -11,7 +11,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
     {
         private readonly SubjectRepository repository;
         private readonly Subject subjectBeingEdited;
-
         public int AffectedSubjectId { get; private set; }
         public bool WasDeleted { get; private set; }
 
@@ -21,6 +20,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             repository = new SubjectRepository(DbConnectionFactory.Default);
             subjectBeingEdited = existingSubject;
             LoadDepartments();
+            InitializeProgramAppearance();
+            cboDepartment.SelectedIndexChanged += (sender, args) => LoadPrograms();
             nudLectureUnits.ValueChanged += InputUnitsChanged;
             nudLabUnits.ValueChanged += InputUnitsChanged;
             ConfigureMode();
@@ -43,7 +44,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblHeader.Text = Text;
             lblSubtitle.Text = editing ? subjectBeingEdited.DisplayId : "Add a subject to the master curriculum catalog.";
             btnDelete.Visible = editing;
-
             nudLectureUnits.Value = 0;
             nudLabUnits.Value = 0;
             if (!editing)
@@ -59,6 +59,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             UpdateTotalUnits();
             if (subjectBeingEdited.DepartmentId.HasValue)
                 cboDepartment.SelectedValue = subjectBeingEdited.DepartmentId.Value;
+            LoadPrograms();
+            cboProgram.SelectedValue = subjectBeingEdited.ProgramId ?? 0;
         }
 
         private static decimal Clamp(decimal value, decimal minimum, decimal maximum)
@@ -86,6 +88,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 MessageBox.Show("Subject code and descriptive title are required.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
             if (department == null)
             {
                 MessageBox.Show("Select a department.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -94,44 +97,48 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             try
             {
-                bool codeInUse = repository.Search(code, "", "", "").Any(existingSubject =>
-                    existingSubject.SubjectId != (subjectBeingEdited == null ? 0 : subjectBeingEdited.SubjectId) &&
-                    string.Equals((existingSubject.Code ?? "").Trim(), code, StringComparison.OrdinalIgnoreCase));
+                bool codeInUse = repository.Search(code, "", "", "").Any(existingSubject => existingSubject.SubjectId != (subjectBeingEdited == null ? 0 : subjectBeingEdited.SubjectId) && string.Equals((existingSubject.Code ?? "").Trim(), code, StringComparison.OrdinalIgnoreCase));
                 if (codeInUse)
                 {
                     MessageBox.Show("That subject code is already used.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                Subject subject = subjectBeingEdited == null
-                    ? new Subject { YearLevel = "1st Year", RequiresLab = false, ActiveThisTerm = true, Status = "Active" }
-                    : new Subject
-                    {
-                        SubjectId = subjectBeingEdited.SubjectId,
-                        YearLevel = subjectBeingEdited.YearLevel,
-                        PrerequisiteId = subjectBeingEdited.PrerequisiteId,
-                        RequiresLab = subjectBeingEdited.RequiresLab,
-                        ActiveThisTerm = subjectBeingEdited.ActiveThisTerm,
-                        Status = subjectBeingEdited.Status
-                    };
+                Subject subject = subjectBeingEdited == null ? new Subject
+                {
+                    YearLevel = "1st Year",
+                    RequiresLab = false,
+                    ActiveThisTerm = true,
+                    Status = "Active"
+                }
+
+                : new Subject
+                {
+                    SubjectId = subjectBeingEdited.SubjectId,
+                    YearLevel = subjectBeingEdited.YearLevel,
+                    PrerequisiteId = subjectBeingEdited.PrerequisiteId,
+                    RequiresLab = subjectBeingEdited.RequiresLab,
+                    ActiveThisTerm = subjectBeingEdited.ActiveThisTerm,
+                    Status = subjectBeingEdited.Status
+                };
                 subject.Code = code;
                 subject.Title = title;
                 subject.DepartmentId = department.DepartmentId;
                 subject.DepartmentName = department.Name;
+                AcademicProgram program = cboProgram.SelectedItem as AcademicProgram;
+                subject.ProgramId = program == null || program.ProgramId == 0 ? (int? )null : program.ProgramId;
                 subject.LectureUnits = nudLectureUnits.Value;
                 subject.LabUnits = nudLabUnits.Value;
                 subject.Units = (int)(nudLectureUnits.Value + nudLabUnits.Value);
-
                 if (subjectBeingEdited == null)
                     subject.SubjectId = repository.Add(subject);
                 else
                     repository.Update(subject);
-
                 AffectedSubjectId = subject.SubjectId;
                 DialogResult = DialogResult.OK;
                 Close();
             }
-            catch (MySqlException ex) when (ex.Number == 1062)
+            catch (MySqlException ex)when (ex.Number == 1062)
             {
                 MessageBox.Show("That subject code is already used.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
@@ -147,7 +154,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 return;
             if (MessageBox.Show("Delete " + subjectBeingEdited.Code + " permanently?", "Delete Subject", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 return;
-
             try
             {
                 repository.Delete(subjectBeingEdited.SubjectId);
@@ -156,7 +162,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 DialogResult = DialogResult.OK;
                 Close();
             }
-            catch (MySqlException ex) when (ex.Number == 1451)
+            catch (MySqlException ex)when (ex.Number == 1451)
             {
                 MessageBox.Show("This subject is referenced by another record and cannot be deleted. Deactivate it instead.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
@@ -164,6 +170,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             {
                 MessageBox.Show(ex.Message, "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void LoadPrograms()
+        {
+            Department department = cboDepartment.SelectedItem as Department;
+            var programs = department == null ? new System.Collections.Generic.List<AcademicProgram>() : new AcademicProgramRepository(DbConnectionFactory.Default).GetByDepartment(department.DepartmentId).Where(item => item.IsActive).ToList();
+            cboProgram.DisplayMember = "Name";
+            cboProgram.ValueMember = "ProgramId";
+            cboProgram.DataSource = new[]
+            {
+                new AcademicProgram
+                {
+                    Name = "Shared within department"
+                }
+            }.Concat(programs).ToList();
         }
     }
 }

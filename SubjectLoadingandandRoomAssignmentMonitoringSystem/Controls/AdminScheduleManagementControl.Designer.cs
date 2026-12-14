@@ -562,6 +562,82 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 CancelButton = cancel;
             }
         }
+
+        private static System.Windows.Forms.Form CreateOfferingAssignmentDialog(SubjectLoadingandandRoomAssignmentMonitoringSystem.Models.User faculty, System.Collections.Generic.List<SubjectLoadingandandRoomAssignmentMonitoringSystem.Models.Schedule> available, System.Collections.Generic.List<SubjectLoadingandandRoomAssignmentMonitoringSystem.Models.Schedule> schedules, out System.Windows.Forms.ComboBox picker)
+        {
+            var form = new System.Windows.Forms.Form
+            {
+                Text = "Assign Existing Subject Offering",
+                ClientSize = new System.Drawing.Size(650, 380),
+                StartPosition = System.Windows.Forms.FormStartPosition.CenterParent,
+                FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog,
+                MaximizeBox = false,
+                MinimizeBox = false
+            };
+            var layout = new System.Windows.Forms.TableLayoutPanel
+            {
+                Dock = System.Windows.Forms.DockStyle.Fill,
+                Padding = new System.Windows.Forms.Padding(16),
+                ColumnCount = 1,
+                RowCount = 4
+            };
+            layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40));
+            layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 45));
+            layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100));
+            layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40));
+            layout.Controls.Add(new System.Windows.Forms.Label { Text = faculty.FullName + " - compatible unassigned offerings", Dock = System.Windows.Forms.DockStyle.Fill }, 0, 0);
+            picker = new System.Windows.Forms.ComboBox
+            {
+                Dock = System.Windows.Forms.DockStyle.Top,
+                DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList,
+                DisplayMember = "SubjectText",
+                DataSource = available,
+                DropDownWidth = 600
+            };
+            picker.Format += (sender, e) =>
+            {
+                var item = e.ListItem as SubjectLoadingandandRoomAssignmentMonitoringSystem.Models.Schedule;
+                if (item != null)
+                    e.Value = item.SubjectCode + " - " + item.Section + " | " + item.Days + " " + item.TimeText;
+            };
+            layout.Controls.Add(picker, 0, 1);
+            var details = new System.Windows.Forms.TextBox
+            {
+                Dock = System.Windows.Forms.DockStyle.Fill,
+                Multiline = true,
+                ReadOnly = true,
+                ScrollBars = System.Windows.Forms.ScrollBars.Vertical
+            };
+            details.Text = "Current faculty schedule:" + System.Environment.NewLine;
+            foreach (var schedule in schedules)
+                if (schedule.FacultyId == faculty.UserId)
+                    details.Text += schedule.SubjectCode + " - " + schedule.Section + " | " + schedule.Days + " " + schedule.TimeText + System.Environment.NewLine;
+            layout.Controls.Add(details, 0, 2);
+            var buttons = new System.Windows.Forms.FlowLayoutPanel
+            {
+                Dock = System.Windows.Forms.DockStyle.Fill,
+                FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft
+            };
+            var cancel = new System.Windows.Forms.Button
+            {
+                Text = "Cancel",
+                DialogResult = System.Windows.Forms.DialogResult.Cancel,
+                Width = 100
+            };
+            var save = new System.Windows.Forms.Button
+            {
+                Text = "Assign Offering",
+                DialogResult = System.Windows.Forms.DialogResult.OK,
+                Width = 140
+            };
+            buttons.Controls.Add(cancel);
+            buttons.Controls.Add(save);
+            layout.Controls.Add(buttons, 0, 3);
+            form.Controls.Add(layout);
+            form.AcceptButton = save;
+            form.CancelButton = cancel;
+            return form;
+        }
 #endregion
     }
 }

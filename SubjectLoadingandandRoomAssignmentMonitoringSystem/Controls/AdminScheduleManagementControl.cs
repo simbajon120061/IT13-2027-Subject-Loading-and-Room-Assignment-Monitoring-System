@@ -256,20 +256,24 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             if (selectedFaculty == null)
                 throw new ArgumentNullException("selectedFaculty");
             var scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
-            List<Subject> activeSubjects = new SubjectRepository(DbConnectionFactory.Default).Search("", "", "", "Active");
-            if (activeSubjects.Count == 0)
+            var schedules = scheduleRepository.GetAll();
+            var offerings = new SubjectOfferingRepository(DbConnectionFactory.Default).GetAll();
+            var available = new FacultyLoadingService().AvailableOfferings(selectedFaculty.UserId, schedules, offerings).Where(item => preselectedSubject == null || item.SubjectId == preselectedSubject.SubjectId).ToList();
+            if (available.Count == 0)
             {
-                MessageBox.Show("Add an active subject before assigning a faculty load.", "Faculty Loading", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("No unassigned subject offerings fit this faculty member's schedule. Create or adjust an offering first.", "Faculty Loading", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return false;
             }
 
-            using (var dialog = new ScheduleDialog(activeSubjects, new List<User> { selectedFaculty }, selectedFaculty, preselectedSubject))
+            ComboBox offeringPicker;
+            using (var dialog = CreateOfferingAssignmentDialog(selectedFaculty, available, schedules, out offeringPicker))
             {
                 if (dialog.ShowDialog(owner) != DialogResult.OK)
                     return false;
-                if (!IsFacultyLoadAllowed(dialog.Schedule, owner))
+                Schedule selected = offeringPicker.SelectedItem as Schedule;
+                if (selected == null)
                     return false;
-                scheduleRepository.Add(dialog.Schedule);
+                scheduleRepository.AssignFaculty(selected.ScheduleId, selectedFaculty.UserId);
                 return true;
             }
         }
@@ -281,7 +285,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             Dictionary<int, int> unitsBySubject = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
             if (!unitsBySubject.ContainsKey(candidate.SubjectId))
                 throw new InvalidOperationException("The selected subject is no longer available.");
-            int currentUnits = scheduleRepository.GetAll().Where(schedule => schedule.FacultyId == candidate.FacultyId).Sum(schedule => unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
+            int currentUnits = scheduleRepository.GetAll().Where(schedule => schedule.FacultyId == candidate.FacultyId).GroupBy(schedule => schedule.LoadKey).Select(group => group.First()).Sum(schedule => unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
             int addedUnits = unitsBySubject[candidate.SubjectId];
             var settings = new SystemSettingsStore(DbConnectionFactory.Default);
             int defaultMax;
@@ -397,15 +401,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 };
                 string[] tokens = candidate.DayTokens().Select(day =>
                 {
-                    string normalized = new string(day.Where(character => !char.IsWhiteSpace(character)).ToArray()).ToUpperInvariant();
+                    string normalized = new string (day.Where(character => !char.IsWhiteSpace(character)).ToArray()).ToUpperInvariant();
                     switch (normalized)
                     {
-                        case "MONDAY": return "MON";
-                        case "TUESDAY": return "TUE";
-                        case "WEDNESDAY": return "WED";
-                        case "THURSDAY": return "THU";
-                        case "FRIDAY": return "FRI";
-                        default: return normalized;
+                        case "MONDAY":
+                            return "MON";
+                        case "TUESDAY":
+                            return "TUE";
+                        case "WEDNESDAY":
+                            return "WED";
+                        case "THURSDAY":
+                            return "THU";
+                        case "FRIDAY":
+                            return "FRI";
+                        default:
+                            return normalized;
                     }
                 }).ToArray();
                 if (tokens.Length == 0 || tokens.Any(day => !allowedDays.Contains(day)))

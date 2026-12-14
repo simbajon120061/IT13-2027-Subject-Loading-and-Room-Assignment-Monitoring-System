@@ -5,6 +5,32 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class RegistrarSubjectManagementControl
     {
+        private ComboBox cboProgramFilter;
+        private void ConfigureProgramFilter()
+        {
+            cboProgramFilter = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                DropDownWidth = 360,
+                Margin = new Padding(0, 0, 12, 0),
+                Font = new Font("Segoe UI", 9F),
+                Name = "cboProgramFilter"
+            };
+            pnlToolbar.SuspendLayout();
+            pnlToolbar.ColumnCount = 5;
+            pnlToolbar.ColumnStyles.Clear();
+            pnlToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36));
+            pnlToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32));
+            pnlToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32));
+            pnlToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 88));
+            pnlToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+            pnlToolbar.SetColumn(btnAdd, 3);
+            pnlToolbar.SetColumn(lblCatalogCount, 4);
+            pnlToolbar.Controls.Add(cboProgramFilter, 2, 0);
+            pnlToolbar.ResumeLayout(true);
+        }
+
         private System.ComponentModel.IContainer components = null;
         private TableLayoutPanel contentLayout;
         private RoundedPanel subjectListCard;
@@ -19,7 +45,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DataGridViewTextBoxColumn colUnits;
         private DataGridViewButtonColumn colEdit;
         private Button btnAdd;
-
         protected override void Dispose(bool disposing)
         {
             if (disposing && components != null)
@@ -48,7 +73,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             subjectListCard.SuspendLayout();
             pnlToolbar.SuspendLayout();
             SuspendLayout();
-
             contentLayout.BackColor = Color.FromArgb(247, 249, 247);
             contentLayout.ColumnCount = 1;
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
@@ -57,7 +81,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             contentLayout.RowCount = 1;
             contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contentLayout.Controls.Add(subjectListCard, 0, 0);
-
             subjectListCard.BackColor = Color.White;
             subjectListCard.BorderColor = Color.FromArgb(193, 207, 204);
             subjectListCard.CornerRadius = 10;
@@ -66,7 +89,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             subjectListCard.Padding = new Padding(12);
             subjectListCard.Controls.Add(dgvSubjects);
             subjectListCard.Controls.Add(pnlToolbar);
-
             pnlToolbar.BackColor = Color.White;
             pnlToolbar.ColumnCount = 4;
             pnlToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
@@ -83,14 +105,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             pnlToolbar.Controls.Add(cboDepartmentFilter, 1, 0);
             pnlToolbar.Controls.Add(btnAdd, 2, 0);
             pnlToolbar.Controls.Add(lblCatalogCount, 3, 0);
-
             txtSearch.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             txtSearch.BorderStyle = BorderStyle.FixedSingle;
             txtSearch.Font = new Font("Segoe UI", 9F);
             txtSearch.Margin = new Padding(0, 0, 12, 0);
             txtSearch.Name = "txtSearch";
             txtSearch.TabIndex = 0;
-
             cboDepartmentFilter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             cboDepartmentFilter.DropDownStyle = ComboBoxStyle.DropDownList;
             cboDepartmentFilter.DropDownWidth = 360;
@@ -98,7 +118,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboDepartmentFilter.Margin = new Padding(0, 0, 12, 0);
             cboDepartmentFilter.Name = "cboDepartmentFilter";
             cboDepartmentFilter.TabIndex = 1;
-
             btnAdd.BackColor = Color.FromArgb(0, 75, 69);
             btnAdd.Cursor = Cursors.Hand;
             btnAdd.Dock = DockStyle.Fill;
@@ -111,7 +130,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnAdd.TabIndex = 2;
             btnAdd.Text = "+ Add";
             btnAdd.UseVisualStyleBackColor = false;
-
             lblCatalogCount.AutoEllipsis = true;
             lblCatalogCount.AutoSize = false;
             lblCatalogCount.Dock = DockStyle.Fill;
@@ -122,7 +140,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblCatalogCount.TabIndex = 3;
             lblCatalogCount.Text = "Subjects in catalog";
             lblCatalogCount.TextAlign = ContentAlignment.MiddleRight;
-
             dgvSubjects.AllowUserToAddRows = false;
             dgvSubjects.AllowUserToDeleteRows = false;
             dgvSubjects.AllowUserToResizeRows = false;
@@ -143,7 +160,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             dgvSubjects.RowHeadersVisible = false;
             dgvSubjects.RowTemplate.Height = 50;
             dgvSubjects.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-
             colCode.FillWeight = 82F;
             colCode.HeaderText = "Code";
             colCode.Name = "colCode";
@@ -167,7 +183,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             colEdit.ReadOnly = true;
             colEdit.Text = "Edit";
             colEdit.UseColumnTextForButtonValue = true;
-
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(247, 249, 247);

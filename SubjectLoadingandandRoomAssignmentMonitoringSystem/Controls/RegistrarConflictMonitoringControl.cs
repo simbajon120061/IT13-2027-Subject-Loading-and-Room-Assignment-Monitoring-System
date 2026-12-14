@@ -143,9 +143,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             resolvedIssues.Clear();
             conflictingScheduleIds.Clear();
             var seenPairs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            bool blockRoom = ReadSetting("BlockRoomConflicts", true);
-            bool blockFaculty = ReadSetting("BlockFacultyConflicts", true);
-            bool blockSection = ReadSetting("BlockSectionConflicts", true);
+            bool blockRoom = true;
+            bool blockFaculty = true;
+            bool blockSection = true;
             foreach (Schedule first in schedules.OrderBy(schedule => schedule.StartTime).ThenBy(schedule => schedule.SubjectCode))
             {
                 foreach (Schedule second in schedules.Where(schedule => schedule.ScheduleId > first.ScheduleId))
@@ -153,7 +153,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     if (!first.Overlaps(second))
                         continue;
                     bool sameSection = blockSection && Equal(first.Section, second.Section);
-                    bool sameRoom = blockRoom && Equal(first.Room, second.Room);
+                    bool sameRoom = blockRoom && !string.IsNullOrWhiteSpace(first.Room) && Equal(first.Room, second.Room);
                     bool sameFaculty = blockFaculty && first.FacultyId > 0 && first.FacultyId == second.FacultyId;
                     if (!sameSection && !sameRoom && !sameFaculty)
                         continue;
@@ -230,7 +230,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 defaultMaximum = 24;
             foreach (IGrouping<int, Schedule> load in schedules.Where(schedule => schedule.FacultyId > 0).GroupBy(schedule => schedule.FacultyId))
             {
-                int assigned = load.Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0);
+                int assigned = load.GroupBy(item => item.LoadKey).Select(group => group.First()).Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0);
                 int maximum = facultyLoadRepository.GetMaxUnits(load.Key, defaultMaximum);
                 if (assigned <= maximum || facultyLoadRepository.IsOverloadApproved(load.Key))
                     continue;
@@ -674,10 +674,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private List<Schedule> FindLocalConflicts(Schedule candidate, int excludedId)
         {
-            bool blockRoom = ReadSetting("BlockRoomConflicts", true);
-            bool blockFaculty = ReadSetting("BlockFacultyConflicts", true);
-            bool blockSection = ReadSetting("BlockSectionConflicts", true);
-            return schedules.Where(other => other.ScheduleId != excludedId && candidate.Overlaps(other) && ((blockRoom && Equal(candidate.Room, other.Room)) || (blockFaculty && candidate.FacultyId > 0 && candidate.FacultyId == other.FacultyId) || (blockSection && Equal(candidate.Section, other.Section)))).ToList();
+            bool blockRoom = true;
+            bool blockFaculty = true;
+            bool blockSection = true;
+            return schedules.Where(other => other.ScheduleId != excludedId && candidate.Overlaps(other) && ((blockRoom && !string.IsNullOrWhiteSpace(candidate.Room) && Equal(candidate.Room, other.Room)) || (blockFaculty && candidate.FacultyId > 0 && candidate.FacultyId == other.FacultyId) || (blockSection && Equal(candidate.Section, other.Section)))).ToList();
         }
 
         private string GetScheduleDepartment(Schedule schedule)
@@ -767,6 +767,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             return new Schedule
             {
                 ScheduleId = source.ScheduleId,
+                AcademicTermId = source.AcademicTermId,
+                SubjectOfferingId = source.SubjectOfferingId,
                 SubjectId = source.SubjectId,
                 SubjectCode = source.SubjectCode,
                 SubjectTitle = source.SubjectTitle,
@@ -866,15 +868,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             public DateTime SubmittedAt { get; set; }
         }
 
-        private enum IssueKind
-        {
-            SectionOverlap,
-            RoomCollision,
-            FacultyOverlap,
-            Overload,
-            ResolvedRequest
-        }
-
         private sealed class SlotChoice
         {
             public string Day { get; private set; }
@@ -940,6 +933,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     return description + " · Capacity too small";
                 return description + " · Eligible";
             }
+        }
+
+        private enum IssueKind
+        {
+            SectionOverlap,
+            RoomCollision,
+            FacultyOverlap,
+            Overload,
+            ResolvedRequest
         }
     }
 }

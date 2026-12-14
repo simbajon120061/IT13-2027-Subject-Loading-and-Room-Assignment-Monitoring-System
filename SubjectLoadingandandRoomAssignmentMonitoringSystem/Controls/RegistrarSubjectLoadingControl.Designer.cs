@@ -581,8 +581,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             int availableWidth = ClientSize.Width - margin * 2;
             int detailWidth = Math.Min(392, Math.Max(320, (int)(availableWidth * 0.40)));
             int listWidth = Math.Max(420, availableWidth - detailWidth - gap);
-            int listHeight = Math.Max(240, ClientSize.Height - top - margin);
-            int detailHeight = 395;
+            int listHeight = Math.Max(370, ClientSize.Height - margin * 2);
+            int detailHeight = Math.Max(360, Math.Min(listHeight, 515));
             pnlListCard.SetBounds(margin, top, listWidth, listHeight);
             pnlToolbar.SetBounds(1, 1, listWidth - 2, 64);
             dgvFacultyLoad.SetBounds(1, 65, listWidth - 2, listHeight - 66);
@@ -605,14 +605,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             label4.ForeColor = Color.FromArgb(31, 40, 39);
             label4.SetBounds(px, 92, formWidth, 18);
             cboSubject.SetBounds(px, 113, formWidth, 38);
-            pnlAssigned.SetBounds(px, 165, formWidth, 88);
+            int assignedHeight = Math.Max(76, detailHeight - 325);
+            pnlAssigned.SetBounds(px, 165, formWidth, assignedHeight);
             lblAssignedTitle.SetBounds(12, 10, formWidth - 24, 18);
-            lblAssignedCourses.SetBounds(12, 34, formWidth - 24, 46);
-            lblLoadResult.SetBounds(px, 265, formWidth, 54);
+            lblAssignedCourses.SetBounds(12, 34, formWidth - 24, Math.Max(30, assignedHeight - 45));
+            int previewTop = pnlAssigned.Bottom + 11;
+            lblLoadResult.SetBounds(px, previewTop, formWidth, Math.Max(30, Math.Min(74, detailHeight - 75 - previewTop)));
             lblLoadResult.AutoSize = false;
             lblLoadResult.Padding = new Padding(10, 4, 10, 4);
             btnAssignSubject.Text = "Assign Subject to Faculty";
-            btnAssignSubject.SetBounds(px, 333, formWidth, 38);
+            btnAssignSubject.SetBounds(px, detailHeight - 63, formWidth, 38);
             btnAssignSubject.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
         }
 

@@ -157,13 +157,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     Filter = pdf ? "PDF document (*.pdf)|*.pdf" : "CSV file (*.csv)|*.csv",
                     FileName = safeName + (pdf ? ".pdf" : ".csv")
-                })
+                }
+
+                )
                 {
                     if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
                         return;
                     if (pdf)
                     {
-                        var lines = new List<string> { title, "Generated " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"), "", string.Join(" | ", data.Headers) };
+                        var lines = new List<string>
+                        {
+                            title,
+                            "Generated " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
+                            "",
+                            string.Join(" | ", data.Headers)
+                        };
                         lines.AddRange(data.Rows.Select(row => string.Join(" | ", row)));
                         File.WriteAllBytes(dialog.FileName, CreatePdf(lines));
                     }
@@ -176,6 +184,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                         File.WriteAllText(dialog.FileName, csv.ToString(), new UTF8Encoding(true));
                     }
                 }
+
                 MessageBox.Show("Report exported successfully.", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -192,10 +201,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 foreach (User member in faculty.OrderBy(item => item.FullName))
                 {
                     List<Schedule> assigned = schedules.Where(item => item.FacultyId == member.UserId).ToList();
-                    int units = assigned.Sum(item => subjectsById.ContainsKey(item.SubjectId) ? subjectsById[item.SubjectId].Units : 0);
+                    int units = assigned.GroupBy(item => item.LoadKey).Select(group => group.First()).Sum(item => subjectsById.ContainsKey(item.SubjectId) ? subjectsById[item.SubjectId].Units : 0);
                     int maximum = facultyLoadRepository.GetMaxUnits(member.UserId, defaultMaxUnits);
                     data.Rows.Add(new[] { member.FullName, member.DepartmentName ?? "", assigned.Count.ToString(), units.ToString(), maximum.ToString(), units > maximum ? "Over Limit" : "Within Limit" });
                 }
+
                 return data;
             }
 
@@ -207,6 +217,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     int assigned = schedules.Count(item => string.Equals(item.Room, room.Name, StringComparison.OrdinalIgnoreCase));
                     data.Rows.Add(new[] { room.Name, room.RoomType, room.Capacity.ToString(), assigned.ToString(), assigned == 0 ? "No scheduled classes" : "In use by scheduled classes" });
                 }
+
                 return data;
             }
 
@@ -228,9 +239,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     if (!first.Overlaps(second))
                         continue;
                     var issues = new List<string>();
-                    if (string.Equals(first.Room, second.Room, StringComparison.OrdinalIgnoreCase))
+                    if (!string.IsNullOrWhiteSpace(first.Room) && string.Equals(first.Room, second.Room, StringComparison.OrdinalIgnoreCase))
                         issues.Add("Room collision");
-                    if (first.FacultyId == second.FacultyId)
+                    if (first.FacultyId > 0 && first.FacultyId == second.FacultyId)
                         issues.Add("Faculty overlap");
                     if (string.Equals(first.Section, second.Section, StringComparison.OrdinalIgnoreCase))
                         issues.Add("Section overlap");
@@ -239,6 +250,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     audit.Rows.Add(new[] { string.Join("; ", issues), first.SubjectCode + " / " + first.Section + " / " + first.Room, second.SubjectCode + " / " + second.Section + " / " + second.Room, string.Join(", ", first.DayTokens().Intersect(second.DayTokens(), StringComparer.OrdinalIgnoreCase)) + " " + first.StartTime.ToString(@"hh\:mm") + "–" + first.EndTime.ToString(@"hh\:mm"), first.StatusText + " / " + second.StatusText });
                 }
             }
+
             if (audit.Rows.Count == 0)
                 audit.Rows.Add(new[] { "No overlaps found", "", "", "", "" });
             return audit;
@@ -365,7 +377,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     int assignedSubjects = assigned.Select(schedule => schedule.SubjectId).Distinct().Count();
                     if (assignedSubjects > 0)
                         loadedFaculty++;
-                    decimal units = assigned.Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0);
+                    decimal units = assigned.GroupBy(item => item.LoadKey).Select(group => group.First()).Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0);
                     double hours = assigned.Sum(schedule => Math.Max(0, (schedule.EndTime - schedule.StartTime).TotalHours) * Math.Max(1, schedule.DayTokens().Count()));
                     int maxUnits = facultyLoadRepository.GetMaxUnits(member.UserId, defaultMaxUnits);
                     string overload = "None";
@@ -416,9 +428,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     if (!first.Overlaps(second))
                         continue;
                     var issueTypes = new List<string>();
-                    if (string.Equals(first.Room, second.Room, StringComparison.OrdinalIgnoreCase))
+                    if (!string.IsNullOrWhiteSpace(first.Room) && string.Equals(first.Room, second.Room, StringComparison.OrdinalIgnoreCase))
                         issueTypes.Add("Room Collision");
-                    if (first.FacultyId == second.FacultyId)
+                    if (first.FacultyId > 0 && first.FacultyId == second.FacultyId)
                         issueTypes.Add("Faculty Overlap");
                     if (string.Equals(first.Section, second.Section, StringComparison.OrdinalIgnoreCase))
                         issueTypes.Add("Section Overlap");

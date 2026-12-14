@@ -141,7 +141,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             List<Schedule> facultySchedules = scheduleRepository.GetAll().Where(schedule => schedule.FacultyId == user.UserId).ToList();
             List<Subject> subjects = subjectRepository.Search("", "", "", "");
             Dictionary<int, int> unitsBySubject = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
-            int currentUnits = facultySchedules.Sum(schedule => unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
+            int currentUnits = facultySchedules.GroupBy(item => item.LoadKey).Select(group => group.First()).Sum(schedule => unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
             var settings = new SystemSettingsStore(DbConnectionFactory.Default);
             int defaultMax;
             if (!int.TryParse(settings.Get("FullTimeMaxUnits", "24"), out defaultMax))
