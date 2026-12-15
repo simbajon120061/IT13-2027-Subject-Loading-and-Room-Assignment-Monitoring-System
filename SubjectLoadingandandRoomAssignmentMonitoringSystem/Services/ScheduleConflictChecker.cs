@@ -11,8 +11,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
         {
             if (candidate == null) throw new ArgumentNullException("candidate");
             if (existing == null) throw new ArgumentNullException("existing");
+            if (string.Equals(candidate.StatusText, "Cancelled", StringComparison.OrdinalIgnoreCase)) return new List<Schedule>();
 
             return existing.Where(schedule => schedule != null && schedule.ScheduleId != excludedScheduleId &&
+                !string.Equals(schedule.StatusText, "Cancelled", StringComparison.OrdinalIgnoreCase) &&
                 candidate.Overlaps(schedule) &&
                 (SameRoom(candidate, schedule) || SameFaculty(candidate, schedule) || SameSection(candidate, schedule)))
                 .ToList();

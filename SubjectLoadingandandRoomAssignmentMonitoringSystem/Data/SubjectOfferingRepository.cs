@@ -12,13 +12,20 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public List<SubjectOffering> GetAll()
         {
+            return GetForTerm(null);
+        }
+
+        public List<SubjectOffering> GetForTerm(int? termId)
+        {
             const string sql = @"SELECT o.SubjectOfferingId,o.SubjectId,o.AcademicTermId,o.ProgramId,o.YearLevel,o.Sections,o.Status,
  s.Code,s.Title,CAST(s.LectureHours + s.LabHours / 3 AS SIGNED),t.Name,p.Code,p.Name FROM SubjectOfferings o
  INNER JOIN Subjects s ON s.SubjectId=o.SubjectId INNER JOIN AcademicTerms t ON t.AcademicTermId=o.AcademicTermId
- INNER JOIN Programs p ON p.ProgramId=o.ProgramId ORDER BY t.StartDate DESC,p.Code,o.YearLevel,s.Code";
+ INNER JOIN Programs p ON p.ProgramId=o.ProgramId
+ WHERE o.AcademicTermId=COALESCE(@termId,(SELECT AcademicTermId FROM AcademicTerms WHERE IsCurrent=1 LIMIT 1))
+ ORDER BY t.StartDate DESC,p.Code,o.YearLevel,s.Code";
             var items = new List<SubjectOffering>();
             using (var connection=factory.CreateConnection()) using(var command=new MySqlCommand(sql,connection))
-            { connection.Open(); using(var reader=command.ExecuteReader()) while(reader.Read()) items.Add(Map(reader)); }
+            { command.Parameters.AddWithValue("@termId", (object)termId ?? DBNull.Value); connection.Open(); using(var reader=command.ExecuteReader()) while(reader.Read()) items.Add(Map(reader)); }
             return items;
         }
 

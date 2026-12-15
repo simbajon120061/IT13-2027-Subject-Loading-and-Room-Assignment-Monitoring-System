@@ -617,7 +617,7 @@ SELECT 'DayStart', '08:00'
 WHERE NOT EXISTS (SELECT 1 FROM ApplicationSettings WHERE SettingKey = 'DayStart');
 
 INSERT INTO ApplicationSettings (SettingKey, SettingValue)
-SELECT 'DayEnd', '17:00'
+SELECT 'DayEnd', '21:30'
 WHERE NOT EXISTS (SELECT 1 FROM ApplicationSettings WHERE SettingKey = 'DayEnd');
 
 INSERT INTO ApplicationSettings (SettingKey, SettingValue)

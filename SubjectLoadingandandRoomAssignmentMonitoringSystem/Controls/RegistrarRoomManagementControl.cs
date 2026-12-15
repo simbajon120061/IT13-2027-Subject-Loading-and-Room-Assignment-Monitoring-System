@@ -102,7 +102,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 SlotOne = OccupancyFor(room, new TimeSpan(8, 0, 0), new TimeSpan(9, 30, 0)),
                 SlotTwo = OccupancyFor(room, new TimeSpan(10, 0, 0), new TimeSpan(11, 30, 0)),
                 SlotThree = OccupancyFor(room, new TimeSpan(13, 0, 0), new TimeSpan(14, 30, 0)),
-                SlotFour = OccupancyFor(room, new TimeSpan(15, 0, 0), new TimeSpan(16, 30, 0))
+                SlotFour = OccupancyFor(room, new TimeSpan(15, 0, 0), new TimeSpan(16, 30, 0)),
+                SlotFive = OccupancyFor(room, new TimeSpan(16, 30, 0), new TimeSpan(18, 0, 0)),
+                SlotSix = OccupancyFor(room, new TimeSpan(18, 0, 0), new TimeSpan(19, 30, 0)),
+                SlotSeven = OccupancyFor(room, new TimeSpan(19, 30, 0), SchedulingHours.End)
             };
         }
 
@@ -211,6 +214,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             public string SlotTwo { get; set; }
             public string SlotThree { get; set; }
             public string SlotFour { get; set; }
+            public string SlotFive { get; set; }
+            public string SlotSix { get; set; }
+            public string SlotSeven { get; set; }
         }
 
         private sealed partial class AddRoomDialog : Form

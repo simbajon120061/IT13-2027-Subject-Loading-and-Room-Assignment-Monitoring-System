@@ -253,9 +253,41 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         public static bool AddClassForFaculty(User selectedFaculty, IWin32Window owner, Subject preselectedSubject)
         {
+            Schedule affectedSchedule;
+            return AddClassForFaculty(selectedFaculty, owner, preselectedSubject, out affectedSchedule);
+        }
+
+        public static bool CreateScheduleForFaculty(User selectedFaculty, IWin32Window owner, out Schedule affectedSchedule)
+        {
+            return AddClassForFaculty(selectedFaculty, owner, null, out affectedSchedule);
+        }
+
+        private static bool AddClassForFaculty(User selectedFaculty, IWin32Window owner, Subject preselectedSubject, out Schedule affectedSchedule)
+        {
+            affectedSchedule = null;
             if (selectedFaculty == null)
                 throw new ArgumentNullException("selectedFaculty");
             var scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
+            var currentSchedules = scheduleRepository.GetAll();
+            int? subjectId = preselectedSubject == null ? (int?)null : preselectedSubject.SubjectId;
+            var unassigned = FacultyLoadingService.AvailableClasses(selectedFaculty.UserId, currentSchedules, subjectId);
+            bool hasUnassignedClasses = currentSchedules.Any(s => s.FacultyId == 0 && s.StatusText != "Cancelled" && (!subjectId.HasValue || s.SubjectId == subjectId.Value));
+            if (hasUnassignedClasses)
+            {
+                if (unassigned.Count == 0)
+                {
+                    MessageBox.Show("No unassigned classes fit " + selectedFaculty.FullName + "'s available times. Choose another faculty member or adjust a class schedule.", "No Available Classes", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return false;
+                }
+                using (var dialog = new UnassignedClassPickerDialog(unassigned, selectedFaculty.FullName))
+                {
+                    if (dialog.ShowDialog(owner) != DialogResult.OK) return false;
+                    if (dialog.SelectedSchedule == null) return false;
+                    scheduleRepository.AssignFaculty(dialog.SelectedSchedule.ScheduleId, selectedFaculty.UserId);
+                    affectedSchedule = dialog.SelectedSchedule;
+                    return true;
+                }
+            }
             List<Subject> activeSubjects = new SubjectRepository(DbConnectionFactory.Default).Search("", "", "", "Active");
             if (activeSubjects.Count == 0)
             {
@@ -269,7 +301,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     return false;
                 if (!IsFacultyLoadAllowed(dialog.Schedule, owner))
                     return false;
-                scheduleRepository.Add(dialog.Schedule);
+                dialog.Schedule.ScheduleId = scheduleRepository.Add(dialog.Schedule);
+                affectedSchedule = dialog.Schedule;
                 return true;
             }
         }
@@ -281,7 +314,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             Dictionary<int, int> unitsBySubject = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
             if (!unitsBySubject.ContainsKey(candidate.SubjectId))
                 throw new InvalidOperationException("The selected subject is no longer available.");
-            int currentUnits = scheduleRepository.GetAll().Where(schedule => schedule.FacultyId == candidate.FacultyId).Sum(schedule => unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
+            int currentUnits = Schedule.DistinctClasses(scheduleRepository.GetAll().Where(schedule => schedule.FacultyId == candidate.FacultyId)).Sum(schedule => unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
             int addedUnits = unitsBySubject[candidate.SubjectId];
             var settings = new SystemSettingsStore(DbConnectionFactory.Default);
             int defaultMax;
@@ -356,8 +389,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 TimeSpan dayEnd;
                 if (!TimeSpan.TryParse(settings.Get("DayStart", "08:00"), out dayStart))
                     dayStart = TimeSpan.FromHours(8);
-                if (!TimeSpan.TryParse(settings.Get("DayEnd", "17:00"), out dayEnd))
-                    dayEnd = TimeSpan.FromHours(17);
+                if (!TimeSpan.TryParse(settings.Get("DayEnd", SchedulingHours.DefaultDayEnd), out dayEnd))
+                    dayEnd = SchedulingHours.End;
                 if (candidate.StartTime < dayStart || candidate.EndTime > dayEnd)
                     return "Class times must be within the configured day (" + dayStart.ToString(@"hh\:mm") + "-" + dayEnd.ToString(@"hh\:mm") + ").";
                 int slotLength;

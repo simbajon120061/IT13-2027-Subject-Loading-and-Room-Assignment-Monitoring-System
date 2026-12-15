@@ -337,6 +337,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 #region Presentation and responsive layout
         private void ConfigureScheduleViewFilter()
         {
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "slotFiveColumn", DataPropertyName = "SlotFive", HeaderText = "16:30–18:00", FillWeight = 105, MinimumWidth = 100 });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "slotSixColumn", DataPropertyName = "SlotSix", HeaderText = "18:00–19:30", FillWeight = 105, MinimumWidth = 100 });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "slotSevenColumn", DataPropertyName = "SlotSeven", HeaderText = "19:30–21:30", FillWeight = 115, MinimumWidth = 110 });
             scheduleViewFilter.DropDownStyle = ComboBoxStyle.DropDownList;
             scheduleViewFilter.Name = "scheduleViewFilter";
             scheduleViewFilter.TabIndex = 2;

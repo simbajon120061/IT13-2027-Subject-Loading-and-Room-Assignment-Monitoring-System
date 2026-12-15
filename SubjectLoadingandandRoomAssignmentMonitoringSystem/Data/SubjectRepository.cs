@@ -20,7 +20,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             var subjects = new List<Subject>();
             const string sql = @"
-                SELECT s.SubjectId, s.Code, s.Title, s.LectureHours, s.LabHours / 3 AS LabUnits,
+                SELECT s.SubjectId, s.Code, s.Title, s.LectureHours, s.LabHours,
                        s.DepartmentId, d.Name AS DepartmentName, s.YearLevel, s.PrerequisiteId,
                        p.Code AS PrerequisiteCode, s.RequiresLab, s.ActiveThisTerm, s.Status
                 FROM Subjects s
@@ -115,9 +115,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             cmd.Parameters.AddWithValue("@code", subject.Code);
             cmd.Parameters.AddWithValue("@title", subject.Title);
+            subject.Units = Convert.ToInt32(subject.TotalUnits);
             cmd.Parameters.AddWithValue("@units", subject.Units);
-            cmd.Parameters.AddWithValue("@lecture", subject.LectureUnits);
-            cmd.Parameters.AddWithValue("@lab", subject.LabUnits * 3m);
+            cmd.Parameters.AddWithValue("@lecture", subject.LectureHours);
+            cmd.Parameters.AddWithValue("@lab", subject.LabHours);
             cmd.Parameters.AddWithValue("@department", (object)subject.DepartmentId ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@year", (object)subject.YearLevel ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@prerequisite", (object)subject.PrerequisiteId ?? DBNull.Value);
@@ -129,15 +130,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         private static Subject Map(IDataRecord reader)
         {
             decimal lectureUnits = Convert.ToDecimal(reader["LectureHours"]);
-            decimal labUnits = Convert.ToDecimal(reader["LabUnits"]);
+            decimal labHours = Convert.ToDecimal(reader["LabHours"]);
             return new Subject
             {
                 SubjectId = Convert.ToInt32(reader["SubjectId"]),
                 Code = Convert.ToString(reader["Code"]),
                 Title = Convert.ToString(reader["Title"]),
-                Units = Convert.ToInt32(lectureUnits + labUnits),
+                Units = Convert.ToInt32(lectureUnits + labHours / 3m),
                 LectureUnits = lectureUnits,
-                LabUnits = labUnits,
+                LabHours = labHours,
                 DepartmentId = reader["DepartmentId"] == DBNull.Value ? (int?)null : Convert.ToInt32(reader["DepartmentId"]),
                 DepartmentName = reader["DepartmentName"] == DBNull.Value ? "" : Convert.ToString(reader["DepartmentName"]),
                 YearLevel = reader["YearLevel"] == DBNull.Value ? "" : Convert.ToString(reader["YearLevel"]),

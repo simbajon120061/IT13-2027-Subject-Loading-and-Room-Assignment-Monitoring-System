@@ -192,7 +192,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 foreach (User member in faculty.OrderBy(item => item.FullName))
                 {
                     List<Schedule> assigned = schedules.Where(item => item.FacultyId == member.UserId).ToList();
-                    int units = assigned.Sum(item => subjectsById.ContainsKey(item.SubjectId) ? subjectsById[item.SubjectId].Units : 0);
+                    int units = Schedule.DistinctClasses(assigned).Sum(item => subjectsById.ContainsKey(item.SubjectId) ? subjectsById[item.SubjectId].Units : 0);
                     int maximum = facultyLoadRepository.GetMaxUnits(member.UserId, defaultMaxUnits);
                     data.Rows.Add(new[] { member.FullName, member.DepartmentName ?? "", assigned.Count.ToString(), units.ToString(), maximum.ToString(), units > maximum ? "Over Limit" : "Within Limit" });
                 }
@@ -230,7 +230,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     var issues = new List<string>();
                     if (string.Equals(first.Room, second.Room, StringComparison.OrdinalIgnoreCase))
                         issues.Add("Room collision");
-                    if (first.FacultyId == second.FacultyId)
+                    if (first.FacultyId > 0 && first.FacultyId == second.FacultyId)
                         issues.Add("Faculty overlap");
                     if (string.Equals(first.Section, second.Section, StringComparison.OrdinalIgnoreCase))
                         issues.Add("Section overlap");
@@ -365,7 +365,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     int assignedSubjects = assigned.Select(schedule => schedule.SubjectId).Distinct().Count();
                     if (assignedSubjects > 0)
                         loadedFaculty++;
-                    decimal units = assigned.Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0);
+                    decimal units = Schedule.DistinctClasses(assigned).Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0);
                     double hours = assigned.Sum(schedule => Math.Max(0, (schedule.EndTime - schedule.StartTime).TotalHours) * Math.Max(1, schedule.DayTokens().Count()));
                     int maxUnits = facultyLoadRepository.GetMaxUnits(member.UserId, defaultMaxUnits);
                     string overload = "None";
@@ -418,7 +418,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     var issueTypes = new List<string>();
                     if (string.Equals(first.Room, second.Room, StringComparison.OrdinalIgnoreCase))
                         issueTypes.Add("Room Collision");
-                    if (first.FacultyId == second.FacultyId)
+                    if (first.FacultyId > 0 && first.FacultyId == second.FacultyId)
                         issueTypes.Add("Faculty Overlap");
                     if (string.Equals(first.Section, second.Section, StringComparison.OrdinalIgnoreCase))
                         issueTypes.Add("Section Overlap");

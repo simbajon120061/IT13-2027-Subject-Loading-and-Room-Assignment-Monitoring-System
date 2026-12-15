@@ -186,7 +186,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.Action.MinimumWidth = 6;
             this.Action.Name = "Action";
             this.Action.ReadOnly = true;
-            this.Action.Text = "Configure";
+            this.Action.Text = "Edit";
             this.Action.UseColumnTextForButtonValue = true;
             // 
             // listHeader
@@ -390,6 +390,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DataGridViewTextBoxColumn Status;
         private DataGridViewButtonColumn Action;
 #region Presentation and responsive layout
+        private void InitializeTermActionsAppearance()
+        {
+            var switchTerm = new DataGridViewButtonColumn
+            {
+                Name = "SwitchTerm", HeaderText = "Active Term", FillWeight = 58F,
+                FlatStyle = FlatStyle.Flat, ReadOnly = true
+            };
+            grid.Columns.Add(switchTerm);
+            createTitle.AutoSize = false;
+            createTitle.AutoEllipsis = true;
+            error.AutoEllipsis = true;
+        }
+
         private void LayoutCards()
         {
             int width = pageLayout.ClientSize.Width;
@@ -409,6 +422,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             const int inset = 20;
             int innerWidth = Math.Max(220, rightWidth - inset * 2);
             createTitle.Location = new Point(inset, 18);
+            createTitle.Size = new Size(innerWidth, 30);
             createSub.Location = new Point(inset, 49);
             createSub.Width = innerWidth;
             academicYearLabel.Location = new Point(inset, 84);

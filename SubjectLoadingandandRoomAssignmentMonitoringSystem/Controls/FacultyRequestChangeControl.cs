@@ -154,8 +154,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             TimeSpan dayEnd;
             if (!TimeSpan.TryParse(settings.Get("DayStart", "08:00"), out dayStart))
                 dayStart = TimeSpan.FromHours(8);
-            if (!TimeSpan.TryParse(settings.Get("DayEnd", "17:00"), out dayEnd))
-                dayEnd = TimeSpan.FromHours(17);
+            if (!TimeSpan.TryParse(settings.Get("DayEnd", SchedulingHours.DefaultDayEnd), out dayEnd))
+                dayEnd = SchedulingHours.End;
             if (start < dayStart || end > dayEnd)
                 return "Requested times must be within the Admin's configured school day.";
             int slotLength;

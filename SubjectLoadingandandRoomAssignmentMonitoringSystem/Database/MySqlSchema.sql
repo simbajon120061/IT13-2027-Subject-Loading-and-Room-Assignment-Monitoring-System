@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS AcademicTerms (
 		StartDate DATE NOT NULL,
 		EndDate DATE NOT NULL,
 		IsCurrent BOOLEAN NOT NULL DEFAULT 0,
+		SchedulesInitialized BOOLEAN NOT NULL DEFAULT 0,
 		CONSTRAINT CK_AcademicTerms_Dates CHECK (EndDate >= StartDate)
 ) ENGINE=InnoDB;
 
@@ -121,7 +122,7 @@ CREATE TABLE IF NOT EXISTS FacultyLoadLimits (
 CREATE TABLE IF NOT EXISTS Schedules (
 		ScheduleId INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
 		SubjectId INT NOT NULL,
-		FacultyId INT NOT NULL,
+		FacultyId INT NULL,
 		AcademicTermId INT NULL,
 		Section VARCHAR(50) NOT NULL,
 		Days VARCHAR(100) NOT NULL,

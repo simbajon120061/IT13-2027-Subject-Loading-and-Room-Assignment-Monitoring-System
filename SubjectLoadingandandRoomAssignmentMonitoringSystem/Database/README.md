@@ -127,6 +127,58 @@ Connection options: [MySqlConnector documentation](https://mysqlconnector.net/co
 
 ## Integration verification
 
+### Academic term switching
+
+Academic Term Management provides separate **Edit** and **Switch** actions.
+Creating a term suggests the current academic year and dates advanced by one
+year; both remain editable. **Create and Switch Term** saves and activates the
+new term in one transaction. Editing an inactive term leaves the active term alone.
+
+The first switch into an empty term copies the previous term's active subject
+offerings and meeting blocks. Copies receive new `OFF-...` and `CLS-...` IDs,
+keep the catalog subject codes, days, times, sections, and rooms, and start as
+drafts without faculty. Registrar Faculty Loading assigns those existing blocks
+instead of inserting duplicate classes. All blocks for a subject and section are
+assigned together; units count once per class. Faculty publication still requires
+a faculty assignment.
+
+Previous terms retain their records and assignments. Switching back restores that
+term's view and does not copy schedules a second time. Schedule and offering lists
+use the active term; `GetForTerm` supports explicit historical queries. On startup,
+existing databases gain the term preparation marker and nullable faculty assignment
+support. Legacy schedules without a term are attached to the original active term
+when switching.
+
+`Tests/RunAcademicTermRegression.ps1` exercises this behavior in a fresh disposable
+`slrams_test_...` database using `SLRAMS_TEST_CONNECTION`. Its UI checks use invisible
+offscreen forms, and it writes a preview image under `bin/Debug`.
+
+### Automatic schedule checks and publication
+
+Selecting a class through the Schedule page's Create action automatically checks
+the active term and opens that class's section in the timetable. The assignment
+picker shows only unassigned classes whose complete meeting times fit the chosen
+faculty member's current schedule. Back-to-back classes remain available; a
+collision in any meeting block hides the whole class. Faculty availability is
+checked again when saving. Other conflicts, such as room or section overlaps,
+are retained as conflict drafts and appear in Detected Conflicts and
+on the Conflict page. Clear selections remain drafts until the Registrar publishes
+them. Day filters do not hide section-wide issues from the publication checks.
+
+Run Conflict Check rescans the active term without changing the selected section.
+Publish Schedule revalidates every active class in that section, requires faculty
+assignments, and publishes the whole section in one transaction. A rejected
+publication leaves every class unchanged. Cancelled classes are excluded from
+conflict scans. Short and full weekday names use the same overlap calculations.
+
+`Tests/RunScheduleWorkflowRegression.ps1` verifies this workflow in a fresh
+disposable `slrams_test_...` database with invisible offscreen forms.
+
+`Tests/RunFacultyAvailabilityRegression.ps1` checks assignment-picker time
+filtering without a database connection.
+
+### General database checks
+
 `Tests/MySqlIntegration.cs` exercises schema creation, authentication, account
 validation, catalog records, settings, room protection and renames, scheduling,
 requests, audit logs, backups and schema reruns. It requires an empty disposable

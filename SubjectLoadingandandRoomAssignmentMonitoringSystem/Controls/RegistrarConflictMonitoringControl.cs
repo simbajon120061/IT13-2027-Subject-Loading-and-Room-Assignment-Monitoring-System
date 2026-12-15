@@ -101,7 +101,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void LoadData()
         {
             loading = true;
-            schedules = scheduleRepository.GetAll();
+            schedules = scheduleRepository.GetAll().Where(s => !string.Equals(s.StatusText, "Cancelled", StringComparison.OrdinalIgnoreCase)).ToList();
             subjects = subjectRepository.Search("", "", "", "Active").Where(subject => subject.ActiveThisTerm && subject.StatusText == "Active").ToList();
             rooms = roomRepository.GetAll().Where(room => room.IsActive).ToList();
             faculty = userRepository.Search("", UserRole.Faculty, UserStatus.Active);
@@ -230,7 +230,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 defaultMaximum = 24;
             foreach (IGrouping<int, Schedule> load in schedules.Where(schedule => schedule.FacultyId > 0).GroupBy(schedule => schedule.FacultyId))
             {
-                int assigned = load.Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0);
+                int assigned = Schedule.DistinctClasses(load).Sum(schedule => subjectsById.ContainsKey(schedule.SubjectId) ? subjectsById[schedule.SubjectId].Units : 0);
                 int maximum = facultyLoadRepository.GetMaxUnits(load.Key, defaultMaximum);
                 if (assigned <= maximum || facultyLoadRepository.IsOverloadApproved(load.Key))
                     continue;
@@ -502,13 +502,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 "Thu",
                 "Fri"
             };
-            TimeSpan[] starts =
-            {
-                new TimeSpan(8, 0, 0),
-                new TimeSpan(10, 0, 0),
-                new TimeSpan(13, 0, 0),
-                new TimeSpan(15, 0, 0)
-            };
+            TimeSpan[] starts = Enumerable.Range(0, (SchedulingHours.LastMinute - 8 * 60) / 30)
+                .Select(index => TimeSpan.FromMinutes(8 * 60 + index * 30)).ToArray();
             List<string> currentDays = schedule.DayTokens().Select(NormalizeDay).Where(day => day != null).Distinct().ToList();
             if (currentDays.Count == 0)
                 currentDays.AddRange(days);
@@ -516,7 +511,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             foreach (TimeSpan start in starts)
             {
                 TimeSpan end = start + duration;
-                if (end > new TimeSpan(18, 0, 0))
+                if (end > SchedulingHours.End)
                     continue;
                 var candidate = CopySchedule(schedule);
                 candidate.Days = dayGroup;
@@ -535,7 +530,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     foreach (TimeSpan start in starts)
                     {
                         TimeSpan end = start + duration;
-                        if (end > new TimeSpan(18, 0, 0))
+                        if (end > SchedulingHours.End)
                             continue;
                         var candidate = CopySchedule(schedule);
                         candidate.Days = day;

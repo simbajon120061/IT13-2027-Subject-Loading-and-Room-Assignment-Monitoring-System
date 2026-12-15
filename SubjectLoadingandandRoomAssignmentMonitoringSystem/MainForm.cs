@@ -88,10 +88,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
         private void ConfigureAdminShell()
         {
             ApplyAdminShellAppearance();
+            RefreshAcademicTermHeader();
+        }
+
+        private void RefreshAcademicTermHeader()
+        {
             string termText = "No active academic term";
             try
             {
-                string configuredTerm = new SystemSettingsStore(DbConnectionFactory.Default).Get("CurrentTerm", "");
+                var activeTerm = new AcademicTermRepository(DbConnectionFactory.Default).GetAll().FirstOrDefault(term => term.IsCurrent);
+                string configuredTerm = activeTerm == null ? "" : activeTerm.Name;
                 if (!string.IsNullOrWhiteSpace(configuredTerm))
                 {
                     termText = configuredTerm;
@@ -214,7 +220,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                     page = new DepartmentsProgramsControl(ShowPage);
                     break;
                 case "Academic Term":
-                    page = new AcademicTermsAdminControl();
+                    var termPage = new AcademicTermsAdminControl();
+                    termPage.CurrentTermChanged += (sender, args) => RefreshAcademicTermHeader();
+                    page = termPage;
                     break;
                 case "Audit Logs":
                     page = new AuditLogsAdminControl();

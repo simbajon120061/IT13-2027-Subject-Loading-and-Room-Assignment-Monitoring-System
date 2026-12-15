@@ -54,32 +54,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         private static AcademicProgram Map(MySqlDataReader reader) { return new AcademicProgram { ProgramId=reader.GetInt32(0), DepartmentId=reader.GetInt32(1), Code=reader.GetString(2), Name=reader.GetString(3), IsActive=reader.GetBoolean(4) }; }
     }
 
-    public sealed class AcademicTermRepository
-    {
-        private readonly DbConnectionFactory factory;
-        public AcademicTermRepository(DbConnectionFactory factory) { this.factory = factory; EnsureTable(); }
-        public List<AcademicTerm> GetAll()
-        {
-            var items = new List<AcademicTerm>();
-            using (var connection = factory.CreateConnection()) using (var command = new MySqlCommand("SELECT AcademicTermId,Name,StartDate,EndDate,IsCurrent FROM AcademicTerms ORDER BY StartDate DESC", connection))
-            { connection.Open(); using (var reader=command.ExecuteReader()) while(reader.Read()) items.Add(new AcademicTerm { AcademicTermId=reader.GetInt32(0),Name=reader.GetString(1),StartDate=reader.GetDateTime(2),EndDate=reader.GetDateTime(3),IsCurrent=reader.GetBoolean(4) }); }
-            return items;
-        }
-        public void Save(AcademicTerm term)
-        {
-            if (term == null || string.IsNullOrWhiteSpace(term.Name) || term.EndDate.Date <= term.StartDate.Date) throw new ArgumentException("A term name and valid date range are required.");
-            using (var connection=factory.CreateConnection()) { connection.Open(); using (var transaction=connection.BeginTransaction())
-            { using (var clear=new MySqlCommand("UPDATE AcademicTerms SET IsCurrent=0 WHERE IsCurrent=1",connection,transaction)) clear.ExecuteNonQuery();
-              string sql=term.AcademicTermId==0 ? "INSERT INTO AcademicTerms (Name,StartDate,EndDate,IsCurrent) VALUES(@name,@start,@end,1)" : "UPDATE AcademicTerms SET Name=@name,StartDate=@start,EndDate=@end,IsCurrent=1 WHERE AcademicTermId=@id";
-              using(var command=new MySqlCommand(sql,connection,transaction)) { command.Parameters.AddWithValue("@name",term.Name.Trim());command.Parameters.AddWithValue("@start",term.StartDate.Date);command.Parameters.AddWithValue("@end",term.EndDate.Date);if(term.AcademicTermId!=0) command.Parameters.AddWithValue("@id",term.AcademicTermId); command.ExecuteNonQuery(); }
-              transaction.Commit(); } }
-        }
-        private void EnsureTable()
-        {
-            factory.EnsureSchema();
-        }
-    }
-
     public sealed class AcademicMajorRepository
     {
         private readonly DbConnectionFactory factory;

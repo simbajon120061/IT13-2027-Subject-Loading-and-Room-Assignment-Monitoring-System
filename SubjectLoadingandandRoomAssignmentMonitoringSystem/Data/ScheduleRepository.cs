@@ -51,13 +51,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public List<Schedule> Search(string keyword, int? facultyId, string selection, string room, string status)
         {
+            return SearchTerm(keyword, facultyId, selection, room, status, null);
+        }
+
+        private List<Schedule> SearchTerm(string keyword, int? facultyId, string selection, string room, string status, int? termId)
+        {
             const string sql = @"
                 SELECT s.ScheduleId, s.SubjectId, sub.Code AS SubjectCode, sub.Title AS SubjectTitle,
                        s.FacultyId, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.middle_name, ''), u.last_name)) AS FacultyName, s.Section, s.Days,
-                       s.StartTime, s.EndTime, s.Room, IFNULL(r.Building, '') AS Building, s.ExpectedEnrollment, s.Status
+                       s.StartTime, s.EndTime, s.Room, IFNULL(r.Building, '') AS Building, s.ExpectedEnrollment, s.Status, s.AcademicTermId
                 FROM Schedules s
                 INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId
-                INNER JOIN Users u ON u.UserId = s.FacultyId
+                LEFT JOIN Users u ON u.UserId = s.FacultyId
                 LEFT JOIN Rooms r ON r.Name = s.Room
                 WHERE (@keyword = '' OR sub.Code LIKE @likeKeyword OR sub.Title LIKE @likeKeyword
                        OR s.Section LIKE @likeKeyword OR u.first_name LIKE @likeKeyword OR u.middle_name LIKE @likeKeyword OR u.last_name LIKE @likeKeyword)
@@ -65,6 +70,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                   AND (@selection = '' OR s.Section = @selection)
                   AND (@room = '' OR s.Room = @room)
                   AND (@status = '' OR s.Status = @status)
+                  AND (s.AcademicTermId = COALESCE(@termId,(SELECT AcademicTermId FROM AcademicTerms WHERE IsCurrent=1 LIMIT 1))
+                       OR (s.AcademicTermId IS NULL AND @termId IS NULL))
                 ORDER BY sub.Code, s.Section, s.StartTime";
 
             var list = new List<Schedule>();
@@ -77,6 +84,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 cmd.Parameters.AddWithValue("@selection", selection ?? "");
                 cmd.Parameters.AddWithValue("@room", room ?? "");
                 cmd.Parameters.AddWithValue("@status", status ?? "");
+                cmd.Parameters.AddWithValue("@termId", (object)termId ?? DBNull.Value);
                 con.Open();
                 using (var reader = cmd.ExecuteReader())
                     while (reader.Read()) list.Add(Map(reader));
@@ -89,18 +97,28 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             return Search("", null, "", "", "");
         }
 
+        public List<Schedule> GetForTerm(int termId)
+        {
+            return SearchTerm("", null, "", "", "", termId);
+        }
+
         public List<Schedule> FindConflicts(Schedule candidate, int excludedId = 0)
+        {
+            return FindConflicts(candidate, GetAll(), excludedId);
+        }
+
+        private List<Schedule> FindConflicts(Schedule candidate, IEnumerable<Schedule> schedules, int excludedId)
         {
             Dictionary<string, string> savedSettings = new SystemSettingsStore(factory).GetAll();
             bool blockRoom = ReadBooleanSetting(savedSettings, "BlockRoomConflicts", true);
             bool blockFaculty = ReadBooleanSetting(savedSettings, "BlockFacultyConflicts", true);
             bool blockSection = ReadBooleanSetting(savedSettings, "BlockSectionConflicts", true);
             var checker = new ScheduleConflictChecker();
-            return checker.FindConflicts(candidate, GetAll(), excludedId).Where(existing =>
+            return checker.FindConflicts(candidate, schedules, excludedId).Where(existing =>
                 candidate.Overlaps(existing) &&
-                ((blockRoom && string.Equals(candidate.Room, existing.Room, StringComparison.OrdinalIgnoreCase)) ||
-                 (blockFaculty && candidate.FacultyId == existing.FacultyId) ||
-                 (blockSection && string.Equals(candidate.Section, existing.Section, StringComparison.OrdinalIgnoreCase))))
+                ((blockRoom && !string.IsNullOrWhiteSpace(candidate.Room) && string.Equals(candidate.Room, existing.Room, StringComparison.OrdinalIgnoreCase)) ||
+                 (blockFaculty && candidate.FacultyId > 0 && candidate.FacultyId == existing.FacultyId) ||
+                 (blockSection && !string.IsNullOrWhiteSpace(candidate.Section) && string.Equals(candidate.Section, existing.Section, StringComparison.OrdinalIgnoreCase))))
                 .ToList();
         }
 
@@ -113,7 +131,25 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public int Add(Schedule schedule)
         {
+            using (var connection = factory.CreateConnection())
+            {
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    // Keep the selected term stable through validation and insertion.
+                    using (var command = new MySqlCommand("SELECT AcademicTermId FROM AcademicTerms ORDER BY AcademicTermId FOR UPDATE", connection, transaction))
+                    using (var reader = command.ExecuteReader()) while (reader.Read()) { }
+                    int id = AddToCurrentTerm(schedule, connection, transaction);
+                    transaction.Commit();
+                    return id;
+                }
+            }
+        }
+
+        private int AddToCurrentTerm(Schedule schedule, MySqlConnection writeConnection, MySqlTransaction writeTransaction)
+        {
             if (schedule == null) throw new ArgumentNullException("schedule");
+            schedule.AcademicTermId = new AcademicTermRepository(factory).GetAll().Where(t => t.IsCurrent).Select(t => (int?)t.AcademicTermId).FirstOrDefault();
             using (var connection = factory.CreateConnection())
             using (var command = new MySqlCommand(@"SELECT COUNT(1) FROM Subjects
                 WHERE SubjectId = @subjectId AND Status = 'Active' AND ActiveThisTerm = 1", connection))
@@ -130,13 +166,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             List<Schedule> conflicts = FindConflicts(schedule);
             schedule.Status = conflicts.Count == 0 ? "Draft" : "Conflict";
             const string sql = @"INSERT INTO Schedules
-                (SubjectId, FacultyId, Section, Days, StartTime, EndTime, Room, ExpectedEnrollment, Status)
-                VALUES (@subject, @faculty, @section, @days, @start, @end, @room, @enrollment, @status)";
-            using (var con = factory.CreateConnection())
-            using (var cmd = new MySqlCommand(sql, con))
+                (SubjectId, FacultyId, AcademicTermId, Section, Days, StartTime, EndTime, Room, ExpectedEnrollment, Status)
+                VALUES (@subject, @faculty, @term, @section, @days, @start, @end, @room, @enrollment, @status)";
+            using (var cmd = new MySqlCommand(sql, writeConnection, writeTransaction))
             {
                 AddParameters(cmd, schedule);
-                con.Open();
                 cmd.ExecuteNonQuery();
                 return checked((int)cmd.LastInsertedId);
             }
@@ -144,13 +178,64 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public void SetStatus(int scheduleId, string status)
         {
+            if (string.Equals(status, "Published", StringComparison.OrdinalIgnoreCase))
+            {
+                PublishSchedules(null, scheduleId);
+                return;
+            }
             using (var con = factory.CreateConnection())
             using (var cmd = new MySqlCommand("UPDATE Schedules SET Status = @status WHERE ScheduleId = @id", con))
             {
                 cmd.Parameters.AddWithValue("@status", status);
                 cmd.Parameters.AddWithValue("@id", scheduleId);
                 con.Open();
-                cmd.ExecuteNonQuery();
+                if (cmd.ExecuteNonQuery() == 0) throw new InvalidOperationException("The class no longer exists.");
+            }
+        }
+
+        public void AssignFaculty(int scheduleId, int facultyId)
+        {
+            AssignFaculty(scheduleId, facultyId, false);
+        }
+
+        public void AssignFaculty(int scheduleId, int facultyId, bool allowConflictedDraft)
+        {
+            if (facultyId <= 0) throw new ArgumentOutOfRangeException("facultyId");
+            using (var connection = factory.CreateConnection())
+            {
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    LockSchedulingState(connection, transaction);
+                    using (var command = new MySqlCommand("SELECT COUNT(*) FROM Users u JOIN Roles r ON r.RoleId=u.RoleId WHERE u.UserId=@faculty AND r.RoleName='Faculty' AND u.Status='Active'", connection, transaction))
+                    {
+                        command.Parameters.AddWithValue("@faculty", facultyId);
+                        if (Convert.ToInt32(command.ExecuteScalar()) != 1) throw new InvalidOperationException("Select an active faculty member.");
+                    }
+                    var all = GetAll();
+                    var selected = all.FirstOrDefault(s => s.ScheduleId == scheduleId);
+                    if (selected == null || selected.FacultyId > 0 || string.Equals(selected.StatusText, "Cancelled", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("This class has already been assigned, cancelled, or belongs to another term. Refresh the list.");
+                    var blocks = all.Where(s => s.SubjectId == selected.SubjectId && s.Section == selected.Section && s.Status != "Cancelled").ToList();
+                    if (blocks.Any(s => s.FacultyId > 0)) throw new InvalidOperationException("This subject and section already has an assigned faculty member.");
+                    if (!allowConflictedDraft && blocks.Any(left => blocks.Any(right => right.ScheduleId != left.ScheduleId && left.Overlaps(right))))
+                        throw new InvalidOperationException("This subject's meeting blocks overlap. Correct their times before assigning faculty.");
+                    foreach (var block in blocks) block.FacultyId = facultyId;
+                    ValidateFacultyLoad(selected);
+                    foreach (var block in blocks)
+                    {
+                        var conflicts = FindConflicts(block, all, block.ScheduleId);
+                        if (!allowConflictedDraft && conflicts.Any(s => s.FacultyId == facultyId))
+                            throw new InvalidOperationException("The faculty member has another class at this time.");
+                        using (var command = new MySqlCommand("UPDATE Schedules SET FacultyId=@faculty,Status=@status WHERE ScheduleId=@id AND FacultyId IS NULL", connection, transaction))
+                        {
+                            command.Parameters.AddWithValue("@faculty", facultyId);
+                            command.Parameters.AddWithValue("@status", conflicts.Count > 0 ? "Conflict" : "Draft");
+                            command.Parameters.AddWithValue("@id", block.ScheduleId);
+                            if (command.ExecuteNonQuery() != 1) throw new InvalidOperationException("The class assignment changed. Refresh the list.");
+                        }
+                    }
+                    transaction.Commit();
+                }
             }
         }
 
@@ -197,6 +282,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 FROM Schedules s
                 INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId
                 WHERE s.ScheduleId <> @id AND s.Room = @room
+                  AND (s.AcademicTermId=(SELECT AcademicTermId FROM AcademicTerms WHERE IsCurrent=1 LIMIT 1) OR s.AcademicTermId IS NULL)
                   AND s.StartTime < @end AND s.EndTime > @start
                   AND (
                     ((FIND_IN_SET('MONDAY', REPLACE(UPPER(s.Days), ' ', '')) > 0 OR FIND_IN_SET('MON', REPLACE(UPPER(s.Days), ' ', '')) > 0)
@@ -238,17 +324,75 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public int RecheckConflicts()
         {
-            List<Schedule> schedules = GetAll();
-            int conflicts = 0;
-            foreach (Schedule schedule in schedules)
+            using (var connection = factory.CreateConnection())
             {
-                bool hasConflict = FindConflicts(schedule, schedule.ScheduleId).Count > 0;
-                string status = hasConflict ? "Conflict" :
-                    (schedule.StatusText == "Published" ? "Published" : "Draft");
-                if (hasConflict) conflicts++;
-                SetStatus(schedule.ScheduleId, status);
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    LockSchedulingState(connection, transaction);
+                    var schedules = GetAll().Where(s => !string.Equals(s.StatusText, "Cancelled", StringComparison.OrdinalIgnoreCase)).ToList();
+                    int conflicts = 0;
+                    foreach (Schedule schedule in schedules)
+                    {
+                        bool hasConflict = FindConflicts(schedule, schedules, schedule.ScheduleId).Count > 0;
+                        string status = hasConflict ? "Conflict" : (schedule.StatusText == "Published" ? "Published" : "Draft");
+                        if (hasConflict) conflicts++;
+                        WriteStatus(connection, transaction, schedule.ScheduleId, status);
+                    }
+                    transaction.Commit();
+                    return conflicts;
+                }
             }
-            return conflicts;
+        }
+
+        public int PublishSection(string section)
+        {
+            if (string.IsNullOrWhiteSpace(section)) throw new ArgumentException("Select a section to publish.");
+            return PublishSchedules(section.Trim(), null);
+        }
+
+        private int PublishSchedules(string section, int? scheduleId)
+        {
+            using (var connection = factory.CreateConnection())
+            {
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    LockSchedulingState(connection, transaction);
+                    var all = GetAll().Where(s => !string.Equals(s.StatusText, "Cancelled", StringComparison.OrdinalIgnoreCase)).ToList();
+                    var selected = all.Where(s => scheduleId.HasValue ? s.ScheduleId == scheduleId.Value : string.Equals(s.Section, section, StringComparison.OrdinalIgnoreCase)).ToList();
+                    if (selected.Count == 0) throw new InvalidOperationException("No active classes were found to publish.");
+                    if (selected.Any(s => s.FacultyId <= 0)) throw new InvalidOperationException("Assign faculty to every class before publishing.");
+                    var rooms = new RoomRepository(factory).GetAll();
+                    var checker = new ScheduleConflictChecker();
+                    foreach (var schedule in selected)
+                    {
+                        if (FindConflicts(schedule, all, schedule.ScheduleId).Count > 0)
+                            throw new InvalidOperationException("Resolve all room, faculty, and section conflicts before publishing.");
+                        checker.ValidateRoomCapacity(schedule, rooms);
+                        ValidateFacultyLoad(schedule);
+                    }
+                    foreach (var schedule in selected) WriteStatus(connection, transaction, schedule.ScheduleId, "Published");
+                    transaction.Commit();
+                    return selected.Count;
+                }
+            }
+        }
+
+        private static void LockSchedulingState(MySqlConnection connection, MySqlTransaction transaction)
+        {
+            using (var command = new MySqlCommand("SELECT AcademicTermId FROM AcademicTerms ORDER BY AcademicTermId FOR UPDATE; SELECT ScheduleId FROM Schedules WHERE AcademicTermId=(SELECT AcademicTermId FROM AcademicTerms WHERE IsCurrent=1 LIMIT 1) OR AcademicTermId IS NULL FOR UPDATE", connection, transaction))
+            using (var reader = command.ExecuteReader()) { do { while (reader.Read()) { } } while (reader.NextResult()); }
+        }
+
+        private static void WriteStatus(MySqlConnection connection, MySqlTransaction transaction, int scheduleId, string status)
+        {
+            using (var command = new MySqlCommand("UPDATE Schedules SET Status=@status WHERE ScheduleId=@id", connection, transaction))
+            {
+                command.Parameters.AddWithValue("@status", status);
+                command.Parameters.AddWithValue("@id", scheduleId);
+                command.ExecuteNonQuery();
+            }
         }
 
         public void Delete(int scheduleId)
@@ -270,7 +414,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         private static void AddParameters(MySqlCommand cmd, Schedule schedule)
         {
             cmd.Parameters.AddWithValue("@subject", schedule.SubjectId);
-            cmd.Parameters.AddWithValue("@faculty", schedule.FacultyId);
+            cmd.Parameters.AddWithValue("@faculty", schedule.FacultyId > 0 ? (object)schedule.FacultyId : DBNull.Value);
+            cmd.Parameters.AddWithValue("@term", (object)schedule.AcademicTermId ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@section", schedule.Section);
             cmd.Parameters.AddWithValue("@days", schedule.Days);
             cmd.Parameters.AddWithValue("@start", schedule.StartTime);
@@ -285,11 +430,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             return new Schedule
             {
                 ScheduleId = (int)reader["ScheduleId"],
+                AcademicTermId = reader["AcademicTermId"] == DBNull.Value ? (int?)null : Convert.ToInt32(reader["AcademicTermId"]),
                 SubjectId = (int)reader["SubjectId"],
                 SubjectCode = Convert.ToString(reader["SubjectCode"]),
                 SubjectTitle = Convert.ToString(reader["SubjectTitle"]),
-                FacultyId = (int)reader["FacultyId"],
-                FacultyName = Convert.ToString(reader["FacultyName"]),
+                FacultyId = reader["FacultyId"] == DBNull.Value ? 0 : Convert.ToInt32(reader["FacultyId"]),
+                FacultyName = reader["FacultyId"] == DBNull.Value ? "Unassigned" : Convert.ToString(reader["FacultyName"]),
                 Section = Convert.ToString(reader["Section"]),
                 Days = Convert.ToString(reader["Days"]),
                 StartTime = (TimeSpan)reader["StartTime"],
@@ -303,11 +449,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private void ValidateFacultyLoad(Schedule schedule)
         {
+            if (schedule.FacultyId <= 0) return;
             List<Subject> subjects = new SubjectRepository(factory).Search("", "", "", "");
             Dictionary<int, int> units = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
-            int currentUnits = GetAll().Where(item => item.FacultyId == schedule.FacultyId)
+            var assigned = GetAll().Where(item => item.FacultyId == schedule.FacultyId).ToList();
+            int currentUnits = assigned.GroupBy(item => new { item.SubjectId, item.Section }).Select(group => group.First())
                 .Sum(item => units.ContainsKey(item.SubjectId) ? units[item.SubjectId] : 0);
-            int addedUnits = units.ContainsKey(schedule.SubjectId) ? units[schedule.SubjectId] : 0;
+            int addedUnits = assigned.Any(item => item.SubjectId == schedule.SubjectId && item.Section == schedule.Section) ? 0 : units.ContainsKey(schedule.SubjectId) ? units[schedule.SubjectId] : 0;
             int defaultMax;
             if (!int.TryParse(new SystemSettingsStore(factory).Get("FullTimeMaxUnits", "24"), out defaultMax)) defaultMax = 24;
             FacultyLoadRepository repository = new FacultyLoadRepository(factory);

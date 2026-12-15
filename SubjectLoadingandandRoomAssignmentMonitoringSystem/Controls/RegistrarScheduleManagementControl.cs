@@ -18,6 +18,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private bool loading;
         private Schedule selectedSchedule;
         private HashSet<int> conflictingScheduleIds = new HashSet<int>();
+        private bool conflictCheckFailed;
         public RegistrarScheduleManagementControl()
         {
             InitializeComponent();
@@ -113,26 +114,39 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             SectionChoice choice = sectionPicker.SelectedItem as SectionChoice;
             string section = choice == null ? "" : choice.Section;
-            List<Schedule> sectionSchedules = allSchedules.Where(schedule => string.Equals(schedule.Section, section, StringComparison.OrdinalIgnoreCase)).Where(MatchesScheduleView).OrderBy(schedule => schedule.StartTime).ThenBy(schedule => schedule.SubjectCode).ToList();
+            List<Schedule> completeSection = allSchedules.Where(schedule => string.Equals(schedule.Section, section, StringComparison.OrdinalIgnoreCase) && schedule.StatusText != "Cancelled").ToList();
+            List<Schedule> sectionSchedules = completeSection.Where(MatchesScheduleView).OrderBy(schedule => schedule.StartTime).ThenBy(schedule => schedule.SubjectCode).ToList();
             if (selectedSchedule != null && !sectionSchedules.Any(schedule => schedule.ScheduleId == selectedSchedule.ScheduleId))
                 selectedSchedule = null;
             timetableTitle.Text = (masterMode ? "Schedule Master List" : "Weekly Timetable") + SectionTitleSuffix();
-            List<ConflictItem> conflicts = LoadConflicts(sectionSchedules);
+            conflictCheckFailed = false;
+            List<ConflictItem> conflicts = LoadConflicts(completeSection);
             conflictingScheduleIds = new HashSet<int>(conflicts.SelectMany(conflict => conflict.Second == null ? new[] { conflict.First.ScheduleId } : new[] { conflict.First.ScheduleId, conflict.Second.ScheduleId }));
             conflictCount.Text = conflicts.Count + " Active";
             bool hasConflicts = conflicts.Count > 0;
             conflictCount.BackColor = hasConflicts ? Color.FromArgb(255, 231, 231) : Color.FromArgb(220, 249, 231);
             conflictCount.ForeColor = hasConflicts ? Color.FromArgb(174, 30, 30) : Color.FromArgb(13, 102, 53);
-            bool fullyPublished = sectionSchedules.Count > 0 && sectionSchedules.All(schedule => schedule.StatusText == "Published");
+            bool fullyPublished = completeSection.Count > 0 && completeSection.All(schedule => schedule.StatusText == "Published");
             string modeText = fullyPublished ? "Published" : "Draft Mode";
             timetableStatus.Text = modeText + " · " + (hasConflicts ? conflicts.Count + (conflicts.Count == 1 ? " Conflict Flagged" : " Conflicts Flagged") : "No Conflicts");
+            timetableStatus.ForeColor = hasConflicts ? Color.Firebrick : Color.FromArgb(77, 91, 89);
+            conflictEmpty.Text = "No conflicts detected for this section.";
+            if (conflictCheckFailed)
+            {
+                conflictCount.Text = "Unchecked";
+                conflictCount.BackColor = Color.FromArgb(255, 241, 204);
+                conflictCount.ForeColor = Color.FromArgb(128, 78, 9);
+                timetableStatus.Text = "Conflict check unavailable";
+                timetableStatus.ForeColor = Color.Firebrick;
+                conflictEmpty.Text = "Unable to verify conflicts. Run Conflict Check before publishing.";
+            }
             conflictEmpty.Visible = conflicts.Count == 0;
             conflictList.Visible = conflicts.Count > 0;
             BuildConflictCards(conflicts);
             masterList.DataSource = null;
             masterList.DataSource = sectionSchedules.Select(schedule => new ScheduleRow(schedule)).ToList();
             PopulateWeeklyGrid(sectionSchedules, conflicts);
-            btnPublish.Enabled = sectionSchedules.Count > 0 && conflicts.Count == 0;
+            btnPublish.Enabled = completeSection.Count > 0 && !conflictCheckFailed && conflicts.Count == 0 && completeSection.All(s => s.FacultyId > 0);
             btnPublish.BackColor = btnPublish.Enabled ? Color.FromArgb(0, 75, 69) : Color.FromArgb(151, 174, 171);
             UpdateSelectionActions();
             masterList.Visible = masterMode;
@@ -174,6 +188,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 }
                 catch
                 {
+                    conflictCheckFailed = true;
                     // Keep the schedule view usable if conflict settings cannot be read.
                     // The explicit check action reports the underlying error to the user.
                     if (schedule.StatusText == "Conflict")
@@ -195,14 +210,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             if (string.Equals(first.Section, second.Section, StringComparison.OrdinalIgnoreCase))
                 return "Section time overlap · " + first.Section;
             return "Faculty time overlap · " + first.FacultyName;
-        }
-
-        private void AttachScheduleSelection(Control control, Schedule schedule)
-        {
-            control.Cursor = Cursors.Hand;
-            control.Click += (sender, args) => SelectSchedule(schedule);
-            foreach (Control child in control.Controls)
-                AttachScheduleSelection(child, schedule);
         }
 
         private static bool HasDay(Schedule schedule, string day)
@@ -311,22 +318,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             else
             {
                 SetView(false);
-                HighlightScheduleTiles(weeklyGrid, schedule);
+                if (weeklyGrid != null) weeklyGrid.SelectedScheduleId = schedule.ScheduleId;
                 timetableStatus.Text = schedule.SubjectCode + " · " + schedule.Days + " " + schedule.TimeText;
-            }
-        }
-
-        private void HighlightScheduleTiles(Control parent, Schedule selected)
-        {
-            foreach (Control child in parent.Controls)
-            {
-                RoundedPanel tile = child as RoundedPanel;
-                Schedule schedule = tile == null ? null : tile.Tag as Schedule;
-                if (schedule != null && schedule.ScheduleId == selected.ScheduleId)
-                    tile.BorderColor = Color.FromArgb(0, 75, 69);
-                else if (schedule != null)
-                    tile.BorderColor = conflictingScheduleIds.Contains(schedule.ScheduleId) ? Color.FromArgb(210, 56, 56) : Color.FromArgb(239, 243, 242);
-                HighlightScheduleTiles(child, selected);
             }
         }
 
@@ -338,6 +331,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             if (row != null)
             {
                 selectedSchedule = row.Schedule;
+                if (weeklyGrid != null) weeklyGrid.SelectedScheduleId = row.Schedule.ScheduleId;
                 UpdateSelectionActions();
             }
         }
@@ -375,23 +369,56 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             if (repository == null)
                 return;
-            List<User> faculty = new UserRepository(DbConnectionFactory.Default).Search("", UserRole.Faculty, UserStatus.Active);
-            if (faculty.Count == 0)
+            bool saved = false;
+            try
             {
-                MessageBox.Show("Create an active faculty account before creating a class schedule.", "Create Schedule", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            using (var chooser = new FacultyChooserDialog(faculty))
-            {
-                if (chooser.ShowDialog(this) != DialogResult.OK)
-                    return;
-                if (AdminScheduleManagementControl.AddClassForFaculty(chooser.SelectedFaculty, this))
+                List<User> faculty = new UserRepository(DbConnectionFactory.Default).Search("", UserRole.Faculty, UserStatus.Active);
+                if (faculty.Count == 0)
                 {
-                    ReloadSchedules();
-                    MessageBox.Show("The class schedule was created as a draft. Run the conflict check before publishing.", "Create Schedule", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Create an active faculty account before creating a class schedule.", "Create Schedule", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                using (var chooser = new FacultyChooserDialog(faculty))
+                {
+                    if (chooser.ShowDialog(this) != DialogResult.OK) return;
+                    Schedule affected;
+                    if (AdminScheduleManagementControl.CreateScheduleForFaculty(chooser.SelectedFaculty, this, out affected))
+                    {
+                        saved = true;
+                        ShowScheduleResult(affected);
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                if (saved) btnPublish.Enabled = false;
+                MessageBox.Show((saved ? "The class was saved, but the automatic check could not finish. Run Conflict Check to refresh the results." : "Unable to create the schedule.") + "\n\n" + ex.Message, "Create Schedule", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ShowScheduleResult(Schedule affected)
+        {
+            repository.RecheckConflicts();
+            SetView(false);
+            loading = true;
+            scheduleViewFilter.SelectedItem = "Weekly view";
+            loading = false;
+            ReloadSchedules(affected.Section);
+            var selected = allSchedules.FirstOrDefault(s => s.ScheduleId == affected.ScheduleId);
+            if (selected == null) return;
+            SelectSchedule(selected);
+            if (conflictCheckFailed)
+            {
+                timetableStatus.Text = "Saved · Run Conflict Check to verify all classes";
+                timetableStatus.ForeColor = Color.Firebrick;
+                return;
+            }
+            bool hasConflict = repository.FindConflicts(selected, selected.ScheduleId).Count > 0;
+            timetableStatus.Text = hasConflict ? "Conflict detected · Review the conflict panel" : "Checked automatically · No conflicts";
+            timetableStatus.ForeColor = hasConflict ? Color.Firebrick : Color.FromArgb(21, 91, 55);
+            if (hasConflict) conflictList.Focus();
+            else if (!conflictList.Visible) conflictEmpty.Text = selected.SubjectCode + " is ready in the timetable. No conflicts found for this section.";
         }
 
         private void BtnEditSchedule_Click(object sender, EventArgs e)
@@ -405,9 +432,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 try
                 {
                     repository.UpdateAssignment(selectedSchedule.ScheduleId, dialog.Days, dialog.StartTime, dialog.EndTime, dialog.Room);
+                    int selectedScheduleId = selectedSchedule.ScheduleId;
                     string section = selectedSchedule.Section;
                     selectedSchedule = null;
-                    ReloadSchedules(section);
+                    ShowScheduleResult(new Schedule { ScheduleId = selectedScheduleId, Section = section });
                 }
                 catch (Exception ex)
                 {
@@ -426,6 +454,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             try
             {
                 repository.Delete(schedule.ScheduleId);
+                repository.RecheckConflicts();
                 selectedSchedule = null;
                 ReloadSchedules(schedule.Section);
             }
@@ -441,10 +470,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 return;
             try
             {
+                string section = (sectionPicker.SelectedItem as SectionChoice)?.Section;
                 repository.RecheckConflicts();
-                allSchedules = repository.GetAll();
-                PopulateSections();
-                RefreshPage();
+                ReloadSchedules(section);
+                timetableStatus.Text = conflictCheckFailed ? "Check incomplete · Try again before publishing" : conflictingScheduleIds.Count > 0 ? "Check complete · Conflicts need review" : "Check complete · No conflicts in this section";
             }
             catch (Exception ex)
             {
@@ -459,8 +488,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             SectionChoice choice = sectionPicker.SelectedItem as SectionChoice;
             if (choice == null)
                 return;
-            List<Schedule> sectionSchedules = allSchedules.Where(schedule => string.Equals(schedule.Section, choice.Section, StringComparison.OrdinalIgnoreCase)).ToList();
+            List<Schedule> sectionSchedules = allSchedules.Where(schedule => string.Equals(schedule.Section, choice.Section, StringComparison.OrdinalIgnoreCase) && schedule.StatusText != "Cancelled").ToList();
+            if (sectionSchedules.Any(schedule => schedule.FacultyId <= 0))
+            {
+                MessageBox.Show("Assign faculty to all subjects in this section before publishing.", "Publish Schedule", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             List<ConflictItem> conflicts = LoadConflicts(sectionSchedules);
+            if (conflictCheckFailed)
+            {
+                MessageBox.Show("Conflicts could not be verified. Run Conflict Check before publishing.", "Publish Schedule", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             if (conflicts.Count > 0)
             {
                 MessageBox.Show("Resolve the detected conflicts for " + choice.Section + " before publishing.", "Publish Schedule", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -471,11 +510,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 return;
             try
             {
-                foreach (Schedule schedule in sectionSchedules)
-                    repository.SetStatus(schedule.ScheduleId, "Published");
-                allSchedules = repository.GetAll();
-                PopulateSections();
-                RefreshPage();
+                repository.PublishSection(choice.Section);
+                ReloadSchedules(choice.Section);
                 timetableStatus.Text = choice.Section + " schedule published";
             }
             catch (Exception ex)
@@ -669,31 +705,5 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
         }
 
-        private struct TimeRange : IEquatable<TimeRange>
-        {
-            public TimeSpan Start { get; private set; }
-            public TimeSpan End { get; private set; }
-
-            public TimeRange(TimeSpan start, TimeSpan end)
-            {
-                Start = start;
-                End = end;
-            }
-
-            public bool Equals(TimeRange other)
-            {
-                return Start == other.Start && End == other.End;
-            }
-
-            public override bool Equals(object obj)
-            {
-                return obj is TimeRange && Equals((TimeRange)obj);
-            }
-
-            public override int GetHashCode()
-            {
-                return Start.GetHashCode() * 397 ^ End.GetHashCode();
-            }
-        }
     }
 }

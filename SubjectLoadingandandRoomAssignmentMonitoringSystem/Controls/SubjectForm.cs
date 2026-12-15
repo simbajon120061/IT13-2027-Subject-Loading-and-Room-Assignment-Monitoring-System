@@ -21,8 +21,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             repository = new SubjectRepository(DbConnectionFactory.Default);
             subjectBeingEdited = existingSubject;
             LoadDepartments();
-            nudLectureUnits.ValueChanged += InputUnitsChanged;
-            nudLabUnits.ValueChanged += InputUnitsChanged;
             ConfigureMode();
             btnSave.Click += Save_Click;
             btnDelete.Click += Delete_Click;
@@ -44,19 +42,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblSubtitle.Text = editing ? subjectBeingEdited.DisplayId : "Add a subject to the master curriculum catalog.";
             btnDelete.Visible = editing;
 
-            nudLectureUnits.Value = 0;
-            nudLabUnits.Value = 0;
+            nudLectureHours.Value = 0;
+            nudLabHours.Value = 0;
             if (!editing)
             {
-                UpdateTotalUnits();
                 return;
             }
 
             txtCode.Text = subjectBeingEdited.Code;
             txtTitle.Text = subjectBeingEdited.Title;
-            nudLectureUnits.Value = Clamp(subjectBeingEdited.LectureUnits, nudLectureUnits.Minimum, nudLectureUnits.Maximum);
-            nudLabUnits.Value = Clamp(subjectBeingEdited.LabUnits, nudLabUnits.Minimum, nudLabUnits.Maximum);
-            UpdateTotalUnits();
+            nudLectureHours.Value = Clamp(subjectBeingEdited.LectureHours, nudLectureHours.Minimum, nudLectureHours.Maximum);
+            nudLabHours.Value = Clamp(subjectBeingEdited.LabHours, nudLabHours.Minimum, nudLabHours.Maximum);
             if (subjectBeingEdited.DepartmentId.HasValue)
                 cboDepartment.SelectedValue = subjectBeingEdited.DepartmentId.Value;
         }
@@ -64,16 +60,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private static decimal Clamp(decimal value, decimal minimum, decimal maximum)
         {
             return Math.Min(maximum, Math.Max(minimum, value));
-        }
-
-        private void InputUnitsChanged(object sender, EventArgs e)
-        {
-            UpdateTotalUnits();
-        }
-
-        private void UpdateTotalUnits()
-        {
-            lblTotalUnits.Text = (nudLectureUnits.Value + nudLabUnits.Value).ToString("0.0");
         }
 
         private void Save_Click(object sender, EventArgs e)
@@ -118,9 +104,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 subject.Title = title;
                 subject.DepartmentId = department.DepartmentId;
                 subject.DepartmentName = department.Name;
-                subject.LectureUnits = nudLectureUnits.Value;
-                subject.LabUnits = nudLabUnits.Value;
-                subject.Units = (int)(nudLectureUnits.Value + nudLabUnits.Value);
+                subject.LectureHours = nudLectureHours.Value;
+                subject.LabHours = nudLabHours.Value;
+                subject.Units = Convert.ToInt32(subject.TotalUnits);
+                subject.RequiresLab = subject.LabHours > 0;
 
                 if (subjectBeingEdited == null)
                     subject.SubjectId = repository.Add(subject);

@@ -181,7 +181,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.splitLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 34F));
             this.splitLayout.Controls.Add(this.timetableCard, 0, 0);
             this.splitLayout.Controls.Add(this.conflictsCard, 1, 0);
-            this.splitLayout.Dock = System.Windows.Forms.DockStyle.Top;
+            this.splitLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitLayout.Location = new System.Drawing.Point(0, 86);
             this.splitLayout.Margin = new System.Windows.Forms.Padding(0);
             this.splitLayout.Name = "splitLayout";
@@ -596,170 +596,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void PopulateWeeklyGrid(List<Schedule> sectionSchedules, List<ConflictItem> conflicts)
         {
-            if (weeklyGrid != null)
+            if (weeklyGrid == null)
             {
-                scheduleHost.Controls.Remove(weeklyGrid);
-                weeklyGrid.Dispose();
+                weeklyGrid = new ScheduleTimelineControl();
+                weeklyGrid.ScheduleSelected += SelectSchedule;
+                scheduleHost.Controls.Add(weeklyGrid);
             }
-
-            masterList.Visible = masterMode;
-            weeklyGrid = new TableLayoutPanel();
-            weeklyGrid.Dock = DockStyle.Fill;
-            weeklyGrid.Margin = Padding.Empty;
-            weeklyGrid.Padding = Padding.Empty;
-            weeklyGrid.BackColor = Color.FromArgb(210, 220, 218);
-            weeklyGrid.Name = "weeklyTimetableGrid";
-            scheduleHost.Controls.Add(weeklyGrid);
+            weeklyGrid.BindSchedules(sectionSchedules, conflictingScheduleIds,
+                Convert.ToString(scheduleViewFilter.SelectedItem), selectedSchedule == null ? 0 : selectedSchedule.ScheduleId);
             weeklyGrid.Visible = !masterMode;
-            string[] dayNames =
-            {
-                "Time",
-                "Mon",
-                "Tue",
-                "Wed",
-                "Thu",
-                "Fri",
-                "Sat"
-            };
-            weeklyGrid.ColumnCount = dayNames.Length;
-            weeklyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106F));
-            for (int column = 1; column < dayNames.Length; column++)
-                weeklyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / 6F));
-            for (int column = 0; column < dayNames.Length; column++)
-                weeklyGrid.Controls.Add(CreateGridHeader(dayNames[column]), column, 0);
-            if (sectionSchedules.Count == 0)
-            {
-                weeklyGrid.RowCount = 2;
-                weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-                weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-                var empty = new Label
-                {
-                    Text = "No schedules are available for this section.",
-                    Dock = DockStyle.Fill,
-                    TextAlign = ContentAlignment.MiddleCenter,
-                    Font = new Font("Segoe UI", 9F),
-                    ForeColor = Color.FromArgb(108, 119, 117)
-                };
-                weeklyGrid.Controls.Add(empty, 0, 1);
-                weeklyGrid.SetColumnSpan(empty, dayNames.Length);
-                conflictEmpty.Text = "No conflicts detected for this section.";
-                return;
-            }
-
-            List<TimeRange> timeRanges = sectionSchedules.Select(schedule => new TimeRange(schedule.StartTime, schedule.EndTime)).Distinct().OrderBy(range => range.Start).ThenBy(range => range.End).ToList();
-            weeklyGrid.RowCount = timeRanges.Count + 1;
-            weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            for (int row = 1; row <= timeRanges.Count; row++)
-                weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F / timeRanges.Count));
-            string selectedDay = Convert.ToString(scheduleViewFilter.SelectedItem);
-            for (int row = 0; row < timeRanges.Count; row++)
-            {
-                TimeRange range = timeRanges[row];
-                weeklyGrid.Controls.Add(CreateTimeCell(range), 0, row + 1);
-                for (int dayColumn = 0; dayColumn < 6; dayColumn++)
-                {
-                    string day = dayNames[dayColumn + 1];
-                    FlowLayoutPanel cell = CreateScheduleCell();
-                    cell.SizeChanged += (sender, args) => ResizeScheduleTiles(cell);
-                    bool showDay = string.IsNullOrEmpty(selectedDay) || selectedDay == "Weekly view" || selectedDay.StartsWith(day, StringComparison.OrdinalIgnoreCase);
-                    List<Schedule> classes = sectionSchedules.Where(schedule => showDay && schedule.StartTime == range.Start && schedule.EndTime == range.End && HasDay(schedule, day)).ToList();
-                    foreach (Schedule schedule in classes)
-                    {
-                        bool isConflict = conflictingScheduleIds.Contains(schedule.ScheduleId);
-                        cell.Controls.Add(CreateScheduleTile(schedule, isConflict));
-                    }
-
-                    weeklyGrid.Controls.Add(cell, dayColumn + 1, row + 1);
-                    ResizeScheduleTiles(cell);
-                }
-            }
+            masterList.Visible = masterMode;
+            if (masterMode) masterList.BringToFront();
+            else weeklyGrid.BringToFront();
         }
-
-        private Control CreateGridHeader(string text)
-        {
-            var label = new Label
-            {
-                Text = text,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(8, 0, 4, 0),
-                BackColor = Color.FromArgb(241, 244, 243),
-                ForeColor = Color.FromArgb(62, 73, 71),
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
-                Margin = new Padding(0, 0, 1, 1)
-            };
-            return label;
-        }
-
-        private static Control CreateTimeCell(TimeRange range)
-        {
-            return new Label
-            {
-                Text = FormatTime(range.Start) + "–" + FormatTime(range.End),
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.TopLeft,
-                Padding = new Padding(8, 14, 4, 4),
-                BackColor = Color.White,
-                ForeColor = Color.FromArgb(62, 73, 71),
-                Font = new Font("Consolas", 8F),
-                Margin = new Padding(0, 0, 1, 1)
-            };
-        }
-
-        private static FlowLayoutPanel CreateScheduleCell()
-        {
-            return new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                AutoScroll = false,
-                BackColor = Color.White,
-                Padding = new Padding(4),
-                Margin = new Padding(0, 0, 1, 1)
-            };
-        }
-
-        private RoundedPanel CreateScheduleTile(Schedule schedule, bool isConflict)
-        {
-            Color fill = isConflict ? Color.FromArgb(255, 232, 230) : Color.FromArgb(239, 243, 242);
-            Color border = isConflict ? Color.FromArgb(211, 50, 50) : Color.FromArgb(239, 243, 242);
-            var tile = new RoundedPanel
-            {
-                BackColor = fill,
-                BorderColor = border,
-                CornerRadius = 7,
-                Padding = new Padding(8, 5, 5, 4),
-                Margin = new Padding(0, 1, 0, 5),
-                Height = 66,
-                Width = Math.Max(1, (scheduleHost.ClientSize.Width - 140) / 6),
-                Tag = schedule
-            };
-            var code = new Label
-            {
-                Text = schedule.SubjectCode ?? "Class",
-                Dock = DockStyle.Top,
-                Height = 20,
-                Font = new Font("Consolas", 8F, FontStyle.Bold),
-                ForeColor = isConflict ? Color.FromArgb(177, 24, 24) : Color.FromArgb(0, 75, 69),
-                BackColor = fill,
-                AutoEllipsis = true
-            };
-            var details = new Label
-            {
-                Text = (schedule.Room ?? "Room not set") + " · " + (schedule.FacultyName ?? "Faculty not set"),
-                Dock = DockStyle.Fill,
-                Font = new Font("Segoe UI", 7.5F),
-                ForeColor = Color.FromArgb(62, 73, 71),
-                BackColor = fill,
-                AutoEllipsis = true
-            };
-            tile.Controls.Add(details);
-            tile.Controls.Add(code);
-            AttachScheduleSelection(tile, schedule);
-            return tile;
-        }
-
         private RoundedPanel CreateConflictCard(ConflictItem conflict)
         {
             var card = new RoundedPanel
@@ -825,27 +674,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void ScheduleHost_SizeChanged(object sender, EventArgs e)
         {
-            if (weeklyGrid == null)
-                return;
-            ResizeScheduleTiles(weeklyGrid);
+            if (weeklyGrid != null) weeklyGrid.Invalidate();
         }
-
-        private static void ResizeScheduleTiles(Control parent)
-        {
-            int tileCount = parent.Controls.Cast<Control>().Count(control => control.Tag is Schedule);
-            foreach (Control child in parent.Controls)
-            {
-                RoundedPanel tile = child as RoundedPanel;
-                if (tile != null && tile.Tag is Schedule)
-                {
-                    tile.Width = Math.Max(1, parent.ClientSize.Width - parent.Padding.Horizontal - 2);
-                    tile.Height = Math.Max(1, Math.Min(66, (parent.ClientSize.Height - parent.Padding.Vertical) / Math.Max(1, tileCount) - tile.Margin.Vertical));
-                }
-
-                ResizeScheduleTiles(child);
-            }
-        }
-
         private void LayoutConflictCards()
         {
             foreach (Control control in conflictList.Controls)
@@ -1032,7 +862,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
         }
 
-        private TableLayoutPanel weeklyGrid;
+        private ScheduleTimelineControl weeklyGrid;
         private readonly ComboBox scheduleViewFilter = new ComboBox();
         private readonly Button btnCreateSchedule = new Button();
         private readonly Button btnEditSchedule = new Button();

@@ -319,6 +319,22 @@
     <Compile Include="Data\DbConnectionFactory.cs" />
     <Compile Include="Data\DepartmentRepository.cs" />
     <Compile Include="Data\AcademicCatalogRepositories.cs" />
+    <Compile Include="Data\AcademicTermRepository.cs" />
+    <Compile Include="Services\AcademicTermNaming.cs" />
+    <Compile Include="Services\FacultyLoadingService.cs" />
+    <Compile Include="Models\SchedulingHours.cs" />
+    <Compile Include="Controls\ScheduleTimelineControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\ScheduleTimelineControl.Designer.cs">
+      <DependentUpon>ScheduleTimelineControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\UnassignedClassPickerDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\UnassignedClassPickerDialog.Designer.cs">
+      <DependentUpon>UnassignedClassPickerDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="Data\AuditLogRepository.cs" />
     <Compile Include="Data\AcademicSectionRepository.cs" />
     <Compile Include="Data\IRepository.cs" />

@@ -1,4 +1,5 @@
 using MySqlConnector;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -75,7 +76,56 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                         }
                     }
                 }
+                UpgradeTermScheduling();
+                UpgradeSchedulingHours();
                 initializedConnections.Add(connectionString);
+            }
+        }
+
+        private void UpgradeTermScheduling()
+        {
+            using (var connection = CreateConnection())
+            {
+                connection.Open();
+                using (var column = new MySqlCommand("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='AcademicTerms' AND COLUMN_NAME='SchedulesInitialized'", connection))
+                {
+                    if (Convert.ToInt32(column.ExecuteScalar()) == 0)
+                        using (var alter = new MySqlCommand("ALTER TABLE AcademicTerms ADD SchedulesInitialized BOOLEAN NOT NULL DEFAULT 0", connection)) alter.ExecuteNonQuery();
+                }
+                using (var column = new MySqlCommand("SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='Schedules' AND COLUMN_NAME='FacultyId'", connection))
+                {
+                    if (Convert.ToString(column.ExecuteScalar()) != "NO") return;
+                }
+                string foreignKey;
+                using (var command = new MySqlCommand("SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='Schedules' AND COLUMN_NAME='FacultyId' AND REFERENCED_TABLE_NAME='Users'", connection))
+                    foreignKey = Convert.ToString(command.ExecuteScalar());
+                string drop = string.IsNullOrEmpty(foreignKey) ? "" : "DROP FOREIGN KEY `" + foreignKey.Replace("`", "``") + "`, ";
+                using (var command = new MySqlCommand("ALTER TABLE Schedules " + drop + "MODIFY FacultyId INT NULL, ADD CONSTRAINT FK_Schedules_Faculty_Optional FOREIGN KEY (FacultyId) REFERENCES Users(UserId)", connection))
+                    command.ExecuteNonQuery();
+            }
+        }
+
+        private void UpgradeSchedulingHours()
+        {
+            using (var connection = CreateConnection())
+            {
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    // Apply the requested new closing time once; later Admin edits remain editable.
+                    using (var marker = new MySqlCommand("INSERT IGNORE INTO ApplicationSettings (SettingKey,SettingValue) VALUES ('DayEnd2130Applied','1')", connection, transaction))
+                    {
+                        if (marker.ExecuteNonQuery() == 1)
+                        {
+                            using (var command = new MySqlCommand("INSERT INTO ApplicationSettings (SettingKey,SettingValue) VALUES ('DayEnd',@end) ON DUPLICATE KEY UPDATE SettingValue=@end", connection, transaction))
+                            {
+                                command.Parameters.AddWithValue("@end", SchedulingHours.DefaultDayEnd);
+                                command.ExecuteNonQuery();
+                            }
+                        }
+                    }
+                    transaction.Commit();
+                }
             }
         }
     }

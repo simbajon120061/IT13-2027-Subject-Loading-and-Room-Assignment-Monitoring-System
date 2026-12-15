@@ -713,69 +713,146 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private partial class RoomAvailabilityCalendarDialog
         {
-            private readonly ComboBox roomSelector = new ComboBox
+            private readonly ComboBox roomSelector = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            private readonly Panel calendarCanvas = new CalendarCanvasPanel();
+            private readonly Panel calendarScrollPanel = new Panel();
+            private readonly ToolTip calendarToolTip = new ToolTip { InitialDelay = 250, ReshowDelay = 100, AutoPopDelay = 15000 };
+            private Label calendarRoomInfo;
+
+            protected override void Dispose(bool disposing)
             {
-                DropDownStyle = ComboBoxStyle.DropDownList
-            };
-            private readonly DataGridView calendar = new DataGridView();
-#region Presentation and responsive layout
-            private void PaintCalendarCell(object sender, DataGridViewCellPaintingEventArgs e)
-            {
-                if (e.RowIndex < 0 || e.ColumnIndex == 0)
-                    return;
-                string text = Convert.ToString(e.FormattedValue);
-                bool available = text == "Available";
-                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
-                using (var brush = new SolidBrush(available ? Color.FromArgb(220, 250, 231) : Color.FromArgb(255, 241, 204)))
-                    e.Graphics.FillRectangle(brush, new Rectangle(e.CellBounds.X + 3, e.CellBounds.Y + 4, e.CellBounds.Width - 6, e.CellBounds.Height - 8));
-                TextRenderer.DrawText(e.Graphics, text, new Font("Segoe UI", 7.5F, available ? FontStyle.Bold : FontStyle.Regular), new Rectangle(e.CellBounds.X + 7, e.CellBounds.Y + 7, e.CellBounds.Width - 14, e.CellBounds.Height - 14), available ? Color.FromArgb(21, 91, 55) : Color.FromArgb(128, 78, 9), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
-                e.Handled = true;
+                if (disposing) calendarToolTip.Dispose();
+                base.Dispose(disposing);
             }
 
-#endregion
+            private sealed class CalendarCanvasPanel : Panel
+            {
+                public CalendarCanvasPanel() { DoubleBuffered = true; ResizeRedraw = true; }
+            }
+
+            private void ResizeCalendarCanvas()
+            {
+                int width = Math.Max(900, calendarScrollPanel.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2);
+                int rows = (CalendarLastMinute - CalendarFirstMinute) / 30;
+                calendarCanvas.Size = new Size(width, CalendarHeaderHeight + rows * CalendarRowHeight + CalendarRowHeight / 2 + 8);
+                calendarCanvas.Invalidate();
+            }
+
+            private void PaintRoomCalendar(object sender, PaintEventArgs e)
+            {
+                Graphics graphics = e.Graphics;
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                int rows = (CalendarLastMinute - CalendarFirstMinute) / 30;
+                int dayWidth = Math.Max(1, (calendarCanvas.ClientSize.Width - CalendarLeftGutter - 1) / days.Length);
+                int right = CalendarLeftGutter + dayWidth * days.Length;
+                using (var headerBrush = new SolidBrush(Color.FromArgb(241, 244, 243)))
+                using (var gridPen = new Pen(Color.FromArgb(218, 226, 224)))
+                using (var dayFont = new Font("Segoe UI", 7.5F, FontStyle.Bold))
+                using (var timeFont = new Font("Segoe UI", 7F))
+                {
+                    graphics.FillRectangle(headerBrush, CalendarLeftGutter, 0, right - CalendarLeftGutter, CalendarHeaderHeight);
+                    for (int day = 0; day < days.Length; day++)
+                    {
+                        int x = CalendarLeftGutter + day * dayWidth;
+                        TextRenderer.DrawText(graphics, days[day], dayFont, new Rectangle(x + 3, 0, dayWidth - 6, CalendarHeaderHeight), Color.FromArgb(0, 75, 69), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                        graphics.DrawLine(gridPen, x, 0, x, CalendarHeaderHeight + rows * CalendarRowHeight);
+                    }
+                    graphics.DrawLine(gridPen, right, 0, right, CalendarHeaderHeight + rows * CalendarRowHeight);
+                    graphics.DrawLine(gridPen, CalendarLeftGutter, CalendarHeaderHeight, right, CalendarHeaderHeight);
+                    for (int row = 0; row <= rows; row++)
+                    {
+                        int y = CalendarHeaderHeight + row * CalendarRowHeight;
+                        string time = FormatTime(TimeSpan.FromMinutes(CalendarFirstMinute + row * 30));
+                        TextRenderer.DrawText(graphics, time, timeFont, new Rectangle(0, y - CalendarRowHeight / 2, CalendarLeftGutter - 8, CalendarRowHeight), Color.FromArgb(77, 91, 89), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                        graphics.DrawLine(gridPen, CalendarLeftGutter, y, right, y);
+                    }
+                }
+                foreach (CalendarMeeting meeting in CalendarMeetings()) DrawCalendarMeeting(graphics, meeting);
+            }
+
+            private void DrawCalendarMeeting(Graphics graphics, CalendarMeeting meeting)
+            {
+                Rectangle bounds = meeting.Bounds;
+                if (bounds.Width < 3 || bounds.Height < 3) return;
+                int radius = Math.Max(1, Math.Min(7, Math.Min(bounds.Width, bounds.Height) / 2));
+                using (var path = RoundedButtonPath(bounds, radius))
+                using (var brush = new SolidBrush(Color.FromArgb(218, 250, 231)))
+                using (var border = new Pen(Color.FromArgb(71, 166, 110)))
+                {
+                    graphics.FillPath(brush, path);
+                    graphics.DrawPath(border, path);
+                }
+                bool compact = bounds.Height < 34;
+                string text = meeting.Schedule.SubjectCode + " · " + meeting.Schedule.Section;
+                if (!compact) text += "\n" + FormatTime(meeting.Schedule.StartTime) + "–" + FormatTime(meeting.Schedule.EndTime);
+                using (var font = new Font("Segoe UI", compact ? 6.25F : 7F, FontStyle.Bold))
+                    TextRenderer.DrawText(graphics, text, font, new Rectangle(bounds.X + 4, bounds.Y + 1, Math.Max(1, bounds.Width - 8), bounds.Height - 2), Color.FromArgb(21, 91, 55), TextFormatFlags.Left | TextFormatFlags.EndEllipsis | (compact ? TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine : TextFormatFlags.Top | TextFormatFlags.WordBreak));
+            }
+
             private void InitializeCalendarAppearance()
             {
                 Text = "Room Availability Calendar";
                 StartPosition = FormStartPosition.CenterParent;
-                ClientSize = new Size(920, 510);
-                MinimumSize = new Size(720, 400);
+                ClientSize = new Size(1080, 720);
+                MinimumSize = new Size(820, 540);
+                Font = new Font("Segoe UI", 9F);
+                BackColor = Color.White;
+                ShowInTaskbar = false;
+                Padding = new Padding(10);
+                var header = new Panel { Dock = DockStyle.Top, Height = 110 };
                 var title = new Label
                 {
-                    Text = "Room Availability Calendar",
-                    Dock = DockStyle.Top,
-                    Height = 38,
-                    Padding = new Padding(16, 12, 0, 0),
-                    Font = new Font("Segoe UI", 12F, FontStyle.Bold)
+                    Text = "Room Availability Calendar", Location = new Point(8, 6), Size = new Size(600, 30),
+                    Font = new Font("Segoe UI", 14F, FontStyle.Bold), ForeColor = Color.FromArgb(31, 40, 39)
                 };
-                var toolbar = new Panel
+                calendarRoomInfo = new Label
                 {
-                    Dock = DockStyle.Top,
-                    Height = 42,
-                    Padding = new Padding(16, 6, 16, 6)
+                    Location = new Point(10, 39), Size = new Size(950, 24), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                    ForeColor = Color.FromArgb(77, 91, 89), AutoEllipsis = true
                 };
-                toolbar.Controls.Add(new Label { Text = "Room:", AutoSize = true, Location = new Point(0, 11) });
-                roomSelector.SetBounds(50, 5, 280, 28);
-                toolbar.Controls.Add(roomSelector);
-                roomSelector.DataSource = this.rooms;
+                var roomLabel = new Label { Text = "Room:", Location = new Point(10, 74), AutoSize = true };
+                roomSelector.SetBounds(60, 70, 480, 28);
+                roomSelector.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+                roomSelector.DropDownWidth = 480;
                 roomSelector.DisplayMember = "DisplayName";
                 roomSelector.ValueMember = "RoomId";
+                header.Controls.Add(title);
+                header.Controls.Add(calendarRoomInfo);
+                header.Controls.Add(roomLabel);
+                header.Controls.Add(roomSelector);
+                header.Resize += (s, e) =>
+                {
+                    roomSelector.Width = Math.Max(200, Math.Min(600, header.ClientSize.Width - 76));
+                    calendarRoomInfo.Width = Math.Max(200, header.ClientSize.Width - 20);
+                    title.Width = Math.Max(200, header.ClientSize.Width - 16);
+                };
+                calendarScrollPanel.Name = "calendarScrollPanel";
+                calendarScrollPanel.Dock = DockStyle.Fill;
+                calendarScrollPanel.AutoScroll = true;
+                calendarScrollPanel.BackColor = Color.White;
+                calendarScrollPanel.BorderStyle = BorderStyle.FixedSingle;
+                calendarCanvas.Name = "calendarCanvas";
+                calendarCanvas.BackColor = Color.White;
+                calendarCanvas.Location = Point.Empty;
+                calendarCanvas.Paint += PaintRoomCalendar;
+                calendarCanvas.MouseMove += CalendarMouseMove;
+                calendarCanvas.MouseLeave += (s, e) => calendarToolTip.SetToolTip(calendarCanvas, null);
+                calendarScrollPanel.Controls.Add(calendarCanvas);
+                calendarScrollPanel.Resize += (s, e) => ResizeCalendarCanvas();
+                var footer = new Panel { Dock = DockStyle.Bottom, Height = 46, Padding = new Padding(0, 10, 0, 0) };
+                var close = AdminPageStyle.Button("Close", true);
+                close.Dock = DockStyle.Right;
+                close.Width = 100;
+                close.DialogResult = DialogResult.Cancel;
+                footer.Controls.Add(new Label { Text = "Empty time slots are available. Hover over a class for details.", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(77, 91, 89) });
+                footer.Controls.Add(close);
+                Controls.Add(calendarScrollPanel);
+                Controls.Add(footer);
+                Controls.Add(header);
                 roomSelector.SelectedIndexChanged += (s, e) => BindCalendar();
-                calendar.Dock = DockStyle.Fill;
-                calendar.AllowUserToAddRows = false;
-                calendar.AllowUserToDeleteRows = false;
-                calendar.AllowUserToResizeRows = false;
-                calendar.ReadOnly = true;
-                calendar.RowHeadersVisible = false;
-                calendar.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-                calendar.BackgroundColor = Color.White;
-                calendar.Columns.Add("Time", "Time");
-                foreach (string day in days)
-                    calendar.Columns.Add(day, day);
-                calendar.Columns[0].FillWeight = 62F;
-                calendar.CellPainting += PaintCalendarCell;
-                Controls.Add(calendar);
-                Controls.Add(toolbar);
-                Controls.Add(title);
+                roomSelector.DataSource = rooms;
+                CancelButton = close;
+                ResizeCalendarCanvas();
             }
         }
 

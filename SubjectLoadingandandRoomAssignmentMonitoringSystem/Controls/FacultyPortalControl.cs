@@ -137,7 +137,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 overloadRequests = overloadRequestRepository.GetForFaculty(faculty.UserId);
                 unitLimit = loadRepository.GetMaxUnits(faculty.UserId, 21);
                 var unitsBySubject = subjects.ToDictionary(item => item.SubjectId, item => item.Units);
-                currentUnits = facultySchedules.Sum(item => unitsBySubject.ContainsKey(item.SubjectId) ? unitsBySubject[item.SubjectId] : 0);
+                currentUnits = Schedule.DistinctClasses(facultySchedules).Sum(item => unitsBySubject.ContainsKey(item.SubjectId) ? unitsBySubject[item.SubjectId] : 0);
                 BindDashboard(unitsBySubject);
                 BindTeachingLoad(unitsBySubject);
                 BindSchedule(unitsBySubject);
@@ -501,7 +501,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     var daySchedules = roomSchedules.Where(item => item.DayTokens().Any(token => token.StartsWith(dayShortNames[dayIndex], StringComparison.OrdinalIgnoreCase))).ToList();
                     TimeSpan? openStart = null;
                     TimeSpan campusStart = TimeSpan.FromHours(8);
-                    TimeSpan campusEnd = TimeSpan.FromHours(17);
+                    TimeSpan campusEnd = SchedulingHours.End;
                     for (TimeSpan cursor = campusStart; cursor < campusEnd; cursor = cursor.Add(TimeSpan.FromMinutes(30)))
                     {
                         TimeSpan next = cursor.Add(TimeSpan.FromMinutes(30));
