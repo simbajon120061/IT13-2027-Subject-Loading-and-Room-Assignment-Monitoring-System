@@ -13,7 +13,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public List<SubjectOffering> GetAll()
         {
             const string sql = @"SELECT o.SubjectOfferingId,o.SubjectId,o.AcademicTermId,o.ProgramId,o.YearLevel,o.Sections,o.Status,
- s.Code,s.Title,s.Units,t.Name,p.Code,p.Name FROM SubjectOfferings o
+ s.Code,s.Title,CAST(s.LectureHours + s.LabHours / 3 AS SIGNED),t.Name,p.Code,p.Name FROM SubjectOfferings o
  INNER JOIN Subjects s ON s.SubjectId=o.SubjectId INNER JOIN AcademicTerms t ON t.AcademicTermId=o.AcademicTermId
  INNER JOIN Programs p ON p.ProgramId=o.ProgramId ORDER BY t.StartDate DESC,p.Code,o.YearLevel,s.Code";
             var items = new List<SubjectOffering>();
@@ -43,6 +43,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private static void AddParameters(MySqlCommand command, SubjectOffering item)
         { command.Parameters.AddWithValue("@subject",item.SubjectId);command.Parameters.AddWithValue("@term",item.AcademicTermId);command.Parameters.AddWithValue("@program",item.ProgramId);command.Parameters.AddWithValue("@year",item.YearLevel.Trim());command.Parameters.AddWithValue("@sections",item.Sections??"");command.Parameters.AddWithValue("@status",item.Status??"Active"); }
-        private static SubjectOffering Map(MySqlDataReader r) { return new SubjectOffering { SubjectOfferingId=r.GetInt32(0),SubjectId=r.GetInt32(1),AcademicTermId=r.GetInt32(2),ProgramId=r.GetInt32(3),YearLevel=r.GetString(4),Sections=r.GetString(5),Status=r.GetString(6),SubjectCode=r.GetString(7),SubjectTitle=r.GetString(8),Units=r.GetInt32(9),TermName=r.GetString(10),ProgramCode=r.GetString(11),ProgramName=r.GetString(12) }; }
+        private static SubjectOffering Map(MySqlDataReader r) { return new SubjectOffering { SubjectOfferingId=r.GetInt32(0),SubjectId=r.GetInt32(1),AcademicTermId=r.GetInt32(2),ProgramId=r.GetInt32(3),YearLevel=r.GetString(4),Sections=r.GetString(5),Status=r.GetString(6),SubjectCode=r.GetString(7),SubjectTitle=r.GetString(8),Units=Convert.ToInt32(r.GetValue(9)),TermName=r.GetString(10),ProgramCode=r.GetString(11),ProgramName=r.GetString(12) }; }
     }
 }

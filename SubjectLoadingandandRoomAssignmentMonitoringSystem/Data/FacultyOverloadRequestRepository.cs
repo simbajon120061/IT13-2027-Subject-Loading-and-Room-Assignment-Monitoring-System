@@ -54,7 +54,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private List<FacultyOverloadRequest> Query(string filter, int? facultyId)
         {
-            string sql = @"SELECT r.RequestId,r.FacultyId,r.SubjectId,u.FullName,s.Code,s.Title,r.RequestedUnits,
+            string sql = @"SELECT r.RequestId,r.FacultyId,r.SubjectId,
+                TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.middle_name, ''), u.last_name)),s.Code,s.Title,r.RequestedUnits,
                 r.CurrentUnits,r.MaximumUnits,r.Reason,r.Status,r.SubmittedAt
                 FROM FacultyOverloadRequests r
                 INNER JOIN Users u ON u.UserId=r.FacultyId

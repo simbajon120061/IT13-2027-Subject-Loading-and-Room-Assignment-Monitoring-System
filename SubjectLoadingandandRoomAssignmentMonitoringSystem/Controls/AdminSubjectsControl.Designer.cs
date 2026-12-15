@@ -1,4 +1,14 @@
-﻿namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using MySqlConnector;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using System.Runtime.InteropServices;
+
+namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class AdminSubjectsControl
     {
@@ -6,22 +16,21 @@
         /// Required designer variable.
         /// </summary>
         private System.ComponentModel.IContainer components = null;
-
         /// <summary> 
         /// Clean up any resources being used.
         /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        /// <param name = "disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
             {
                 components.Dispose();
             }
+
             base.Dispose(disposing);
         }
 
-        #region Component Designer generated code
-
+#region Component Designer generated code
         /// <summary> 
         /// Required method for Designer support - do not modify 
         /// the contents of this method with the code editor.
@@ -58,7 +67,7 @@
             this.label4 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
-            this.nudUnits = new System.Windows.Forms.NumericUpDown();
+            this.lblTotalUnits = new System.Windows.Forms.Label();
             this.txtTitle = new System.Windows.Forms.TextBox();
             this.txtCode = new System.Windows.Forms.TextBox();
             this.lblFormSubtitle = new System.Windows.Forms.Label();
@@ -68,7 +77,6 @@
             this.pnlDetails.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudLabHours)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudLecHours)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudUnits)).BeginInit();
             this.SuspendLayout();
             // 
             // lblTitle
@@ -112,8 +120,7 @@
             // 
             // pnlToolbar
             // 
-            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlToolbar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlToolbar.BackColor = System.Drawing.Color.White;
             this.pnlToolbar.Controls.Add(this.btnDeactivate);
             this.pnlToolbar.Controls.Add(this.btnAdd);
@@ -198,9 +205,7 @@
             // 
             // dgvSubjects
             // 
-            this.dgvSubjects.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.dgvSubjects.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvSubjects.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvSubjects.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvSubjects.Location = new System.Drawing.Point(35, 152);
@@ -212,8 +217,7 @@
             // 
             // pnlDetails
             // 
-            this.pnlDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlDetails.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlDetails.BackColor = System.Drawing.Color.White;
             this.pnlDetails.Controls.Add(this.btnCancel);
             this.pnlDetails.Controls.Add(this.btnSave);
@@ -232,7 +236,7 @@
             this.pnlDetails.Controls.Add(this.label4);
             this.pnlDetails.Controls.Add(this.label3);
             this.pnlDetails.Controls.Add(this.label1);
-            this.pnlDetails.Controls.Add(this.nudUnits);
+            this.pnlDetails.Controls.Add(this.lblTotalUnits);
             this.pnlDetails.Controls.Add(this.txtTitle);
             this.pnlDetails.Controls.Add(this.txtCode);
             this.pnlDetails.Controls.Add(this.lblFormSubtitle);
@@ -321,7 +325,7 @@
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(84, 18);
             this.label6.TabIndex = 14;
-            this.label6.Text = "Lab  hrs/wk";
+            this.label6.Text = "Lab Units";
             // 
             // label5
             // 
@@ -330,7 +334,7 @@
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(109, 18);
             this.label5.TabIndex = 13;
-            this.label5.Text = "Lecture  hrs/wk";
+            this.label5.Text = "Lec Units";
             // 
             // cboPrerequisite
             // 
@@ -386,7 +390,7 @@
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(42, 18);
             this.label3.TabIndex = 6;
-            this.label3.Text = "Units";
+            this.label3.Text = "Total Units";
             // 
             // label1
             // 
@@ -397,33 +401,15 @@
             this.label1.TabIndex = 5;
             this.label1.Text = " Subject Code";
             // 
-            // nudUnits
+            // lblTotalUnits
             // 
-            this.nudUnits.DecimalPlaces = 1;
-            this.nudUnits.Increment = new decimal(new int[] {
-            5,
-            0,
-            0,
-            65536});
-            this.nudUnits.Location = new System.Drawing.Point(182, 96);
-            this.nudUnits.Maximum = new decimal(new int[] {
-            12,
-            0,
-            0,
-            0});
-            this.nudUnits.Minimum = new decimal(new int[] {
-            5,
-            0,
-            0,
-            65536});
-            this.nudUnits.Name = "nudUnits";
-            this.nudUnits.Size = new System.Drawing.Size(140, 24);
-            this.nudUnits.TabIndex = 4;
-            this.nudUnits.Value = new decimal(new int[] {
-            5,
-            0,
-            0,
-            65536});
+            this.lblTotalUnits.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.lblTotalUnits.Location = new System.Drawing.Point(182, 96);
+            this.lblTotalUnits.Name = "lblTotalUnits";
+            this.lblTotalUnits.Size = new System.Drawing.Size(140, 24);
+            this.lblTotalUnits.TabIndex = 4;
+            this.lblTotalUnits.Text = "0.0";
+            this.lblTotalUnits.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // txtTitle
             // 
@@ -478,14 +464,11 @@
             this.pnlDetails.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudLabHours)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudLecHours)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.nudUnits)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
 
-        #endregion
-
+#endregion
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblTerm;
         private System.Windows.Forms.ComboBox cboTerm;
@@ -508,7 +491,7 @@
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.NumericUpDown nudUnits;
+        private System.Windows.Forms.Label lblTotalUnits;
         private System.Windows.Forms.CheckBox chkRequiresLab;
         private System.Windows.Forms.CheckBox chkActiveThisTerm;
         private System.Windows.Forms.Label label9;
@@ -521,5 +504,147 @@
         private System.Windows.Forms.ComboBox cboDepartment;
         private System.Windows.Forms.Button btnCancel;
         private System.Windows.Forms.Button btnSave;
+#region Presentation and responsive layout
+        private void ConfigureControls()
+        {
+            cboTerm.Items.Add("1st Sem 2026-2027");
+            cboTerm.Items.Add("2nd Sem 2026-2027");
+            cboTerm.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboTerm.SelectedIndex = 0;
+            cboYear.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboYear.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
+            cboDepartment.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboPrerequisite.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboYearFilter.Items.Add("All year levels");
+            cboYearFilter.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
+            cboYearFilter.SelectedIndex = 0;
+            cboStatusFilter.Items.AddRange(new object[] { "All statuses", "Active", "Inactive" });
+            cboStatusFilter.SelectedIndex = 0;
+            ConfigureSubjectGrid();
+            dgvSubjects.AutoGenerateColumns = false;
+            dgvSubjects.AllowUserToAddRows = false;
+            dgvSubjects.AllowUserToDeleteRows = false;
+            dgvSubjects.ReadOnly = true;
+            dgvSubjects.DataSource = subjectBindingSource;
+            dgvSubjects.RowHeadersVisible = false;
+            dgvSubjects.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvSubjects.MultiSelect = false;
+            dgvSubjects.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            AddColumn("DisplayId", "ID", 0.7F);
+            AddColumn("Code", "Code", 1.0F);
+            AddColumn("Title", "Descriptive Title", 2.2F);
+            AddColumn("DepartmentName", "Department", 1.3F);
+            AddColumn("YearLevel", "Year Level", 1.0F);
+            AddColumn("UnitsDisplay", "Units (Lec / Lab)", 1.2F);
+            AddColumn("StatusText", "Status", 0.9F);
+            AddColumn("ActiveThisTerm", "Active", 0.8F);
+            btnDelete = new Button
+            {
+                Text = "Delete",
+                Cursor = Cursors.Hand,
+                FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.Firebrick,
+                Size = new Size(100, 37),
+                UseVisualStyleBackColor = false
+            };
+            btnDelete.FlatAppearance.BorderColor = Color.IndianRed;
+            btnDelete.Click += btnDelete_Click;
+            pnlToolbar.Controls.Add(btnDelete);
+            StyleToolbarButtons();
+            lblFormTitle.Text = "Add Subject";
+            lblFormSubtitle.Text = "Create a subject record";
+            chkActiveThisTerm.Checked = true;
+            nudLecHours.Maximum = 20;
+            nudLabHours.Maximum = 20;
+        }
+
+        private void AdminSubjectsControl_Resize(object sender, EventArgs e)
+        {
+            if (pnlToolbar == null || btnDelete == null)
+                return;
+            int right = pnlToolbar.ClientSize.Width - 14;
+            const int gap = 8;
+            const int top = 14;
+            btnDeactivate.Location = new Point(right - btnDeactivate.Width, top);
+            btnDelete.Location = new Point(btnDeactivate.Left - btnDelete.Width - gap, top);
+            btnAdd.Location = new Point(btnDelete.Left - btnAdd.Width - gap, top);
+            btnClear.Location = new Point(btnAdd.Left - btnClear.Width - gap, top);
+        }
+
+        private void ConfigureSubjectGrid()
+        {
+            // Remove the gray background and the heavy border
+            dgvSubjects.BackgroundColor = Color.White;
+            dgvSubjects.BorderStyle = BorderStyle.FixedSingle;
+            dgvSubjects.GridColor = Color.FromArgb(229, 231, 235);
+            dgvSubjects.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            // Taller header with bigger, bold text
+            dgvSubjects.EnableHeadersVisualStyles = false;
+            dgvSubjects.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            dgvSubjects.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvSubjects.ColumnHeadersHeight = 42;
+            dgvSubjects.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(243, 244, 246);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(24, 39, 61);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(243, 244, 246);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            dgvSubjects.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            // Taller rows with more breathing room
+            dgvSubjects.RowTemplate.Height = 44;
+            dgvSubjects.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
+            dgvSubjects.DefaultCellStyle.BackColor = Color.White;
+            dgvSubjects.DefaultCellStyle.ForeColor = Color.FromArgb(31, 41, 55);
+            dgvSubjects.DefaultCellStyle.Padding = new Padding(6, 0, 0, 0);
+            dgvSubjects.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            dgvSubjects.DefaultCellStyle.SelectionForeColor = Color.FromArgb(24, 39, 61);
+            dgvSubjects.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+        }
+
+        private void LayoutTerm()
+        {
+            Control host = cboTerm.Parent;
+            if (host == null)
+                return;
+            const int margin = 24;
+            cboTerm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblTerm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            cboTerm.Left = host.ClientSize.Width - margin - cboTerm.Width;
+            lblTerm.Left = cboTerm.Left - lblTerm.Width - 8;
+        }
+
+        private void StyleToolbarButtons()
+        {
+            foreach (Button button in new[]
+            {
+                btnClear,
+                btnAdd,
+                btnDelete,
+                btnDeactivate
+            }
+
+            )
+            {
+                button.AutoSize = false;
+                button.Size = new Size(100, 32);
+                button.Font = new Font("Segoe UI", 9F);
+            }
+        }
+
+        private void AddColumn(string property, string header, float fillWeight)
+        {
+            dgvSubjects.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = property, HeaderText = header, FillWeight = fillWeight, SortMode = DataGridViewColumnSortMode.Automatic });
+        }
+
+#endregion
+#region Presentation and responsive layout
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+        private void SetSearchHint()
+        {
+            SendMessage(txtSearch.Handle, EM_SETCUEBANNER, 1, "Search code or title...");
+        }
+
+        private Button btnDelete;
+#endregion
     }
 }

@@ -15,11 +15,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
+            ApplicationServices services;
             try
             {
-                DbConnectionFactory.Default.EnsureSchema();
+                var factory = DbConnectionFactory.Default;
+                factory.EnsureSchema();
+                services = new ApplicationServices(factory);
                 // Ensures the first Admin account only when the Users table is empty.
-                new UserManager(new UserRepository(DbConnectionFactory.Default)).EnsureDefaultAdmin();
+                services.CreateUserAdministrationService().EnsureDefaultAdmin();
             }
             catch (Exception ex)
             {
@@ -30,9 +33,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
 
             while (true)
             {
-                using (var login = new LoginForm())
+                using (var login = new LoginForm(services.CreateAuthenticationService()))
                 {
                     if (login.ShowDialog() != DialogResult.OK) return;
+                    Session.CurrentUser = login.AuthenticatedUser;
                 }
 
                 using (var main = new MainForm())

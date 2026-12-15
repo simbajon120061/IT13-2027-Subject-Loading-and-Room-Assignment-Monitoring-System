@@ -1,3 +1,11 @@
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class RegistrarDashboardControl
@@ -33,7 +41,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private System.Windows.Forms.Label conflictsIcon;
         private System.Windows.Forms.Label pipelineTitle;
         private System.Windows.Forms.Label pipelineSubtitle;
-        private System.Windows.Forms.Button btnPublishSchedules;
         private RoundedPanel stage1;
         private RoundedPanel stage2;
         private RoundedPanel stage3;
@@ -72,10 +79,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private System.Windows.Forms.DataGridViewTextBoxColumn roomTypeColumn;
         private System.Windows.Forms.DataGridViewTextBoxColumn roomCapacityColumn;
         private System.Windows.Forms.DataGridViewTextBoxColumn roomStatusColumn;
-
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+                components.Dispose();
             base.Dispose(disposing);
         }
 
@@ -112,7 +119,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.conflictsIcon = new System.Windows.Forms.Label();
             this.pipelineTitle = new System.Windows.Forms.Label();
             this.pipelineSubtitle = new System.Windows.Forms.Label();
-            this.btnPublishSchedules = new System.Windows.Forms.Button();
             this.stage1 = new RoundedPanel();
             this.stage2 = new RoundedPanel();
             this.stage3 = new RoundedPanel();
@@ -343,9 +349,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pipelineCard.Padding = new System.Windows.Forms.Padding(20, 16, 20, 16);
             this.pipelineCard.Controls.Add(this.stageLayout);
             this.pipelineCard.Controls.Add(this.pipelineLayout);
-            this.pipelineLayout.ColumnCount = 2;
+            this.pipelineLayout.ColumnCount = 1;
             this.pipelineLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.pipelineLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 230F));
             this.pipelineLayout.RowCount = 2;
             this.pipelineLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.pipelineLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
@@ -354,8 +359,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pipelineLayout.Margin = new System.Windows.Forms.Padding(0);
             this.pipelineLayout.Controls.Add(this.pipelineTitle, 0, 0);
             this.pipelineLayout.Controls.Add(this.pipelineSubtitle, 0, 1);
-            this.pipelineLayout.Controls.Add(this.btnPublishSchedules, 1, 0);
-            this.pipelineLayout.SetRowSpan(this.btnPublishSchedules, 2);
             this.pipelineTitle.AutoSize = true;
             this.pipelineTitle.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pipelineTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
@@ -368,16 +371,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pipelineSubtitle.ForeColor = System.Drawing.Color.FromArgb(78, 89, 87);
             this.pipelineSubtitle.Margin = new System.Windows.Forms.Padding(0);
             this.pipelineSubtitle.Text = "Follow the 6-stage registrar workflow before publishing schedules to Faculty.";
-            this.btnPublishSchedules.Anchor = System.Windows.Forms.AnchorStyles.Right;
-            this.btnPublishSchedules.BackColor = System.Drawing.Color.FromArgb(0, 75, 69);
-            this.btnPublishSchedules.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPublishSchedules.FlatAppearance.BorderSize = 0;
-            this.btnPublishSchedules.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
-            this.btnPublishSchedules.ForeColor = System.Drawing.Color.White;
-            this.btnPublishSchedules.Size = new System.Drawing.Size(220, 36);
-            this.btnPublishSchedules.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
-            this.btnPublishSchedules.Text = "↑   Publish Finalized Schedules";
-            this.btnPublishSchedules.UseVisualStyleBackColor = false;
             this.stageLayout.ColumnCount = 6;
             this.stageLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.6667F));
             this.stageLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.6667F));

@@ -1,33 +1,30 @@
-﻿using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Drawing.Drawing2D;
-using static System.Collections.Specialized.BitVector32;
-
+using System.Windows.Forms;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
 {
     public partial class LoginForm : Form
     {
-        private readonly UserManager userManager =
-            new UserManager(new UserRepository(DbConnectionFactory.Default));
+        private readonly IAuthenticationService authentication;
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public User AuthenticatedUser { get; private set; }
 
+        // Used by the WinForms designer. The application supplies authentication through the overload below.
         public LoginForm()
         {
             InitializeComponent();
-            AcceptButton = btnLogin;            // Enter key signs in
-            txtPassword.UseSystemPasswordChar = true;
-            lblError.Text = "";
+            InitializeLoginAppearance();
+        }
 
+        public LoginForm(IAuthenticationService authentication) : this()
+        {
+            this.authentication = authentication ?? throw new ArgumentNullException(nameof(authentication));
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
@@ -35,10 +32,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             try
             {
                 string error;
-                User user = userManager.Authenticate(
-                    txtUsername.Text.Trim().ToLowerInvariant(),
-                    txtPassword.Text,
-                    out error);
+                if (authentication == null)
+                    throw new InvalidOperationException("An authentication service must be supplied to the login form.");
+                User user = authentication.Authenticate(txtUsername.Text.Trim().ToLowerInvariant(), txtPassword.Text, out error);
                 if (user == null)
                 {
                     lblError.Text = error;
@@ -47,40 +43,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
                     return;
                 }
 
-                Session.CurrentUser = user;
+                AuthenticatedUser = user;
                 DialogResult = DialogResult.OK;
                 Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Could not sign in.\n\n" + ex.Message, "Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Could not sign in.\n\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-
-        private void btnLogin_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void lblQuote1_Click(object sender, EventArgs e)
-        {
-
         }
 
         private void cbShowHide_CheckedChanged(object sender, EventArgs e)
         {
             txtPassword.UseSystemPasswordChar = !cbShowHide.Checked;
         }
-
-        private void card_Paint(object sender, PaintEventArgs e)
-        {
-            using (var pen = new Pen(Color.FromArgb(54, 155, 151), 1.5f))
-            {
-                pen.DashStyle = DashStyle.Dot;
-                e.Graphics.DrawRectangle(pen, 1, 1, card.Width - 3, card.Height - 3);
-            }
-        }
-
     }
 }

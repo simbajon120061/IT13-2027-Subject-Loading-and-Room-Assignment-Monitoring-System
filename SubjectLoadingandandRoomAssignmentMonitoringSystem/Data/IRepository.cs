@@ -17,15 +17,26 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         bool Delete(int id);
     }
 
-    public interface IUserRepository : IRepository<User>
+    public interface IUserStatusRepository
+    {
+        void SetStatus(int userId, UserStatus status);
+    }
+
+    public interface IAuthenticationRepository : IUserStatusRepository
     {
         User GetByUsername(string username);
-        List<User> Search(string keyword, UserRole? role, UserStatus? status);
-        void UpdatePassword(int userId, string passwordHash);
-        void SetStatus(int userId, UserStatus status);
         void RecordLoginSuccess(int userId);
         int RecordFailedAttempt(int userId);
     }
+
+    public interface IUserAdministrationRepository : IRepository<User>, IUserStatusRepository
+    {
+        List<User> Search(string keyword, UserRole? role, UserStatus? status);
+        void UpdatePassword(int userId, string passwordHash);
+    }
+
+    // Existing repositories and callers retain the complete account contract.
+    public interface IUserRepository : IAuthenticationRepository, IUserAdministrationRepository { }
 
     public sealed class SystemSettingsStore
     {

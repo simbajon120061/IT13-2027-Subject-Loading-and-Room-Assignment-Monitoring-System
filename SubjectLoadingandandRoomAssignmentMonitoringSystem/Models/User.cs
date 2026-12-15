@@ -12,7 +12,28 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public int UserId { get; set; }
         public string Username { get; set; }
         public string PasswordHash { get; set; }
-        public string FullName { get; set; }
+        public string FirstName { get; set; }
+        public string MiddleName { get; set; }
+        public string LastName { get; set; }
+        public string FullName
+        {
+            get { return string.Join(" ", new[] { FirstName, MiddleName, LastName }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part.Trim())); }
+            set
+            {
+                string[] parts = (value ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                FirstName = parts.Length == 0 ? "" : parts[0];
+                MiddleName = parts.Length > 2 ? string.Join(" ", parts.Skip(1).Take(parts.Length - 2)) : "";
+                LastName = parts.Length > 1 ? parts[parts.Length - 1] : "";
+            }
+        }
+        public string GridName
+        {
+            get
+            {
+                string middleInitial = string.IsNullOrWhiteSpace(MiddleName) ? "" : MiddleName.Trim().Substring(0, 1).ToUpperInvariant() + ". ";
+                return string.Join(" ", new[] { FirstName, middleInitial + (LastName ?? "") }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part.Trim()));
+            }
+        }
         public string Email { get; set; }
         public int? DepartmentId { get; set; }
         public string DepartmentName { get; set; }

@@ -1,5 +1,11 @@
 using System.Drawing;
 using System.Windows.Forms;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.Drawing.Drawing2D;
+using System.Linq;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -19,6 +25,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DataGridViewTextBoxColumn timeColumn;
         private DataGridViewTextBoxColumn requiredTypeColumn;
         private DataGridViewTextBoxColumn assignedRoomColumn;
+        private DataGridViewButtonColumn calendarActionColumn;
         private RoundedPanel pnlAssignRoom;
         private Label lblSelectedClass;
         private Label lblAssignmentTitle;
@@ -26,10 +33,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Panel assignmentDivider;
         private FlowLayoutPanel roomChoices;
         private Button btnAssignRoom;
-
         protected override void Dispose(bool disposing)
         {
-            if (disposing && components != null) components.Dispose();
+            if (disposing && components != null)
+                components.Dispose();
             base.Dispose(disposing);
         }
 
@@ -50,6 +57,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.timeColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.requiredTypeColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.assignedRoomColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.calendarActionColumn = new System.Windows.Forms.DataGridViewButtonColumn();
             this.pnlAssignRoom = new SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls.RoundedPanel();
             this.lblSelectedClass = new System.Windows.Forms.Label();
             this.lblAssignmentTitle = new System.Windows.Forms.Label();
@@ -89,7 +97,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.scheduleCard.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(193)))), ((int)(((byte)(207)))), ((int)(((byte)(204)))));
             this.scheduleCard.Controls.Add(this.scheduleLayout);
             this.scheduleCard.CornerRadius = 9;
-            this.scheduleCard.Dock = System.Windows.Forms.DockStyle.Top;
+            this.scheduleCard.Dock = System.Windows.Forms.DockStyle.Fill;
             this.scheduleCard.Location = new System.Drawing.Point(0, 4);
             this.scheduleCard.Margin = new System.Windows.Forms.Padding(0, 0, 24, 0);
             this.scheduleCard.Name = "scheduleCard";
@@ -109,7 +117,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.scheduleLayout.Margin = new System.Windows.Forms.Padding(0);
             this.scheduleLayout.Name = "scheduleLayout";
             this.scheduleLayout.RowCount = 3;
-            this.scheduleLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 66F));
+            this.scheduleLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 100F));
             this.scheduleLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 1F));
             this.scheduleLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.scheduleLayout.Size = new System.Drawing.Size(1069, 332);
@@ -152,9 +160,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.cboClassFilter.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cboClassFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboClassFilter.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.cboClassFilter.Items.AddRange(new object[] {
-            "Needs Room First",
-            "All Classes"});
+            this.cboClassFilter.Items.AddRange(new object[] { "Needs Room First", "All Classes" });
             this.cboClassFilter.Location = new System.Drawing.Point(252, 15);
             this.cboClassFilter.Margin = new System.Windows.Forms.Padding(0);
             this.cboClassFilter.Name = "cboClassFilter";
@@ -205,11 +211,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.dgvSchedules.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.dgvSchedules.ColumnHeadersHeight = 58;
             this.dgvSchedules.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.dgvSchedules.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.classColumn,
-            this.timeColumn,
-            this.requiredTypeColumn,
-            this.assignedRoomColumn});
+            this.dgvSchedules.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.classColumn, this.timeColumn, this.requiredTypeColumn, this.assignedRoomColumn, this.calendarActionColumn });
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 8F);
@@ -268,6 +270,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.assignedRoomColumn.MinimumWidth = 90;
             this.assignedRoomColumn.Name = "assignedRoomColumn";
             this.assignedRoomColumn.ReadOnly = true;
+            // calendarActionColumn
+            this.calendarActionColumn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.calendarActionColumn.FillWeight = 90F;
+            this.calendarActionColumn.HeaderText = "Actions";
+            this.calendarActionColumn.MinimumWidth = 90;
+            this.calendarActionColumn.Name = "calendarActionColumn";
+            this.calendarActionColumn.ReadOnly = true;
+            this.calendarActionColumn.Text = "View Calendar";
+            this.calendarActionColumn.UseColumnTextForButtonValue = true;
             // 
             // pnlAssignRoom
             // 
@@ -280,7 +291,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pnlAssignRoom.Controls.Add(this.roomChoices);
             this.pnlAssignRoom.Controls.Add(this.btnAssignRoom);
             this.pnlAssignRoom.CornerRadius = 9;
-            this.pnlAssignRoom.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlAssignRoom.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlAssignRoom.Location = new System.Drawing.Point(1095, 4);
             this.pnlAssignRoom.Margin = new System.Windows.Forms.Padding(0);
             this.pnlAssignRoom.Name = "pnlAssignRoom";
@@ -330,8 +341,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // roomChoices
             // 
-            this.roomChoices.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.roomChoices.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.roomChoices.AutoScroll = true;
             this.roomChoices.BackColor = System.Drawing.Color.White;
             this.roomChoices.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
@@ -344,8 +354,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // btnAssignRoom
             // 
-            this.btnAssignRoom.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAssignRoom.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.btnAssignRoom.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(69)))), ((int)(((byte)(65)))));
             this.btnAssignRoom.FlatAppearance.BorderSize = 0;
             this.btnAssignRoom.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -372,7 +381,405 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             ((System.ComponentModel.ISupportInitialize)(this.dgvSchedules)).EndInit();
             this.pnlAssignRoom.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
+
+#region Presentation and responsive layout
+        private void ConfigureScheduleViewFilter()
+        {
+            scheduleViewFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            scheduleViewFilter.Name = "scheduleViewFilter";
+            scheduleViewFilter.TabIndex = 2;
+            scheduleViewFilter.Font = new Font("Segoe UI", 8.5F);
+            scheduleViewFilter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            scheduleViewFilter.Margin = new Padding(0, 0, 12, 0);
+            scheduleViewFilter.Items.AddRange(new object[] { "Weekly view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" });
+            scheduleViewFilter.SelectedIndex = 0;
+            scheduleViewFilter.SelectedIndexChanged += (sender, e) => BindSchedules();
+            availabilityCalendarButton.Text = "Room Calendar";
+            availabilityCalendarButton.Name = "availabilityCalendarButton";
+            availabilityCalendarButton.TabIndex = 3;
+            availabilityCalendarButton.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            availabilityCalendarButton.Margin = Padding.Empty;
+            availabilityCalendarButton.Height = 30;
+            availabilityCalendarButton.FlatStyle = FlatStyle.Flat;
+            availabilityCalendarButton.FlatAppearance.BorderSize = 1;
+            availabilityCalendarButton.FlatAppearance.BorderColor = Color.FromArgb(193, 207, 204);
+            availabilityCalendarButton.BackColor = Color.White;
+            availabilityCalendarButton.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            availabilityCalendarButton.Click += (sender, e) => ShowAvailabilityCalendar();
+            toolbarLayout.SuspendLayout();
+            toolbarLayout.ColumnCount = 4;
+            toolbarLayout.RowCount = 2;
+            toolbarLayout.Padding = new Padding(16, 10, 16, 10);
+            toolbarLayout.ColumnStyles.Clear();
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16F));
+            toolbarLayout.RowStyles.Clear();
+            toolbarLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            toolbarLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            toolbarLayout.SetCellPosition(txtSearch, new TableLayoutPanelCellPosition(0, 0));
+            toolbarLayout.SetColumnSpan(txtSearch, 2);
+            toolbarLayout.SetCellPosition(lblRoomCount, new TableLayoutPanelCellPosition(2, 0));
+            toolbarLayout.SetColumnSpan(lblRoomCount, 2);
+            toolbarLayout.SetCellPosition(cboClassFilter, new TableLayoutPanelCellPosition(0, 1));
+            toolbarLayout.Controls.Add(scheduleViewFilter, 1, 1);
+            toolbarLayout.Controls.Add(availabilityCalendarButton, 2, 1);
+            toolbarLayout.SetColumnSpan(availabilityCalendarButton, 2);
+            txtSearch.Dock = DockStyle.None;
+            txtSearch.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            cboClassFilter.Dock = DockStyle.None;
+            cboClassFilter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            cboClassFilter.Margin = new Padding(0, 0, 12, 0);
+            lblRoomCount.AutoEllipsis = true;
+            toolbarLayout.ResumeLayout(true);
+        }
+
+        private void LayoutAssignmentPanel()
+        {
+            const int inset = 20;
+            int width = Math.Max(1, pnlAssignRoom.ClientSize.Width - inset * 2);
+            lblSelectedClass.SetBounds(inset, 22, width, 18);
+            lblAssignmentTitle.SetBounds(inset, 44, width, 23);
+            lblSelectedSlot.SetBounds(inset, 69, width, 37);
+            assignmentDivider.SetBounds(inset, 112, width, 1);
+            int buttonTop = Math.Max(200, pnlAssignRoom.ClientSize.Height - inset - 36);
+            btnAssignRoom.SetBounds(inset, buttonTop, width, 36);
+            roomChoices.SetBounds(inset, 128, width, Math.Max(1, buttonTop - 144));
+            ResizeRoomCards();
+        }
+
+        private int RoomCardWidth()
+        {
+            return Math.Max(1, roomChoices.Width - roomChoices.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth - 2);
+        }
+
+        private void ResizeRoomCards()
+        {
+            roomChoices.SuspendLayout();
+            int width = RoomCardWidth();
+            foreach (Control card in roomChoices.Controls)
+                card.Width = width;
+            roomChoices.ResumeLayout(true);
+        }
+
+        private void ConfigureControls()
+        {
+            cboClassFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboClassFilter.SelectedIndex = 0;
+            dgvSchedules.AutoGenerateColumns = false;
+            dgvSchedules.AllowUserToAddRows = false;
+            dgvSchedules.AllowUserToDeleteRows = false;
+            dgvSchedules.AllowUserToResizeRows = false;
+            dgvSchedules.ReadOnly = true;
+            dgvSchedules.RowHeadersVisible = false;
+            dgvSchedules.MultiSelect = false;
+            dgvSchedules.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvSchedules.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvSchedules.RowTemplate.Height = 58;
+            dgvSchedules.ColumnHeadersHeight = 58;
+            dgvSchedules.ColumnHeadersDefaultCellStyle.SelectionBackColor = dgvSchedules.ColumnHeadersDefaultCellStyle.BackColor;
+            dgvSchedules.ColumnHeadersDefaultCellStyle.SelectionForeColor = dgvSchedules.ColumnHeadersDefaultCellStyle.ForeColor;
+            dgvSchedules.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvSchedules.DefaultCellStyle.SelectionBackColor = Color.FromArgb(238, 246, 244);
+            dgvSchedules.DefaultCellStyle.SelectionForeColor = Color.FromArgb(31, 40, 39);
+            btnAssignRoom.Enabled = false;
+        }
+
+        private RoundedPanel CreateRoomCard(RoomChoice choice, bool selected)
+        {
+            int cardWidth = RoomCardWidth();
+            int badgeWidth = choice.Status == "Ineligible" ? 74 : choice.Status == "Occupied" ? 66 : 48;
+            Color cardBack = choice.IsEligible && !choice.HasConflict ? Color.White : Color.FromArgb(241, 244, 243);
+            var card = new RoundedPanel
+            {
+                BackColor = cardBack,
+                BorderColor = selected ? Color.FromArgb(0, 75, 69) : Color.FromArgb(193, 207, 204),
+                CornerRadius = 8,
+                Margin = new Padding(0, 0, 0, 8),
+                Padding = Padding.Empty,
+                Size = new Size(cardWidth, 68),
+                Tag = choice.Room,
+                Cursor = choice.IsEligible && !choice.HasConflict ? Cursors.Hand : Cursors.Default
+            };
+            var radio = new RadioButton
+            {
+                Checked = selected,
+                Enabled = choice.IsEligible && !choice.HasConflict,
+                Location = new Point(10, 23),
+                Size = new Size(20, 20),
+                TabStop = choice.IsEligible && !choice.HasConflict,
+                Cursor = Cursors.Hand
+            };
+            var name = new Label
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                AutoEllipsis = true,
+                Font = new Font("Consolas", 8F, FontStyle.Bold),
+                ForeColor = choice.IsEligible ? Color.FromArgb(31, 40, 39) : Color.FromArgb(86, 96, 94),
+                Location = new Point(40, 10),
+                Size = new Size(cardWidth - badgeWidth - 54, 18),
+                Text = (choice.Room.Name ?? "") + "  •  " + (choice.Room.RoomType ?? "Room") + (string.IsNullOrWhiteSpace(choice.Room.Building) ? "" : " · " + choice.Room.Building)
+            };
+            var detail = new Label
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                AutoEllipsis = true,
+                Font = new Font("Segoe UI", 7.5F),
+                ForeColor = Color.FromArgb(77, 91, 89),
+                Location = new Point(40, 31),
+                Size = new Size(cardWidth - badgeWidth - 54, 30),
+                Text = choice.Detail
+            };
+            Color badgeBack;
+            Color badgeFore;
+            if (choice.Status == "Open")
+            {
+                badgeBack = Color.FromArgb(218, 250, 231);
+                badgeFore = Color.FromArgb(21, 91, 55);
+            }
+            else if (choice.Status == "Occupied")
+            {
+                badgeBack = Color.FromArgb(255, 241, 204);
+                badgeFore = Color.FromArgb(128, 78, 9);
+            }
+            else
+            {
+                badgeBack = Color.FromArgb(231, 235, 234);
+                badgeFore = Color.FromArgb(68, 78, 76);
+            }
+
+            var statusBadge = new RoundedPanel
+            {
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                BackColor = badgeBack,
+                BorderColor = badgeBack,
+                CornerRadius = 10,
+                Location = new Point(cardWidth - badgeWidth - 10, 23),
+                Padding = Padding.Empty,
+                Size = new Size(badgeWidth, 20)
+            };
+            var status = new Label
+            {
+                BackColor = Color.Transparent,
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 7F, FontStyle.Bold),
+                ForeColor = badgeFore,
+                Text = choice.Status,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+            statusBadge.Controls.Add(status);
+            card.Controls.Add(radio);
+            card.Controls.Add(name);
+            card.Controls.Add(detail);
+            card.Controls.Add(statusBadge);
+            if (choice.IsEligible && !choice.HasConflict)
+            {
+                card.Click += (sender, e) => SelectRoom(choice.Room);
+                radio.Click += (sender, e) => SelectRoom(choice.Room);
+                name.Click += (sender, e) => SelectRoom(choice.Room);
+                detail.Click += (sender, e) => SelectRoom(choice.Room);
+                statusBadge.Click += (sender, e) => SelectRoom(choice.Room);
+                status.Click += (sender, e) => SelectRoom(choice.Room);
+            }
+
+            return card;
+        }
+
+        private void PaintScheduleCell(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.RowIndex >= dgvSchedules.Rows.Count)
+                return;
+            var item = dgvSchedules.Rows[e.RowIndex].DataBoundItem as ScheduleGridRow;
+            if (item == null)
+                return;
+            if (e.ColumnIndex != 0 && e.ColumnIndex != 3 && e.ColumnIndex != dgvSchedules.Columns["calendarActionColumn"].Index)
+                return;
+            bool selected = dgvSchedules.Rows[e.RowIndex].Selected;
+            Color back = selected ? Color.FromArgb(238, 246, 244) : Color.White;
+            using (var backBrush = new SolidBrush(back))
+                e.Graphics.FillRectangle(backBrush, e.CellBounds);
+            if (e.ColumnIndex == dgvSchedules.Columns["calendarActionColumn"].Index)
+            {
+                int buttonWidth = Math.Max(1, Math.Min(132, e.CellBounds.Width - 16));
+                int buttonHeight = Math.Max(1, Math.Min(34, e.CellBounds.Height - 12));
+                var button = new Rectangle(
+                    e.CellBounds.Left + (e.CellBounds.Width - buttonWidth) / 2,
+                    e.CellBounds.Top + (e.CellBounds.Height - buttonHeight) / 2,
+                    buttonWidth,
+                    buttonHeight);
+                bool hovered = e.RowIndex == hoveredCalendarRow;
+                Color buttonFill = hovered ? Color.FromArgb(225, 241, 237) : Color.FromArgb(248, 251, 250);
+                Color buttonBorder = hovered ? Color.FromArgb(11, 83, 69) : Color.FromArgb(183, 207, 201);
+                GraphicsState graphicsState = e.Graphics.Save();
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath path = RoundedButtonPath(button, 8))
+                using (var fill = new SolidBrush(buttonFill))
+                using (var border = new Pen(buttonBorder))
+                using (var font = new Font("Segoe UI", 7.5F, FontStyle.Bold))
+                {
+                    e.Graphics.FillPath(fill, path);
+                    e.Graphics.DrawPath(border, path);
+                    TextRenderer.DrawText(e.Graphics, "View Calendar", font, button,
+                        Color.FromArgb(0, 75, 69), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+                }
+                e.Graphics.Restore(graphicsState);
+                using (var rowLine = new Pen(Color.FromArgb(210, 220, 218)))
+                    e.Graphics.DrawLine(rowLine, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
+                e.Handled = true;
+                return;
+            }
+            if (e.ColumnIndex == 0)
+            {
+                using (var primaryFont = new Font("Consolas", 7.5F, FontStyle.Bold))
+                using (var detailFont = new Font("Segoe UI", 7F))
+                using (var primaryBrush = new SolidBrush(Color.FromArgb(0, 75, 69)))
+                using (var detailBrush = new SolidBrush(Color.FromArgb(77, 91, 89)))
+                {
+                    float x = e.CellBounds.Left + 9;
+                    float y = e.CellBounds.Top + 10;
+                    e.Graphics.DrawString(item.ClassText, primaryFont, primaryBrush, x, y);
+                    e.Graphics.DrawString(item.ClassDetail, detailFont, detailBrush, x, y + 20);
+                }
+            }
+            else
+            {
+                string text = string.IsNullOrWhiteSpace(item.Schedule.Room) ? "Unassigned" : item.Schedule.Room;
+                bool unassigned = string.IsNullOrWhiteSpace(item.Schedule.Room);
+                Color fill = unassigned ? Color.FromArgb(255, 241, 204) : Color.FromArgb(218, 250, 231);
+                Color fore = unassigned ? Color.FromArgb(128, 78, 9) : Color.FromArgb(21, 91, 55);
+                using (var font = new Font("Segoe UI", 7F, FontStyle.Bold))
+                using (var brush = new SolidBrush(fill))
+                using (var textBrush = new SolidBrush(fore))
+                {
+                    SizeF measured = e.Graphics.MeasureString(text, font);
+                    int width = Math.Min(e.CellBounds.Width - 10, Math.Max(52, (int)Math.Ceiling(measured.Width) + 14));
+                    var badge = new Rectangle(e.CellBounds.Left + (e.CellBounds.Width - width) / 2, e.CellBounds.Top + (e.CellBounds.Height - 21) / 2, width, 21);
+                    DrawBadge(e.Graphics, badge, fill);
+                    using (var format = new StringFormat
+                    {
+                        Alignment = StringAlignment.Center,
+                        LineAlignment = StringAlignment.Center,
+                        Trimming = StringTrimming.EllipsisCharacter
+                    }
+
+                    )
+                        e.Graphics.DrawString(text, font, textBrush, badge, format);
+                }
+            }
+
+            using (var pen = new Pen(Color.FromArgb(210, 220, 218)))
+                e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
+            e.Handled = true;
+        }
+
+        private static GraphicsPath RoundedButtonPath(Rectangle bounds, int radius)
+        {
+            var path = new GraphicsPath();
+            int diameter = Math.Min(radius * 2, Math.Min(bounds.Width, bounds.Height));
+            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private static void DrawBadge(Graphics graphics, Rectangle bounds, Color color)
+        {
+            int diameter = bounds.Height;
+            using (var path = new GraphicsPath())
+            using (var brush = new SolidBrush(color))
+            {
+                path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 90, 180);
+                path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 180);
+                path.CloseFigure();
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                graphics.FillPath(brush, path);
+                graphics.SmoothingMode = SmoothingMode.Default;
+            }
+        }
+
+#endregion
+        private void InitializeRoomAssignmentAppearance()
+        {
+            ConfigureScheduleViewFilter();
+            pnlAssignRoom.SizeChanged += (sender, e) => LayoutAssignmentPanel();
+            roomChoices.SizeChanged += (sender, e) => ResizeRoomCards();
+            LayoutAssignmentPanel();
+        }
+
+        private partial class RoomAvailabilityCalendarDialog
+        {
+            private readonly ComboBox roomSelector = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            private readonly DataGridView calendar = new DataGridView();
+#region Presentation and responsive layout
+            private void PaintCalendarCell(object sender, DataGridViewCellPaintingEventArgs e)
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex == 0)
+                    return;
+                string text = Convert.ToString(e.FormattedValue);
+                bool available = text == "Available";
+                e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
+                using (var brush = new SolidBrush(available ? Color.FromArgb(220, 250, 231) : Color.FromArgb(255, 241, 204)))
+                    e.Graphics.FillRectangle(brush, new Rectangle(e.CellBounds.X + 3, e.CellBounds.Y + 4, e.CellBounds.Width - 6, e.CellBounds.Height - 8));
+                TextRenderer.DrawText(e.Graphics, text, new Font("Segoe UI", 7.5F, available ? FontStyle.Bold : FontStyle.Regular), new Rectangle(e.CellBounds.X + 7, e.CellBounds.Y + 7, e.CellBounds.Width - 14, e.CellBounds.Height - 14), available ? Color.FromArgb(21, 91, 55) : Color.FromArgb(128, 78, 9), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+                e.Handled = true;
+            }
+
+#endregion
+            private void InitializeCalendarAppearance()
+            {
+                Text = "Room Availability Calendar";
+                StartPosition = FormStartPosition.CenterParent;
+                ClientSize = new Size(920, 510);
+                MinimumSize = new Size(720, 400);
+                var title = new Label
+                {
+                    Text = "Room Availability Calendar",
+                    Dock = DockStyle.Top,
+                    Height = 38,
+                    Padding = new Padding(16, 12, 0, 0),
+                    Font = new Font("Segoe UI", 12F, FontStyle.Bold)
+                };
+                var toolbar = new Panel
+                {
+                    Dock = DockStyle.Top,
+                    Height = 42,
+                    Padding = new Padding(16, 6, 16, 6)
+                };
+                toolbar.Controls.Add(new Label { Text = "Room:", AutoSize = true, Location = new Point(0, 11) });
+                roomSelector.SetBounds(50, 5, 280, 28);
+                toolbar.Controls.Add(roomSelector);
+                roomSelector.DataSource = this.rooms;
+                roomSelector.DisplayMember = "DisplayName";
+                roomSelector.ValueMember = "RoomId";
+                roomSelector.SelectedIndexChanged += (s, e) => BindCalendar();
+                calendar.Dock = DockStyle.Fill;
+                calendar.AllowUserToAddRows = false;
+                calendar.AllowUserToDeleteRows = false;
+                calendar.AllowUserToResizeRows = false;
+                calendar.ReadOnly = true;
+                calendar.RowHeadersVisible = false;
+                calendar.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                calendar.BackgroundColor = Color.White;
+                calendar.Columns.Add("Time", "Time");
+                foreach (string day in days)
+                    calendar.Columns.Add(day, day);
+                calendar.Columns[0].FillWeight = 62F;
+                calendar.CellPainting += PaintCalendarCell;
+                Controls.Add(calendar);
+                Controls.Add(toolbar);
+                Controls.Add(title);
+            }
+        }
+
+        private readonly ComboBox scheduleViewFilter = new ComboBox();
+        private readonly Button availabilityCalendarButton = new Button();
     }
 }

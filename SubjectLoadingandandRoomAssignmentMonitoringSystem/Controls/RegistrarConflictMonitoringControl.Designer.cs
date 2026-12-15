@@ -1,6 +1,14 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -57,7 +65,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Button btnApplyResolution;
         private Button btnApproveOverload;
         private Panel detailDivider;
-
         private void InitializeComponent()
         {
             this.pageLayout = new System.Windows.Forms.TableLayoutPanel();
@@ -248,9 +255,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.leftLayout.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
             this.leftLayout.Name = "leftLayout";
             this.leftLayout.RowCount = 3;
-            this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 70F));
+            this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 14F));
-            this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 30F));
+            this.leftLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 140F));
             this.leftLayout.Size = new System.Drawing.Size(934, 459);
             this.leftLayout.TabIndex = 0;
             // 
@@ -327,9 +334,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // readinessItems
             // 
-            this.readinessItems.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.readinessItems.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.readinessItems.BackColor = System.Drawing.Color.White;
             this.readinessItems.Location = new System.Drawing.Point(14, 38);
             this.readinessItems.Margin = new System.Windows.Forms.Padding(0);
@@ -640,11 +645,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.readinessCard.ResumeLayout(false);
             this.detailCard.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
 
-        private Control BuildMetricCard(string title, string value, string note, string symbol,
-            Color iconBack, Color iconFore, out Label valueLabel, out Label noteLabel)
+        private Control BuildMetricCard(string title, string value, string note, string symbol, Color iconBack, Color iconFore, out Label valueLabel, out Label noteLabel)
         {
             var card = new RoundedPanel
             {
@@ -711,16 +714,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             layout.Dock = DockStyle.Fill;
             layout.Margin = Padding.Empty;
             layout.RowCount = 10;
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 31F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 43F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 24F));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 91F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 78F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 25F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 45F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 42F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 34F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
             layout.Controls.Add(this.detailBadge, 0, 0);
             layout.Controls.Add(this.detailTitle, 0, 1);
             layout.Controls.Add(this.detailDescription, 0, 2);
@@ -731,7 +734,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             layout.Controls.Add(this.CreateOverrideLayout(), 0, 7);
             layout.Controls.Add(this.precheck, 0, 8);
             layout.Controls.Add(this.CreateActionLayout(), 0, 9);
-
             this.detailBadge.Dock = DockStyle.Fill;
             this.detailBadge.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             this.detailBadge.ForeColor = Color.FromArgb(0, 75, 69);
@@ -739,24 +741,20 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.detailBadge.Name = "detailBadge";
             this.detailBadge.AutoEllipsis = true;
             this.detailBadge.Padding = new Padding(0, 0, 82, 0);
-
             this.detailTitle.Dock = DockStyle.Fill;
             this.detailTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             this.detailTitle.ForeColor = Color.FromArgb(31, 40, 39);
             this.detailTitle.Text = "Resolve Schedule Issue";
             this.detailTitle.Name = "detailTitle";
-
             this.detailDescription.Dock = DockStyle.Fill;
             this.detailDescription.Font = new Font("Segoe UI", 8F);
             this.detailDescription.ForeColor = Color.FromArgb(77, 91, 89);
             this.detailDescription.Text = "Choose an issue to review its schedule details and safe resolution options.";
             this.detailDescription.Name = "detailDescription";
-
             this.detailDivider.Dock = DockStyle.Fill;
             this.detailDivider.BackColor = Color.FromArgb(193, 207, 204);
             this.detailDivider.Margin = new Padding(0, 0, 0, 2);
             this.detailDivider.Name = "detailDivider";
-
             this.recommendationCard.BackColor = Color.FromArgb(232, 249, 238);
             this.recommendationCard.BorderColor = Color.FromArgb(196, 231, 208);
             this.recommendationCard.CornerRadius = 8;
@@ -765,26 +763,22 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.recommendationCard.Padding = new Padding(10, 7, 10, 5);
             this.recommendationCard.Controls.Add(this.recommendationBody);
             this.recommendationCard.Controls.Add(this.recommendationTitle);
-
             this.recommendationTitle.Dock = DockStyle.Top;
             this.recommendationTitle.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             this.recommendationTitle.ForeColor = Color.FromArgb(15, 100, 53);
             this.recommendationTitle.Height = 20;
             this.recommendationTitle.Text = "Recommended Conflict-Free Action";
             this.recommendationTitle.Name = "recommendationTitle";
-
             this.recommendationBody.Dock = DockStyle.Fill;
             this.recommendationBody.Font = new Font("Segoe UI", 7.5F);
             this.recommendationBody.ForeColor = Color.FromArgb(42, 74, 56);
             this.recommendationBody.Text = "Select a class and available slot to preview the change.";
             this.recommendationBody.Name = "recommendationBody";
-
             this.overrideTitle.Dock = DockStyle.Fill;
             this.overrideTitle.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             this.overrideTitle.ForeColor = Color.FromArgb(31, 40, 39);
             this.overrideTitle.Text = "Override Slot or Room";
             this.overrideTitle.Name = "overrideTitle";
-
             this.slotPicker.DropDownStyle = ComboBoxStyle.DropDownList;
             this.slotPicker.FlatStyle = FlatStyle.Flat;
             this.slotPicker.Font = new Font("Segoe UI", 7.5F);
@@ -795,7 +789,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.roomPicker.Font = new Font("Segoe UI", 7.5F);
             this.roomPicker.Dock = DockStyle.Fill;
             this.roomPicker.Name = "roomPicker";
-
             this.precheck.BackColor = Color.FromArgb(241, 244, 243);
             this.precheck.Dock = DockStyle.Fill;
             this.precheck.Font = new Font("Segoe UI", 7.5F);
@@ -803,7 +796,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.precheck.Padding = new Padding(9, 4, 6, 4);
             this.precheck.Text = "Select an issue to run a conflict pre-check.";
             this.precheck.Name = "precheck";
-
             return layout;
         }
 
@@ -867,7 +859,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private Control CreateActionLayout()
         {
-            this.actionLayout.Dock = DockStyle.Bottom;
+            this.actionLayout.Dock = DockStyle.Fill;
             this.actionLayout.Height = 43;
             this.actionLayout.FlowDirection = FlowDirection.RightToLeft;
             this.actionLayout.Margin = new Padding(0, 3, 0, 0);
@@ -876,7 +868,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.actionLayout.Controls.Add(this.btnApplyResolution);
             this.actionLayout.Controls.Add(this.btnApproveOverload);
             this.actionLayout.Controls.Add(this.btnMarkReviewed);
-
             this.StyleButton(this.btnMarkReviewed, "Mark Reviewed", false);
             this.btnMarkReviewed.Name = "btnMarkReviewed";
             this.btnMarkReviewed.Width = 112;
@@ -918,6 +909,373 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 ForeColor = Color.FromArgb(62, 73, 71),
                 TextAlign = ContentAlignment.BottomLeft
             };
+        }
+
+#region Presentation and responsive layout
+        private Control CreateReadinessCard(string name, int clear, int total, int cardCount, bool isLast)
+        {
+            double percent = total == 0 ? 0D : clear * 100D / total;
+            var card = new RoundedPanel
+            {
+                BackColor = Color.FromArgb(243, 246, 245),
+                BorderColor = Color.FromArgb(193, 207, 204),
+                CornerRadius = 7,
+                Height = 88,
+                Width = Math.Max(130, (readinessItems.ClientSize.Width - 8 * (cardCount - 1)) / cardCount),
+                Margin = isLast ? Padding.Empty : new Padding(0, 0, 8, 0),
+                Padding = new Padding(9, 6, 9, 5),
+                Tag = name
+            };
+            var title = new Label
+            {
+                Text = name,
+                Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(31, 40, 39),
+                Location = new Point(9, 6),
+                Size = new Size(card.Width - 50, 30),
+                AutoEllipsis = true
+            };
+            var percentage = new Label
+            {
+                Text = percent.ToString("0.0") + "%",
+                Font = new Font("Consolas", 7.5F, FontStyle.Bold),
+                ForeColor = percent >= 100 ? Color.FromArgb(15, 107, 54) : Color.FromArgb(0, 75, 69),
+                TextAlign = ContentAlignment.MiddleRight,
+                Location = new Point(card.Width - 54, 6),
+                Size = new Size(44, 25)
+            };
+            var bar = new Panel
+            {
+                BackColor = Color.FromArgb(223, 230, 228),
+                Location = new Point(9, 39),
+                Size = new Size(card.Width - 18, 7),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            };
+            var fill = new Panel
+            {
+                BackColor = percent >= 100 ? Color.FromArgb(25, 125, 68) : Color.FromArgb(0, 75, 69),
+                Location = Point.Empty,
+                Size = new Size((int)Math.Round(bar.Width * percent / 100D), 7)
+            };
+            bar.Controls.Add(fill);
+            var note = new Label
+            {
+                Text = total == 0 ? "No scheduled classes" : total + " classes · " + (total - clear) + " issues",
+                Font = new Font("Segoe UI", 7F),
+                ForeColor = Color.FromArgb(77, 91, 89),
+                Location = new Point(9, 53),
+                Size = new Size(card.Width - 18, 20),
+                AutoEllipsis = true
+            };
+            card.Controls.Add(note);
+            card.Controls.Add(bar);
+            card.Controls.Add(percentage);
+            card.Controls.Add(title);
+            card.SizeChanged += (sender, args) =>
+            {
+                title.Width = Math.Max(30, card.ClientSize.Width - 68);
+                percentage.Left = card.ClientSize.Width - percentage.Width - 9;
+                bar.Width = Math.Max(0, card.ClientSize.Width - 18);
+                fill.Width = Math.Min(bar.Width, (int)Math.Round(bar.Width * percent / 100D));
+                note.Width = Math.Max(30, card.ClientSize.Width - 18);
+            };
+            return card;
+        }
+
+        private void RebuildFilterButtons()
+        {
+            if (categoryFilters == null)
+                return;
+            categoryFilters.SuspendLayout();
+            categoryFilters.Controls.Clear();
+            filterButtons.Clear();
+            int activeCount = activeIssues.Count;
+            foreach (FilterDefinition definition in filters)
+            {
+                string text = definition.Key == "All" ? "All (" + activeCount + ")" : definition.Key == "Resolved" ? "Resolved (" + resolvedIssues.Count + ")" : definition.Key;
+                var button = new Button
+                {
+                    Text = text,
+                    Tag = definition.Key,
+                    AutoSize = true,
+                    Height = 26,
+                    FlatStyle = FlatStyle.Flat,
+                    Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+                    Margin = new Padding(2, 0, 3, 0),
+                    Padding = new Padding(7, 0, 7, 0),
+                    Cursor = Cursors.Hand,
+                    UseVisualStyleBackColor = false
+                };
+                button.FlatAppearance.BorderSize = 0;
+                button.Click += FilterButton_Click;
+                StyleFilterButton(button);
+                categoryFilters.Controls.Add(button);
+                filterButtons.Add(button);
+            }
+
+            categoryFilters.ResumeLayout();
+        }
+
+        private void StyleFilterButton(Button button)
+        {
+            bool selected = string.Equals(Convert.ToString(button.Tag), selectedFilter, StringComparison.OrdinalIgnoreCase);
+            button.BackColor = selected ? Color.FromArgb(0, 75, 69) : Color.FromArgb(241, 244, 243);
+            button.ForeColor = selected ? Color.White : Color.FromArgb(62, 73, 71);
+            ApplyRoundedRegion(button, 12);
+        }
+
+        private Control CreateIssueCard(ScheduleIssue issue)
+        {
+            bool isSelected = selectedIssue != null && selectedIssue.Key == issue.Key;
+            bool resolved = issue.Kind == IssueKind.ResolvedRequest;
+            Color surface = isSelected ? Color.FromArgb(255, 244, 243) : Color.White;
+            var card = new RoundedPanel
+            {
+                BackColor = surface,
+                BorderColor = isSelected ? Color.FromArgb(224, 143, 139) : Color.FromArgb(205, 216, 213),
+                CornerRadius = 7,
+                Height = 94,
+                Width = Math.Max(250, issuesList.ClientSize.Width - 30),
+                Margin = new Padding(0, 0, 0, 7),
+                Padding = new Padding(10, 7, 10, 5),
+                Tag = issue,
+                Cursor = Cursors.Hand
+            };
+            var badges = new FlowLayoutPanel
+            {
+                BackColor = surface,
+                FlowDirection = FlowDirection.LeftToRight,
+                Location = new Point(10, 6),
+                Size = new Size(card.Width - 20, 21),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                WrapContents = false,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            badges.Controls.Add(CreatePill(issue.KindLabel, resolved ? Color.FromArgb(220, 249, 231) : Color.FromArgb(255, 220, 218), resolved ? Color.FromArgb(15, 107, 54) : Color.FromArgb(174, 30, 30)));
+            badges.Controls.Add(CreatePill(issue.Severity, issue.Severity == "Warning" ? Color.FromArgb(255, 242, 199) : resolved ? Color.FromArgb(220, 249, 231) : Color.FromArgb(221, 235, 232), issue.Severity == "Warning" ? Color.FromArgb(159, 84, 10) : resolved ? Color.FromArgb(15, 107, 54) : Color.FromArgb(62, 73, 71)));
+            badges.Controls.Add(new Label { Text = issue.TimeText, Font = new Font("Consolas", 7.5F), ForeColor = Color.FromArgb(62, 73, 71), AutoSize = true, Margin = new Padding(3, 3, 4, 0) });
+            badges.Controls.Add(new Label { Text = resolved ? issue.PrimaryRequest.Status : reviewedIssueKeys.Contains(issue.Key) ? "Reviewed" : isSelected ? "Selected" : "Inspect", AutoSize = true, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold), ForeColor = isSelected ? Color.FromArgb(0, 75, 69) : Color.FromArgb(77, 91, 89), TextAlign = ContentAlignment.MiddleRight, Margin = new Padding(4, 3, 0, 0) });
+            var title = new Label
+            {
+                Text = issue.Title,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(31, 40, 39),
+                Location = new Point(10, 31),
+                Size = new Size(card.Width - 20, 20),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                AutoEllipsis = true,
+                BackColor = surface
+            };
+            var description = new Label
+            {
+                Text = issue.Description,
+                Font = new Font("Segoe UI", 7.5F),
+                ForeColor = Color.FromArgb(77, 91, 89),
+                Location = new Point(10, 54),
+                Size = new Size(card.Width - 20, 30),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                AutoEllipsis = true,
+                BackColor = surface
+            };
+            card.Controls.Add(description);
+            card.Controls.Add(title);
+            card.Controls.Add(badges);
+            AttachIssueClick(card, issue);
+            card.SizeChanged += (sender, args) =>
+            {
+                badges.Width = Math.Max(150, card.ClientSize.Width - 20);
+                title.Width = Math.Max(150, card.ClientSize.Width - 20);
+                description.Width = Math.Max(150, card.ClientSize.Width - 20);
+            };
+            return card;
+        }
+
+        private Control CreateEmptyIssueCard(string text)
+        {
+            return new Label
+            {
+                Text = text,
+                Width = Math.Max(250, issuesList.ClientSize.Width - 30),
+                Height = 80,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font("Segoe UI", 8.5F),
+                ForeColor = Color.FromArgb(108, 119, 117),
+                Margin = new Padding(0, 12, 0, 0)
+            };
+        }
+
+        private Label CreatePill(string text, Color backColor, Color foreColor)
+        {
+            var pill = new Label
+            {
+                Text = text,
+                AutoSize = true,
+                BackColor = backColor,
+                ForeColor = foreColor,
+                Font = new Font("Segoe UI", 7F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Padding = new Padding(7, 2, 7, 2),
+                Margin = new Padding(0, 1, 6, 0)
+            };
+            ApplyRoundedRegion(pill, 9);
+            return pill;
+        }
+
+        private void SetDetailRows(bool isConflict)
+        {
+            if (detailLayout == null || selectedIssue == null)
+                return;
+            bool isOverload = selectedIssue.Kind == IssueKind.Overload;
+            bool isResolved = selectedIssue.Kind == IssueKind.ResolvedRequest;
+            // Keep the comparison cards for conflicts, overload reviews, and resolved requests.
+            conflictPairLayout.Visible = true;
+            recommendationCard.Visible = !isResolved;
+            overrideTitle.Visible = isConflict;
+            overrideLayout.Visible = isConflict;
+            precheck.Visible = isConflict || isOverload;
+            actionLayout.Visible = !isResolved;
+            detailLayout.SuspendLayout();
+            detailLayout.RowStyles[4].SizeType = SizeType.Percent;
+            detailLayout.RowStyles[4].Height = 42F;
+            detailLayout.RowStyles[5].SizeType = isResolved ? SizeType.Absolute : SizeType.Percent;
+            detailLayout.RowStyles[5].Height = isResolved ? 0F : 34F;
+            detailLayout.RowStyles[6].Height = isConflict ? 22F : 0F;
+            detailLayout.RowStyles[7].Height = isConflict ? 52F : 0F;
+            detailLayout.RowStyles[8].Height = (isConflict || isOverload) ? 44F : 0F;
+            detailLayout.RowStyles[9].Height = isResolved ? 0F : 44F;
+            detailLayout.ResumeLayout(true);
+        }
+
+        private void ResizeIssueCards()
+        {
+            if (issuesList == null)
+                return;
+            int width = Math.Max(250, issuesList.ClientSize.Width - 30);
+            foreach (Control control in issuesList.Controls)
+            {
+                RoundedPanel card = control as RoundedPanel;
+                if (card != null)
+                    card.Width = width;
+                else
+                    control.Width = width;
+            }
+        }
+
+        private void ResizeReadinessCards()
+        {
+            if (readinessItems == null)
+                return;
+            int count = readinessItems.Controls.Count;
+            if (count == 0)
+                return;
+            int gaps = readinessItems.Controls.Cast<Control>().Sum(control => control.Margin.Horizontal);
+            int cardWidth = Math.Max(130, (readinessItems.ClientSize.Width - gaps) / count);
+            for (int index = 0; index < count; index++)
+            {
+                Control control = readinessItems.Controls[index];
+                control.Width = cardWidth;
+            }
+        }
+
+        private void LayoutReadinessCard()
+        {
+            if (readinessCard == null || readinessItems == null || readinessCard.ClientSize.Width < 1)
+                return;
+            int contentWidth = Math.Max(1, readinessCard.ClientSize.Width - 28);
+            int targetWidth = Math.Min(290, Math.Max(150, (int)(contentWidth * 0.55)));
+            int titleWidth = Math.Max(100, contentWidth - targetWidth - 10);
+            readinessTitle.Location = new Point(14, 8);
+            readinessTitle.Size = new Size(titleWidth, 24);
+            readinessTarget.Location = new Point(14 + titleWidth + 10, 8);
+            readinessTarget.Size = new Size(targetWidth, 24);
+            readinessItems.Location = new Point(14, 38);
+            readinessItems.Size = new Size(contentWidth, Math.Max(0, readinessCard.ClientSize.Height - 48));
+            ResizeReadinessCards();
+        }
+
+        private void LayoutDetailHeader()
+        {
+            if (detailCode == null || detailCard == null)
+                return;
+            detailCode.Location = new Point(Math.Max(100, detailCard.ClientSize.Width - detailCode.Width - 16), 13);
+        }
+
+        private void LayoutToolbarActions()
+        {
+            if (toolbarCard == null || btnRunScan == null)
+                return;
+            btnRunScan.Location = new Point(Math.Max(14, toolbarCard.ClientSize.Width - btnRunScan.Width - 14), 51);
+        }
+
+        private void FitPickerDropDown(object sender, EventArgs e)
+        {
+            var picker = (ComboBox)sender;
+            int width = picker.Width;
+            foreach (object item in picker.Items)
+                width = Math.Max(width, TextRenderer.MeasureText(picker.GetItemText(item), picker.Font).Width + SystemInformation.VerticalScrollBarWidth + 12);
+            picker.DropDownWidth = Math.Min(width, Screen.FromControl(picker).WorkingArea.Width - 40);
+        }
+
+        private static void ApplyRoundedRegion(Control control, int radius)
+        {
+            EventHandler resize = null;
+            resize = (sender, args) =>
+            {
+                if (control.Width < 2 || control.Height < 2)
+                    return;
+                float diameter = Math.Min(radius * 2F, Math.Min(control.Width, control.Height));
+                using (var path = new GraphicsPath())
+                {
+                    path.AddArc(0, 0, diameter, diameter, 180, 90);
+                    path.AddArc(control.Width - diameter, 0, diameter, diameter, 270, 90);
+                    path.AddArc(control.Width - diameter, control.Height - diameter, diameter, diameter, 0, 90);
+                    path.AddArc(0, control.Height - diameter, diameter, diameter, 90, 90);
+                    path.CloseFigure();
+                    if (control.Region != null)
+                        control.Region.Dispose();
+                    control.Region = new Region(path);
+                }
+            };
+            control.SizeChanged += resize;
+            resize(control, EventArgs.Empty);
+        }
+
+#endregion
+        private void InitializeConflictDashboardAppearance()
+        {
+            this.metricsLayout.Controls.Add(this.BuildMetricCard("Active Issues", "0", "Schedule and load flags", "!", Color.FromArgb(255, 230, 228), Color.FromArgb(185, 35, 35), out this.activeValue, out this.activeNote), 0, 0);
+            this.metricsLayout.Controls.Add(this.BuildMetricCard("Schedule Health", "100%", "0 / 0 classes clear", "✿", Color.FromArgb(220, 249, 231), Color.FromArgb(15, 107, 54), out this.healthValue, out this.healthNote), 1, 0);
+            this.metricsLayout.Controls.Add(this.BuildMetricCard("Unassigned Offerings", "0", "Active subjects without a class", "▣", Color.FromArgb(255, 242, 199), Color.FromArgb(159, 84, 10), out this.unassignedValue, out this.unassignedNote), 2, 0);
+            this.metricsLayout.Controls.Add(this.BuildMetricCard("Resolved Today", "0", "Requests reviewed today", "✓", Color.FromArgb(221, 235, 232), Color.FromArgb(0, 75, 69), out this.resolvedValue, out this.resolvedNote), 3, 0);
+            this.detailCard.Controls.Remove(this.detailLayout);
+            this.detailLayout.Dispose();
+            this.detailLayout = (TableLayoutPanel)this.CreateDetailLayout();
+            this.detailCard.Controls.Add(this.detailLayout);
+        }
+
+        private void InitializeResolutionPickerAppearance()
+        {
+            slotPicker.DropDown += FitPickerDropDown;
+            roomPicker.DropDown += FitPickerDropDown;
+        }
+
+        private void InitializeConflictLayoutEvents()
+        {
+            issuesCard.SizeChanged += (sender, args) => ResizeIssueCards();
+            readinessItems.SizeChanged += (sender, args) => ResizeReadinessCards();
+            readinessCard.SizeChanged += (sender, args) => LayoutReadinessCard();
+            detailCard.SizeChanged += (sender, args) => LayoutDetailHeader();
+            toolbarCard.SizeChanged += (sender, args) => LayoutToolbarActions();
+            ApplyRoundedRegion(btnRunScan, 8);
+        }
+
+        private void InitializeConflictLayout()
+        {
+            LayoutReadinessCard();
+            LayoutDetailHeader();
+            LayoutToolbarActions();
+            search.HandleCreated += (sender, args) => SendMessage(search.Handle, 0x1501, 1, "Search subject, room, faculty...");
         }
     }
 }

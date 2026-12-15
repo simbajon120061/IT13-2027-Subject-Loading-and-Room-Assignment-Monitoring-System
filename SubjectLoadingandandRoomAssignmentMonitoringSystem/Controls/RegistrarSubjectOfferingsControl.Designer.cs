@@ -1,3 +1,10 @@
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
+
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     partial class RegistrarSubjectOfferingsControl
@@ -16,10 +23,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private System.Windows.Forms.DataGridViewTextBoxColumn colSections;
         private System.Windows.Forms.DataGridViewTextBoxColumn colLoadingStatus;
         private System.Windows.Forms.DataGridViewButtonColumn colAction;
-
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+                components.Dispose();
             base.Dispose(disposing);
         }
 
@@ -63,10 +70,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.pageLayout.Margin = new System.Windows.Forms.Padding(0);
             this.pageLayout.Name = "pageLayout";
             this.pageLayout.Padding = new System.Windows.Forms.Padding(24);
-            this.pageLayout.RowCount = 4;
+            this.pageLayout.RowCount = 3;
             this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 68F));
             this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
-            this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 226F));
             this.pageLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.pageLayout.Size = new System.Drawing.Size(1280, 860);
             this.pageLayout.TabIndex = 0;
@@ -91,10 +97,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             this.programFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.programFilter.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.programFilter.Items.AddRange(new object[] {
-            "Program: B.S. Computer Science (BSCS)",
-            "Program: B.S. Information Technology (BSIT)",
-            "Program: B.S. Computer Engineering (BSCPE)"});
+            this.programFilter.Items.AddRange(new object[] { "Program: B.S. Computer Science (BSCS)", "Program: B.S. Information Technology (BSIT)", "Program: B.S. Computer Engineering (BSCPE)" });
             this.programFilter.Location = new System.Drawing.Point(16, 18);
             this.programFilter.Name = "programFilter";
             this.programFilter.Size = new System.Drawing.Size(322, 28);
@@ -105,12 +108,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             this.yearFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.yearFilter.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.yearFilter.Items.AddRange(new object[] {
-            "All Year Levels",
-            "1st Year",
-            "2nd Year",
-            "3rd Year",
-            "4th Year"});
+            this.yearFilter.Items.AddRange(new object[] { "All Year Levels", "1st Year", "2nd Year", "3rd Year", "4th Year" });
             this.yearFilter.Location = new System.Drawing.Point(350, 18);
             this.yearFilter.Name = "yearFilter";
             this.yearFilter.Size = new System.Drawing.Size(118, 28);
@@ -167,13 +165,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
             this.grid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.grid.ColumnHeadersHeight = 40;
-            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.colOfferingId,
-            this.colSubject,
-            this.colProgramYear,
-            this.colSections,
-            this.colLoadingStatus,
-            this.colAction});
+            this.grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.colOfferingId, this.colSubject, this.colProgramYear, this.colSections, this.colLoadingStatus, this.colAction });
             dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle7.BackColor = System.Drawing.Color.White;
             dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI", 8.5F);
@@ -272,7 +264,105 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.listCard.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.grid)).EndInit();
             this.ResumeLayout(false);
+        }
 
+        private void InitializeOfferingFiltersAppearance()
+        {
+            programFilter.Items.Clear();
+            yearFilter.Items.Clear();
+            yearFilter.Items.Add("All Year Levels");
+            yearFilter.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
+            yearFilter.SelectedIndex = 0;
+            btnCreateOffering.Text = "+   Create Subject Offering";
+        }
+
+        private partial class OfferingEditorDialog
+        {
+            private readonly ComboBox subject = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            private readonly ComboBox term = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            private readonly ComboBox program = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            private readonly ComboBox year = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            private readonly TextBox sections = new TextBox();
+            private readonly CheckBox active = new CheckBox
+            {
+                Text = "Active offering"
+            };
+#region Presentation and responsive layout
+            private void AddRow(string label, Control input, int top)
+            {
+                Controls.Add(new Label { Text = label, Location = new System.Drawing.Point(18, top + 5), AutoSize = true });
+                input.SetBounds(165, top, 249, 28);
+                Controls.Add(input);
+            }
+
+#endregion
+            private void InitializeOfferingEditorAppearance(SubjectOffering existing)
+            {
+                Text = existing == null ? "Create Subject Offering" : "Manage Subject Offering";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                ClientSize = new System.Drawing.Size(430, 360);
+                MaximizeBox = false;
+                MinimizeBox = false;
+                AddRow("Subject", subject, 18);
+                AddRow("Academic term", term, 72);
+                AddRow("Program", program, 126);
+                AddRow("Year level", year, 180);
+                AddRow("Sections", sections, 234);
+            }
+
+            private void InitializeOfferingStatusAppearance()
+            {
+                active.Location = new System.Drawing.Point(165, 272);
+                active.AutoSize = true;
+                Controls.Add(active);
+            }
+
+            private void InitializeOfferingEditorButtons(SubjectOffering existing)
+            {
+                var save = new Button
+                {
+                    Text = "Save",
+                    Location = new System.Drawing.Point(248, 310),
+                    Size = new System.Drawing.Size(78, 32)
+                };
+                save.Click += Save;
+                var cancel = new Button
+                {
+                    Text = "Cancel",
+                    Location = new System.Drawing.Point(336, 310),
+                    Size = new System.Drawing.Size(78, 32),
+                    DialogResult = DialogResult.Cancel
+                };
+                Controls.Add(save);
+                Controls.Add(cancel);
+                if (existing != null)
+                {
+                    var delete = new Button
+                    {
+                        Text = "Delete",
+                        Location = new System.Drawing.Point(18, 310),
+                        Size = new System.Drawing.Size(78, 32)
+                    };
+                    delete.Click += DeleteOffering_Click;
+                    Controls.Add(delete);
+                }
+
+                AcceptButton = save;
+                CancelButton = cancel;
+            }
         }
     }
 }

@@ -1,5 +1,12 @@
 using System.Drawing;
 using System.Windows.Forms;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing.Drawing2D;
+using System.Linq;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
@@ -33,7 +40,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private DataGridViewTextBoxColumn timeColumn;
         private DataGridViewTextBoxColumn roomColumn;
         private DataGridViewTextBoxColumn statusColumn;
-
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -247,14 +253,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
             this.masterList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.masterList.ColumnHeadersHeight = 40;
-            this.masterList.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.codeColumn,
-            this.classColumn,
-            this.facultyColumn,
-            this.daysColumn,
-            this.timeColumn,
-            this.roomColumn,
-            this.statusColumn});
+            this.masterList.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { this.codeColumn, this.classColumn, this.facultyColumn, this.daysColumn, this.timeColumn, this.roomColumn, this.statusColumn });
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 8F);
@@ -341,9 +340,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // conflictList
             // 
-            this.conflictList.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.conflictList.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.conflictList.AutoScroll = true;
             this.conflictList.BackColor = System.Drawing.Color.White;
             this.conflictList.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
@@ -357,8 +354,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             // 
             // conflictEmpty
             // 
-            this.conflictEmpty.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
+            this.conflictEmpty.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.conflictEmpty.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.conflictEmpty.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(77)))), ((int)(((byte)(91)))), ((int)(((byte)(89)))));
             this.conflictEmpty.Location = new System.Drawing.Point(18, 64);
@@ -438,7 +434,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.conflictsCard.ResumeLayout(false);
             this.conflictsCard.PerformLayout();
             this.ResumeLayout(false);
-
         }
 
         private Control CreateViewSelector()
@@ -447,24 +442,30 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             selector.BackColor = Color.FromArgb(241, 244, 243);
             selector.BorderColor = Color.FromArgb(160, 184, 179);
             selector.CornerRadius = 15;
-            selector.Dock = DockStyle.Fill;
-            selector.Margin = new Padding(2, 4, 2, 4);
-            selector.Padding = new Padding(2, 1, 2, 1);
-
-            var buttons = new FlowLayoutPanel();
+            selector.Anchor = AnchorStyles.Left;
+            selector.Size = new Size(198, 40);
+            selector.Margin = new Padding(12, 0, 0, 0);
+            selector.Padding = new Padding(3);
+            var buttons = new TableLayoutPanel();
             buttons.BackColor = selector.BackColor;
             buttons.Dock = DockStyle.Fill;
-            buttons.FlowDirection = FlowDirection.LeftToRight;
+            buttons.ColumnCount = 2;
+            buttons.RowCount = 1;
+            buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            buttons.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             buttons.Margin = Padding.Empty;
-            buttons.Padding = new Padding(3, 3, 3, 0);
-            buttons.WrapContents = false;
-            buttons.Controls.Add(this.btnWeekly);
-            buttons.Controls.Add(this.btnMaster);
+            buttons.Padding = Padding.Empty;
+            buttons.Controls.Add(this.btnWeekly, 0, 0);
+            buttons.Controls.Add(this.btnMaster, 1, 0);
             selector.Controls.Add(buttons);
-
             this.StyleModeButton(this.btnWeekly, "Weekly Grid", true);
             this.btnWeekly.Name = "btnWeekly";
             this.StyleModeButton(this.btnMaster, "Master List", false);
+            this.btnWeekly.Dock = DockStyle.Fill;
+            this.btnMaster.Dock = DockStyle.Fill;
+            this.btnWeekly.Margin = new Padding(0, 0, 2, 0);
+            this.btnMaster.Margin = new Padding(2, 0, 0, 0);
             this.btnMaster.Name = "btnMaster";
             return selector;
         }
@@ -472,11 +473,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void StyleModeButton(Button button, string text, bool selected)
         {
             button.BackColor = selected ? Color.FromArgb(0, 75, 69) : Color.White;
-            button.FlatAppearance.BorderColor = selected
-                ? Color.FromArgb(73, 138, 131) : Color.FromArgb(158, 182, 177);
+            button.FlatAppearance.BorderColor = selected ? Color.FromArgb(73, 138, 131) : Color.FromArgb(158, 182, 177);
             button.FlatAppearance.BorderSize = 1;
-            button.FlatAppearance.MouseOverBackColor = selected
-                ? Color.FromArgb(0, 75, 69) : Color.FromArgb(232, 239, 237);
+            button.FlatAppearance.MouseOverBackColor = selected ? Color.FromArgb(0, 75, 69) : Color.FromArgb(232, 239, 237);
             button.FlatStyle = FlatStyle.Flat;
             button.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             button.ForeColor = selected ? Color.White : Color.FromArgb(62, 73, 71);
@@ -491,8 +490,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             button.BackColor = primary ? Color.FromArgb(0, 75, 69) : Color.White;
             button.FlatAppearance.BorderColor = Color.FromArgb(113, 153, 146);
             button.FlatAppearance.BorderSize = primary ? 0 : 1;
-            button.FlatAppearance.MouseOverBackColor = primary
-                ? Color.FromArgb(0, 87, 80) : Color.FromArgb(239, 245, 243);
+            button.FlatAppearance.MouseOverBackColor = primary ? Color.FromArgb(0, 87, 80) : Color.FromArgb(239, 245, 243);
             button.FlatStyle = FlatStyle.Flat;
             button.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             button.ForeColor = primary ? Color.White : Color.FromArgb(31, 40, 39);
@@ -514,7 +512,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             header.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             header.Controls.Add(this.timetableTitle, 0, 0);
             header.Controls.Add(this.timetableStatus, 1, 0);
-
             this.timetableTitle.AutoSize = true;
             this.timetableTitle.Dock = DockStyle.Fill;
             this.timetableTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -522,7 +519,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.timetableTitle.Name = "timetableTitle";
             this.timetableTitle.Text = "Weekly Timetable";
             this.timetableTitle.TextAlign = ContentAlignment.MiddleLeft;
-
             this.timetableStatus.AutoSize = true;
             this.timetableStatus.Dock = DockStyle.Fill;
             this.timetableStatus.Font = new Font("Segoe UI", 8F);
@@ -542,5 +538,504 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             column.Name = property + "Column";
             column.ReadOnly = true;
         }
+
+#region Presentation and responsive layout
+        private void ConfigureScheduleViewFilter()
+        {
+            scheduleViewFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            scheduleViewFilter.Name = "scheduleViewFilter";
+            scheduleViewFilter.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            scheduleViewFilter.Margin = new Padding(4, 0, 10, 0);
+            scheduleViewFilter.Font = new Font("Segoe UI", 8.5F);
+            scheduleViewFilter.Items.AddRange(new object[] { "Weekly view", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" });
+            scheduleViewFilter.SelectedIndex = 0;
+            scheduleViewFilter.SelectedIndexChanged += (sender, e) =>
+            {
+                if (!loading)
+                    RefreshPage();
+            };
+            Control viewSelector = toolbarLayout.GetControlFromPosition(1, 0);
+            viewSelector.Dock = DockStyle.Fill;
+            viewSelector.Margin = new Padding(4, 4, 8, 4);
+            toolbarLayout.SuspendLayout();
+            toolbarLayout.ColumnCount = 8;
+            toolbarLayout.RowCount = 1;
+            toolbarLayout.ColumnStyles.Clear();
+            foreach (float weight in new[]
+            {
+                20F,
+                17F,
+                11F,
+                8F,
+                6F,
+                7F,
+                15F,
+                16F
+            }
+
+            )
+                toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, weight));
+            toolbarLayout.RowStyles.Clear();
+            toolbarLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            toolbarLayout.Controls.Add(scheduleViewFilter, 2, 0);
+            toolbarLayout.Controls.Add(btnCreateSchedule, 3, 0);
+            toolbarLayout.Controls.Add(btnEditSchedule, 4, 0);
+            toolbarLayout.Controls.Add(btnDeleteSchedule, 5, 0);
+            toolbarLayout.SetCellPosition(btnCheckConflicts, new TableLayoutPanelCellPosition(6, 0));
+            toolbarLayout.SetCellPosition(btnPublish, new TableLayoutPanelCellPosition(7, 0));
+            toolbarLayout.ResumeLayout(true);
+        }
+
+        private void CenterSectionPicker()
+        {
+            if (sectionPickerHost == null || sectionPicker == null)
+                return;
+            int height = Math.Min(30, sectionPickerHost.ClientSize.Height);
+            sectionPicker.SetBounds(0, Math.Max(0, (sectionPickerHost.ClientSize.Height - height) / 2), sectionPickerHost.ClientSize.Width, height);
+        }
+
+        private void PopulateWeeklyGrid(List<Schedule> sectionSchedules, List<ConflictItem> conflicts)
+        {
+            if (weeklyGrid != null)
+            {
+                scheduleHost.Controls.Remove(weeklyGrid);
+                weeklyGrid.Dispose();
+            }
+
+            masterList.Visible = masterMode;
+            weeklyGrid = new TableLayoutPanel();
+            weeklyGrid.Dock = DockStyle.Fill;
+            weeklyGrid.Margin = Padding.Empty;
+            weeklyGrid.Padding = Padding.Empty;
+            weeklyGrid.BackColor = Color.FromArgb(210, 220, 218);
+            weeklyGrid.Name = "weeklyTimetableGrid";
+            scheduleHost.Controls.Add(weeklyGrid);
+            weeklyGrid.Visible = !masterMode;
+            string[] dayNames =
+            {
+                "Time",
+                "Mon",
+                "Tue",
+                "Wed",
+                "Thu",
+                "Fri",
+                "Sat"
+            };
+            weeklyGrid.ColumnCount = dayNames.Length;
+            weeklyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106F));
+            for (int column = 1; column < dayNames.Length; column++)
+                weeklyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / 6F));
+            for (int column = 0; column < dayNames.Length; column++)
+                weeklyGrid.Controls.Add(CreateGridHeader(dayNames[column]), column, 0);
+            if (sectionSchedules.Count == 0)
+            {
+                weeklyGrid.RowCount = 2;
+                weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+                weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+                var empty = new Label
+                {
+                    Text = "No schedules are available for this section.",
+                    Dock = DockStyle.Fill,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Font = new Font("Segoe UI", 9F),
+                    ForeColor = Color.FromArgb(108, 119, 117)
+                };
+                weeklyGrid.Controls.Add(empty, 0, 1);
+                weeklyGrid.SetColumnSpan(empty, dayNames.Length);
+                conflictEmpty.Text = "No conflicts detected for this section.";
+                return;
+            }
+
+            List<TimeRange> timeRanges = sectionSchedules.Select(schedule => new TimeRange(schedule.StartTime, schedule.EndTime)).Distinct().OrderBy(range => range.Start).ThenBy(range => range.End).ToList();
+            weeklyGrid.RowCount = timeRanges.Count + 1;
+            weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            for (int row = 1; row <= timeRanges.Count; row++)
+                weeklyGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F / timeRanges.Count));
+            string selectedDay = Convert.ToString(scheduleViewFilter.SelectedItem);
+            for (int row = 0; row < timeRanges.Count; row++)
+            {
+                TimeRange range = timeRanges[row];
+                weeklyGrid.Controls.Add(CreateTimeCell(range), 0, row + 1);
+                for (int dayColumn = 0; dayColumn < 6; dayColumn++)
+                {
+                    string day = dayNames[dayColumn + 1];
+                    FlowLayoutPanel cell = CreateScheduleCell();
+                    cell.SizeChanged += (sender, args) => ResizeScheduleTiles(cell);
+                    bool showDay = string.IsNullOrEmpty(selectedDay) || selectedDay == "Weekly view" || selectedDay.StartsWith(day, StringComparison.OrdinalIgnoreCase);
+                    List<Schedule> classes = sectionSchedules.Where(schedule => showDay && schedule.StartTime == range.Start && schedule.EndTime == range.End && HasDay(schedule, day)).ToList();
+                    foreach (Schedule schedule in classes)
+                    {
+                        bool isConflict = conflictingScheduleIds.Contains(schedule.ScheduleId);
+                        cell.Controls.Add(CreateScheduleTile(schedule, isConflict));
+                    }
+
+                    weeklyGrid.Controls.Add(cell, dayColumn + 1, row + 1);
+                    ResizeScheduleTiles(cell);
+                }
+            }
+        }
+
+        private Control CreateGridHeader(string text)
+        {
+            var label = new Label
+            {
+                Text = text,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(8, 0, 4, 0),
+                BackColor = Color.FromArgb(241, 244, 243),
+                ForeColor = Color.FromArgb(62, 73, 71),
+                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Margin = new Padding(0, 0, 1, 1)
+            };
+            return label;
+        }
+
+        private static Control CreateTimeCell(TimeRange range)
+        {
+            return new Label
+            {
+                Text = FormatTime(range.Start) + "–" + FormatTime(range.End),
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.TopLeft,
+                Padding = new Padding(8, 14, 4, 4),
+                BackColor = Color.White,
+                ForeColor = Color.FromArgb(62, 73, 71),
+                Font = new Font("Consolas", 8F),
+                Margin = new Padding(0, 0, 1, 1)
+            };
+        }
+
+        private static FlowLayoutPanel CreateScheduleCell()
+        {
+            return new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoScroll = false,
+                BackColor = Color.White,
+                Padding = new Padding(4),
+                Margin = new Padding(0, 0, 1, 1)
+            };
+        }
+
+        private RoundedPanel CreateScheduleTile(Schedule schedule, bool isConflict)
+        {
+            Color fill = isConflict ? Color.FromArgb(255, 232, 230) : Color.FromArgb(239, 243, 242);
+            Color border = isConflict ? Color.FromArgb(211, 50, 50) : Color.FromArgb(239, 243, 242);
+            var tile = new RoundedPanel
+            {
+                BackColor = fill,
+                BorderColor = border,
+                CornerRadius = 7,
+                Padding = new Padding(8, 5, 5, 4),
+                Margin = new Padding(0, 1, 0, 5),
+                Height = 66,
+                Width = Math.Max(1, (scheduleHost.ClientSize.Width - 140) / 6),
+                Tag = schedule
+            };
+            var code = new Label
+            {
+                Text = schedule.SubjectCode ?? "Class",
+                Dock = DockStyle.Top,
+                Height = 20,
+                Font = new Font("Consolas", 8F, FontStyle.Bold),
+                ForeColor = isConflict ? Color.FromArgb(177, 24, 24) : Color.FromArgb(0, 75, 69),
+                BackColor = fill,
+                AutoEllipsis = true
+            };
+            var details = new Label
+            {
+                Text = (schedule.Room ?? "Room not set") + " · " + (schedule.FacultyName ?? "Faculty not set"),
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 7.5F),
+                ForeColor = Color.FromArgb(62, 73, 71),
+                BackColor = fill,
+                AutoEllipsis = true
+            };
+            tile.Controls.Add(details);
+            tile.Controls.Add(code);
+            AttachScheduleSelection(tile, schedule);
+            return tile;
+        }
+
+        private RoundedPanel CreateConflictCard(ConflictItem conflict)
+        {
+            var card = new RoundedPanel
+            {
+                BackColor = Color.FromArgb(255, 239, 238),
+                BorderColor = Color.FromArgb(210, 56, 56),
+                CornerRadius = 8,
+                Padding = new Padding(12),
+                Height = 142,
+                Width = Math.Max(190, conflictList.ClientSize.Width - 20),
+                Margin = new Padding(0, 0, 0, 12),
+                Tag = conflict
+            };
+            var heading = new Label
+            {
+                Text = conflict.Type,
+                Location = new Point(12, 9),
+                Size = new Size(card.Width - 24, 34),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(177, 24, 24),
+                BackColor = card.BackColor,
+                AutoEllipsis = true
+            };
+            var details = new Label
+            {
+                Text = conflict.Description,
+                Location = new Point(12, 44),
+                Size = new Size(card.Width - 24, 48),
+                Font = new Font("Segoe UI", 8F),
+                ForeColor = Color.FromArgb(135, 32, 32),
+                BackColor = card.BackColor,
+                AutoEllipsis = true
+            };
+            var review = new Button
+            {
+                Text = "Review " + conflict.First.SubjectCode,
+                Location = new Point(12, 99),
+                Size = new Size(142, 30),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(190, 31, 31),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                UseVisualStyleBackColor = false,
+                Cursor = Cursors.Hand
+            };
+            review.FlatAppearance.BorderSize = 0;
+            ApplyRoundedButton(review, 8);
+            review.Click += (sender, args) => SelectSchedule(conflict.First);
+            card.Controls.Add(heading);
+            card.Controls.Add(details);
+            card.Controls.Add(review);
+            return card;
+        }
+
+        private void ConflictsCard_SizeChanged(object sender, EventArgs e)
+        {
+            int width = Math.Max(100, conflictsCard.ClientSize.Width - 36);
+            conflictCount.SetBounds(Math.Max(18, conflictsCard.ClientSize.Width - 84), 16, 66, 24);
+            conflictEmpty.SetBounds(18, 62, width, 62);
+            conflictList.SetBounds(18, 58, width, Math.Max(0, conflictsCard.ClientSize.Height - 76));
+            LayoutConflictCards();
+        }
+
+        private void ScheduleHost_SizeChanged(object sender, EventArgs e)
+        {
+            if (weeklyGrid == null)
+                return;
+            ResizeScheduleTiles(weeklyGrid);
+        }
+
+        private static void ResizeScheduleTiles(Control parent)
+        {
+            int tileCount = parent.Controls.Cast<Control>().Count(control => control.Tag is Schedule);
+            foreach (Control child in parent.Controls)
+            {
+                RoundedPanel tile = child as RoundedPanel;
+                if (tile != null && tile.Tag is Schedule)
+                {
+                    tile.Width = Math.Max(1, parent.ClientSize.Width - parent.Padding.Horizontal - 2);
+                    tile.Height = Math.Max(1, Math.Min(66, (parent.ClientSize.Height - parent.Padding.Vertical) / Math.Max(1, tileCount) - tile.Margin.Vertical));
+                }
+
+                ResizeScheduleTiles(child);
+            }
+        }
+
+        private void LayoutConflictCards()
+        {
+            foreach (Control control in conflictList.Controls)
+            {
+                control.Width = Math.Max(190, conflictList.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 8);
+                foreach (Control child in control.Controls)
+                {
+                    if (child is Label)
+                        child.Width = control.Width - 24;
+                }
+            }
+        }
+
+        private static void ApplyRoundedButton(Button button, int radius)
+        {
+            EventHandler resize = null;
+            resize = (sender, args) =>
+            {
+                if (button.Width < 2 || button.Height < 2)
+                    return;
+                float diameter = Math.Min(radius * 2F, Math.Min(button.Width, button.Height));
+                using (var path = new GraphicsPath())
+                {
+                    path.AddArc(0, 0, diameter, diameter, 180, 90);
+                    path.AddArc(button.Width - diameter, 0, diameter, diameter, 270, 90);
+                    path.AddArc(button.Width - diameter, button.Height - diameter, diameter, diameter, 0, 90);
+                    path.AddArc(0, button.Height - diameter, diameter, diameter, 90, 90);
+                    path.CloseFigure();
+                    if (button.Region != null)
+                        button.Region.Dispose();
+                    button.Region = new Region(path);
+                }
+            };
+            button.SizeChanged += resize;
+            resize(button, EventArgs.Empty);
+        }
+
+#endregion
+        private void InitializeScheduleAppearance()
+        {
+            this.toolbarLayout.Controls.Add(this.CreateViewSelector(), 1, 0);
+            ConfigureScheduleViewFilter();
+            this.timetableLayout.Controls.Add(this.CreateTimetableHeader(), 0, 0);
+            this.StyleToolbarButton(this.btnCheckConflicts, "☷  Run Conflict Check", false);
+            this.StyleToolbarButton(this.btnPublish, "↑  Publish Schedule", true);
+            this.StyleToolbarButton(this.btnCreateSchedule, "+ Create", true);
+            this.StyleToolbarButton(this.btnEditSchedule, "Edit", false);
+            this.StyleToolbarButton(this.btnDeleteSchedule, "Delete", false);
+            foreach (Button button in new[]
+            {
+                btnCreateSchedule,
+                btnEditSchedule,
+                btnDeleteSchedule,
+                btnCheckConflicts,
+                btnPublish
+            }
+
+            )
+                button.Margin = new Padding(0, 4, 8, 4);
+            btnPublish.Margin = new Padding(0, 4, 0, 4);
+            ConfigureColumn(this.codeColumn, "Subject", "Subject", 78F, 80);
+            ConfigureColumn(this.classColumn, "Class & Section", "ClassSection", 115F, 110);
+            ConfigureColumn(this.facultyColumn, "Faculty", "Faculty", 120F, 100);
+            ConfigureColumn(this.daysColumn, "Days", "Days", 82F, 70);
+            ConfigureColumn(this.timeColumn, "Time", "Time", 90F, 82);
+            ConfigureColumn(this.roomColumn, "Room", "Room", 74F, 62);
+            ConfigureColumn(this.statusColumn, "Status", "Status", 78F, 72);
+        }
+
+        private void InitializeScheduleButtonAppearance()
+        {
+            ApplyRoundedButton(btnWeekly, 12);
+            ApplyRoundedButton(btnMaster, 12);
+            ApplyRoundedButton(btnCheckConflicts, 10);
+            ApplyRoundedButton(btnPublish, 10);
+            ApplyRoundedButton(btnCreateSchedule, 10);
+            ApplyRoundedButton(btnEditSchedule, 10);
+            ApplyRoundedButton(btnDeleteSchedule, 10);
+        }
+
+        private void InitializeScheduleLayoutEvents()
+        {
+            conflictList.SizeChanged += ConflictList_SizeChanged;
+            conflictsCard.SizeChanged += ConflictsCard_SizeChanged;
+            scheduleHost.SizeChanged += ScheduleHost_SizeChanged;
+            CenterSectionPicker();
+        }
+
+        private partial class FacultyChooserDialog
+        {
+            private readonly ComboBox faculty = new ComboBox();
+            private void InitializeFacultyChooserAppearance(List<User> facultyMembers)
+            {
+                Text = "Create Schedule";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                MaximizeBox = false;
+                MinimizeBox = false;
+                ClientSize = new Size(410, 126);
+                Controls.Add(new Label { Text = "Faculty member", Location = new Point(18, 20), AutoSize = true });
+                faculty.DropDownStyle = ComboBoxStyle.DropDownList;
+                faculty.DisplayMember = "FullName";
+                faculty.DataSource = facultyMembers;
+                faculty.Location = new Point(18, 44);
+                faculty.Size = new Size(374, 28);
+                Controls.Add(faculty);
+                var next = new Button
+                {
+                    Text = "Continue",
+                    DialogResult = DialogResult.OK,
+                    Location = new Point(208, 84),
+                    Size = new Size(88, 30)
+                };
+                var cancel = new Button
+                {
+                    Text = "Cancel",
+                    DialogResult = DialogResult.Cancel,
+                    Location = new Point(304, 84),
+                    Size = new Size(88, 30)
+                };
+                Controls.Add(next);
+                Controls.Add(cancel);
+                AcceptButton = next;
+                CancelButton = cancel;
+            }
+        }
+
+        private partial class ScheduleAssignmentDialog
+        {
+            private readonly DayPickerControl days = new DayPickerControl();
+            private readonly DateTimePicker start = CreateTimePicker();
+            private readonly DateTimePicker end = CreateTimePicker();
+            private readonly ComboBox room = new ComboBox();
+#region Presentation and responsive layout
+            private void AddRow(string caption, Control control, int y)
+            {
+                Controls.Add(new Label { Text = caption, Location = new Point(18, y + 5), AutoSize = true });
+                control.Location = new Point(150, y);
+                control.Size = new Size(254, 26);
+                Controls.Add(control);
+            }
+
+#endregion
+            private void InitializeAssignmentAppearance(Schedule schedule)
+            {
+                Text = "Edit Schedule Assignment";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                MaximizeBox = false;
+                MinimizeBox = false;
+                ClientSize = new Size(420, 250);
+                Controls.Add(new Label { Text = schedule.SubjectCode + " · " + schedule.Section, Location = new Point(18, 15), AutoSize = true, Font = new Font("Segoe UI", 9F, FontStyle.Bold) });
+                Controls.Add(new Label { Text = "Days", Location = new Point(18, 66), AutoSize = true });
+                days.Location = new Point(150, 52);
+                days.Size = new Size(254, 60);
+                Controls.Add(days);
+                AddRow("Start time", start, 122);
+                AddRow("End time", end, 158);
+                ClientSize = new Size(420, 280);
+                room.DropDownStyle = ComboBoxStyle.DropDownList;
+                room.DisplayMember = "DisplayName";
+            }
+
+            private void InitializeAssignmentButtons()
+            {
+                var save = new Button
+                {
+                    Text = "Save Changes",
+                    Location = new Point(212, 228),
+                    Size = new Size(96, 30)
+                };
+                save.Click += Save_Click;
+                var cancel = new Button
+                {
+                    Text = "Cancel",
+                    DialogResult = DialogResult.Cancel,
+                    Location = new Point(316, 228),
+                    Size = new Size(88, 30)
+                };
+                Controls.Add(save);
+                Controls.Add(cancel);
+                AcceptButton = save;
+                CancelButton = cancel;
+            }
+        }
+
+        private TableLayoutPanel weeklyGrid;
+        private readonly ComboBox scheduleViewFilter = new ComboBox();
+        private readonly Button btnCreateSchedule = new Button();
+        private readonly Button btnEditSchedule = new Button();
+        private readonly Button btnDeleteSchedule = new Button();
     }
 }

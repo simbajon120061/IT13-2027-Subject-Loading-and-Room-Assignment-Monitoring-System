@@ -26,7 +26,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             var items = new List<AcademicProgram>();
             using (var connection = factory.CreateConnection())
-            using (var command = new SqlCommand("SELECT ProgramId,DepartmentId,Code,Name,IsActive FROM dbo.Programs ORDER BY Code", connection))
+            using (var command = new MySqlCommand("SELECT ProgramId,DepartmentId,Code,Name,IsActive FROM Programs ORDER BY Code", connection))
             { connection.Open(); using (var reader=command.ExecuteReader()) while(reader.Read()) items.Add(Map(reader)); }
             return items;
         }
@@ -88,7 +88,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public List<AcademicMajor> GetByProgram(int programId)
         {
             var items = new List<AcademicMajor>();
-            using (var connection=factory.CreateConnection()) using (var command=new SqlCommand("SELECT MajorId,ProgramId,Code,Name,IsActive FROM dbo.Majors WHERE ProgramId=@program ORDER BY Code",connection))
+            using (var connection=factory.CreateConnection()) using (var command=new MySqlCommand("SELECT MajorId,ProgramId,Code,Name,IsActive FROM Majors WHERE ProgramId=@program ORDER BY Code",connection))
             { command.Parameters.AddWithValue("@program",programId); connection.Open(); using(var reader=command.ExecuteReader()) while(reader.Read()) items.Add(new AcademicMajor { MajorId=reader.GetInt32(0),ProgramId=reader.GetInt32(1),Code=reader.GetString(2),Name=reader.GetString(3),IsActive=reader.GetBoolean(4) }); }
             return items;
         }
@@ -96,15 +96,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public void Save(AcademicMajor major)
         {
             if (major == null || major.ProgramId <= 0 || string.IsNullOrWhiteSpace(major.Code) || string.IsNullOrWhiteSpace(major.Name)) throw new ArgumentException("Major code, name, and parent program are required.");
-            string sql=major.MajorId == 0 ? "INSERT dbo.Majors(ProgramId,Code,Name,IsActive) VALUES(@program,@code,@name,@active)" : "UPDATE dbo.Majors SET ProgramId=@program,Code=@code,Name=@name,IsActive=@active WHERE MajorId=@id";
-            using(var connection=factory.CreateConnection())using(var command=new SqlCommand(sql,connection))
+            string sql=major.MajorId == 0 ? "INSERT INTO Majors(ProgramId,Code,Name,IsActive) VALUES(@program,@code,@name,@active)" : "UPDATE Majors SET ProgramId=@program,Code=@code,Name=@name,IsActive=@active WHERE MajorId=@id";
+            using(var connection=factory.CreateConnection())using(var command=new MySqlCommand(sql,connection))
             { command.Parameters.AddWithValue("@program",major.ProgramId);command.Parameters.AddWithValue("@code",major.Code.Trim().ToUpperInvariant());command.Parameters.AddWithValue("@name",major.Name.Trim());command.Parameters.AddWithValue("@active",major.IsActive);if(major.MajorId>0)command.Parameters.AddWithValue("@id",major.MajorId);connection.Open();command.ExecuteNonQuery(); }
         }
 
         private void EnsureTable()
         {
-            using(var connection=factory.CreateConnection())using(var command=new SqlCommand(@"IF OBJECT_ID('dbo.Majors','U') IS NULL
-CREATE TABLE dbo.Majors(MajorId INT IDENTITY(1,1) NOT NULL PRIMARY KEY,ProgramId INT NOT NULL,Code NVARCHAR(20) NOT NULL UNIQUE,Name NVARCHAR(120) NOT NULL,IsActive BIT NOT NULL DEFAULT 1,CONSTRAINT FK_Majors_Programs FOREIGN KEY(ProgramId) REFERENCES dbo.Programs(ProgramId))",connection))
+            using(var connection=factory.CreateConnection())using(var command=new MySqlCommand(@"CREATE TABLE IF NOT EXISTS Majors (
+                MajorId INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
+                ProgramId INT NOT NULL,
+                Code VARCHAR(20) NOT NULL UNIQUE,
+                Name VARCHAR(120) NOT NULL,
+                IsActive BOOLEAN NOT NULL DEFAULT 1,
+                CONSTRAINT FK_Majors_Programs FOREIGN KEY (ProgramId) REFERENCES Programs(ProgramId)
+            ) ENGINE=InnoDB",connection))
             { connection.Open(); command.ExecuteNonQuery(); }
         }
     }

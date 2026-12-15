@@ -10,6 +10,7 @@
     <RootNamespace>SubjectLoadingandandRoomAssignmentMonitoringSystem</RootNamespace>
     <AssemblyName>SubjectLoadingandandRoomAssignmentMonitoringSystem</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <RuntimeIdentifier>win</RuntimeIdentifier>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
@@ -49,10 +50,20 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <Compile Include="Controls\DayPickerControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Data\DatabaseBackup.cs" />
+    <Compile Include="Controls\RoomManagementControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\RoomManagementControl.Designer.cs">
+      <DependentUpon>RoomManagementControl.cs</DependentUpon>
+    </Compile>
     <EmbeddedResource Include="Database\MySqlSchema.sql">
       <LogicalName>Database.MySqlSchema.sql</LogicalName>
     </EmbeddedResource>
+    <None Include="Database\MigrateUserNames.sql" />
     <Compile Include="Data\FacultyOverloadRequestRepository.cs" />
     <Compile Include="Models\FacultyOverloadRequest.cs" />
     <Compile Include="Controls\AdminReportsControl.cs">
@@ -173,6 +184,12 @@
     <Compile Include="Controls\RegistrarSubjectManagementControl.Designer.cs">
       <DependentUpon>RegistrarSubjectManagementControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\SubjectForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\SubjectForm.Designer.cs">
+      <DependentUpon>SubjectForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controls\RegistrarReportsControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -190,6 +207,12 @@
     </Compile>
     <Compile Include="Controls\RegistrarRoomAssignmentControl.Designer.cs">
       <DependentUpon>RegistrarRoomAssignmentControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ClassCalendarForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\ClassCalendarForm.Designer.cs">
+      <DependentUpon>ClassCalendarForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Controls\FacultyRoomsControl.cs">
       <SubType>UserControl</SubType>
@@ -287,6 +310,12 @@
     <Compile Include="Controls\UserManagementControl.Designer.cs">
       <DependentUpon>UserManagementControl.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\UserForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls\UserForm.Designer.cs">
+      <DependentUpon>UserForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Data\DbConnectionFactory.cs" />
     <Compile Include="Data\DepartmentRepository.cs" />
     <Compile Include="Data\AcademicCatalogRepositories.cs" />
@@ -329,6 +358,18 @@
     <Compile Include="Services\ScheduleConflictChecker.cs" />
     <Compile Include="Services\Session.cs" />
     <Compile Include="Services\UserManager.cs" />
+    <Compile Include="Services\IAuthenticationService.cs" />
+    <Compile Include="Services\AuthenticationDependencies.cs" />
+    <Compile Include="Services\IUserAdministrationService.cs" />
+    <Compile Include="Services\AuthenticationService.cs" />
+    <Compile Include="Services\UserAdministrationService.cs" />
+    <Compile Include="Services\ApplicationServices.cs" />
+    <Compile Include="Services\Pbkdf2PasswordHasher.cs" />
+    <Compile Include="Services\BestEffortAuditWriter.cs" />
+    <Compile Include="Services\ValidationException.cs" />
+    <Compile Include="Data\DatabaseSecurityPolicy.cs" />
+    <Compile Include="Data\DatabaseAuditWriter.cs" />
+    <Compile Include="Models\DuplicateUserException.cs" />
     <EmbeddedResource Include="Controls\AcademicTermsAdminControl.resx">
       <DependentUpon>AcademicTermsAdminControl.cs</DependentUpon>
     </EmbeddedResource>
@@ -439,6 +480,9 @@
     <None Include="Database\DemoSeed.sql" />
     <None Include="Tests\MySqlIntegration.cs" />
     <None Include="Tests\RunMySqlIntegration.ps1" />
+    <None Include="Tests\AuthenticationRegression.cs" />
+    <None Include="Tests\RunAuthenticationRegression.ps1" />
+    <None Include="Services\README.md" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Resources\" />

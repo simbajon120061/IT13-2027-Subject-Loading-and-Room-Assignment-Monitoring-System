@@ -11,7 +11,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
     public class UserRepository : IUserRepository
     {
         private const string SelectSql =
-            "SELECT u.UserId, u.Username, u.PasswordHash, u.FullName, u.Email, u.RoleId, " +
+            "SELECT u.UserId, u.Username, u.PasswordHash, u.first_name, u.middle_name, u.last_name, u.Email, u.RoleId, " +
             "u.DepartmentId, d.Name AS DepartmentName, u.Status, u.FailedAttempts, u.LastLogin " +
             "FROM Users u LEFT JOIN Departments d ON d.DepartmentId = u.DepartmentId";
 
@@ -28,7 +28,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public User GetByUsername(string username)
         {
             const string sql = @"
-                SELECT u.UserId, u.Username, u.PasswordHash, u.FullName, u.Email, u.RoleId,
+                SELECT u.UserId, u.Username, u.PasswordHash, u.first_name, u.middle_name, u.last_name, u.Email, u.RoleId,
                        u.DepartmentId, d.Name AS DepartmentName, u.Status, u.FailedAttempts, u.LastLogin
                 FROM Users u LEFT JOIN Departments d ON d.DepartmentId = u.DepartmentId
                 WHERE LOWER(u.Username) = @un OR LOWER(u.Email) = @un
@@ -44,7 +44,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public List<User> Search(string keyword, UserRole? role, UserStatus? status)
         {
-            string sql = SelectSql + " WHERE (u.FullName LIKE @k OR u.Username LIKE @k OR u.Email LIKE @k)";
+            string sql = SelectSql + " WHERE (u.first_name LIKE @k OR u.middle_name LIKE @k OR u.last_name LIKE @k OR u.Username LIKE @k OR u.Email LIKE @k)";
             if (role.HasValue) sql += " AND u.RoleId = @role";
             if (status.HasValue) sql += " AND u.Status = @status";
             sql += " ORDER BY u.UserId";
@@ -60,27 +60,32 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public int Add(User u)
         {
             const string sql =
-                "INSERT INTO Users (Username, PasswordHash, FullName, Email, RoleId, DepartmentId, Status) " +
-                "VALUES (@un, @pw, @fn, @em, @role, @dept, @st)";
-            using (var con = factory.CreateConnection())
-            using (var cmd = new MySqlCommand(sql, con))
+                "INSERT INTO Users (Username, PasswordHash, first_name, middle_name, last_name, Email, RoleId, DepartmentId, Status) " +
+                "VALUES (@un, @pw, @first, @middle, @last, @em, @role, @dept, @st)";
+            try
             {
-                FillParameters(cmd, u);
-                cmd.Parameters.AddWithValue("@pw", u.PasswordHash);
-                con.Open();
-                cmd.ExecuteNonQuery();
-                return checked((int)cmd.LastInsertedId);
+                using (var con = factory.CreateConnection())
+                using (var cmd = new MySqlCommand(sql, con))
+                {
+                    FillParameters(cmd, u);
+                    cmd.Parameters.AddWithValue("@pw", u.PasswordHash);
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                    return checked((int)cmd.LastInsertedId);
+                }
             }
+            catch (MySqlException ex) when (ex.Number == 1062) { throw new DuplicateUserException(ex); }
         }
 
         public bool Update(User u)
         {
             const string sql =
-                "UPDATE Users SET Username = @un, FullName = @fn, Email = @em, RoleId = @role, " +
+                "UPDATE Users SET Username = @un, first_name = @first, middle_name = @middle, last_name = @last, Email = @em, RoleId = @role, " +
                 "DepartmentId = @dept, Status = @st, " +
                 "FailedAttempts = CASE WHEN @st = 'Active' THEN 0 ELSE FailedAttempts END " +
                 "WHERE UserId = @id";
-            return Execute(sql, c => { FillParameters(c, u); c.Parameters.AddWithValue("@id", u.UserId); }) > 0;
+            try { return Execute(sql, c => { FillParameters(c, u); c.Parameters.AddWithValue("@id", u.UserId); }) > 0; }
+            catch (MySqlException ex) when (ex.Number == 1062) { throw new DuplicateUserException(ex); }
         }
 
         public bool Delete(int id)
@@ -130,7 +135,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         private static void FillParameters(MySqlCommand cmd, User u)
         {
             cmd.Parameters.AddWithValue("@un", u.Username);
-            cmd.Parameters.AddWithValue("@fn", u.FullName);
+            cmd.Parameters.AddWithValue("@first", u.FirstName ?? "");
+            cmd.Parameters.AddWithValue("@middle", u.MiddleName ?? "");
+            cmd.Parameters.AddWithValue("@last", u.LastName ?? "");
             cmd.Parameters.AddWithValue("@em", u.Email);
             cmd.Parameters.AddWithValue("@role", (int)u.GetRole());
             cmd.Parameters.AddWithValue("@dept", (object)u.DepartmentId ?? DBNull.Value);
@@ -170,13 +177,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             u.UserId = (int)r["UserId"];
             u.Username = (string)r["Username"];
             u.PasswordHash = (string)r["PasswordHash"];
-            u.FullName = (string)r["FullName"];
+            u.FirstName = Convert.ToString(r["first_name"]);
+            u.MiddleName = Convert.ToString(r["middle_name"]);
+            u.LastName = Convert.ToString(r["last_name"]);
             u.Email = (string)r["Email"];
-            u.DepartmentId = r["DepartmentId"] as int?;
-            u.DepartmentName = r["DepartmentName"] as string;
+            u.DepartmentId = r["DepartmentId"] == DBNull.Value ? (int?)null : Convert.ToInt32(r["DepartmentId"]);
+            u.DepartmentName = r["DepartmentName"] == DBNull.Value ? null : Convert.ToString(r["DepartmentName"]);
             u.Status = (UserStatus)Enum.Parse(typeof(UserStatus), (string)r["Status"]);
-            u.FailedAttempts = (int)r["FailedAttempts"];
-            u.LastLogin = r["LastLogin"] as DateTime?;
+            u.FailedAttempts = Convert.ToInt32(r["FailedAttempts"]);
+            u.LastLogin = r["LastLogin"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(r["LastLogin"]);
             return u;
         }
     }
