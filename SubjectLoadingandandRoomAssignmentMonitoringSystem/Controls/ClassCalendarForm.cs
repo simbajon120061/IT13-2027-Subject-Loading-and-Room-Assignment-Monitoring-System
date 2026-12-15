@@ -89,8 +89,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             int end = Math.Min(LastMinute, (int)selectedClass.EndTime.TotalMinutes);
             if (end <= start)
                 yield break;
-            int y = HeaderHeight + (start - FirstMinute) * RowHeight / 30;
-            int height = Math.Max(18, (end - start) * RowHeight / 30);
+            // Keep the meeting's top and bottom on the corresponding time-grid
+            // lines.  Insetting the block vertically made, for example, an
+            // 8:00–9:00 class appear to end before the 9:00 line.
+            int top = CalendarY(start);
+            int bottom = CalendarY(end);
             for (int dayIndex = 0; dayIndex < days.Length; dayIndex++)
             {
                 string prefix = days[dayIndex].Substring(0, 3);
@@ -99,10 +102,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 int x = LeftGutter + dayIndex * dayWidth + 3;
                 yield return new RectangleMeeting
                 {
-                    Bounds = new Rectangle(x, y + 2, Math.Max(1, dayWidth - 6), height - 4),
+                    Bounds = new Rectangle(x, top, Math.Max(1, dayWidth - 6), Math.Max(1, bottom - top)),
                     Schedule = selectedClass
                 };
             }
+        }
+
+        private static int CalendarY(int minute)
+        {
+            return HeaderHeight + (minute - FirstMinute) * RowHeight / 30;
         }
 
         private void DrawMeeting(Graphics graphics, RectangleMeeting meeting)
