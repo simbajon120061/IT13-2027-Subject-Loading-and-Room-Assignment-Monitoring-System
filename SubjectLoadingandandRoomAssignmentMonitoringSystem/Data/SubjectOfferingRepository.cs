@@ -19,10 +19,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         public List<SubjectOffering> GetForTerm(int? termId)
         {
             const string sql = @"SELECT o.SubjectOfferingId,o.SubjectId,o.AcademicTermId,o.ProgramId,o.YearLevel,o.Sections,o.Status,
- o.TermSubjectCode,s.Code,s.Title,CAST(s.LectureHours + s.LabHours / 3 AS SIGNED),t.Name,p.Code,p.Name FROM SubjectOfferings o
+ o.TermSubjectCode,s.Code,s.Title,CAST(s.LectureHours + s.LabHours AS SIGNED),t.Name,p.Code,p.Name FROM SubjectOfferings o
  INNER JOIN Subjects s ON s.SubjectId=o.SubjectId INNER JOIN AcademicTerms t ON t.AcademicTermId=o.AcademicTermId
  INNER JOIN Programs p ON p.ProgramId=o.ProgramId
- WHERE o.AcademicTermId=COALESCE(@termId,(SELECT AcademicTermId FROM AcademicTerms WHERE IsCurrent=1 LIMIT 1))
+ WHERE p.IsActive=1 AND o.AcademicTermId=COALESCE(@termId,(SELECT AcademicTermId FROM AcademicTerms WHERE IsCurrent=1 LIMIT 1))
  ORDER BY t.StartDate DESC,p.Code,o.YearLevel,o.TermSubjectCode";
             var items = new List<SubjectOffering>();
             using (var connection=factory.CreateConnection()) using(var command=new MySqlCommand(sql,connection))
@@ -49,6 +49,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 using (var transaction = connection.BeginTransaction())
                 {
                     LockTerm(offering.AcademicTermId, connection, transaction);
+                    EnsureActiveProgram(offering.ProgramId, connection, transaction);
                     EnsureCodeAvailable(offering.AcademicTermId, offering.SubjectId, offering.TermSubjectCode, connection, transaction);
                     EnsureNoDuplicateOffering(offering, connection, transaction);
                     using (var command = new MySqlCommand(sql, connection, transaction))
@@ -82,6 +83,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                     {
                         if (source.AcademicTermId != sourceTermId || source.SubjectId <= 0 || source.ProgramId <= 0)
                             throw new InvalidOperationException("A selected offering no longer belongs to the chosen previous term.");
+                        EnsureActiveProgram(source.ProgramId, connection, transaction);
                         List<string> requestedSections = SplitSections(source.Sections);
                         if (requestedSections.Count == 0)
                             throw new InvalidOperationException("An offering has no sections to copy.");
@@ -225,6 +227,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         private static void AddParameters(MySqlCommand command, SubjectOffering item)
         { command.Parameters.AddWithValue("@subject",item.SubjectId);command.Parameters.AddWithValue("@code",item.TermSubjectCode);command.Parameters.AddWithValue("@term",item.AcademicTermId);command.Parameters.AddWithValue("@program",item.ProgramId);command.Parameters.AddWithValue("@year",item.YearLevel.Trim());command.Parameters.AddWithValue("@sections",item.Sections??"");command.Parameters.AddWithValue("@status",item.Status??"Active"); }
+        private static void EnsureActiveProgram(int programId, MySqlConnection connection, MySqlTransaction transaction)
+        {
+            using (var command = new MySqlCommand("SELECT IsActive FROM Programs WHERE ProgramId=@program FOR UPDATE", connection, transaction))
+            {
+                command.Parameters.AddWithValue("@program", programId);
+                object active = command.ExecuteScalar();
+                if (active == null || !Convert.ToBoolean(active))
+                    throw new InvalidOperationException("The selected program is inactive or no longer exists.");
+            }
+        }
+
         private static SubjectOffering Map(MySqlDataReader r) { string termCode = r.GetString(7); return new SubjectOffering { SubjectOfferingId=r.GetInt32(0),SubjectId=r.GetInt32(1),AcademicTermId=r.GetInt32(2),ProgramId=r.GetInt32(3),YearLevel=r.GetString(4),Sections=r.GetString(5),Status=r.GetString(6),TermSubjectCode=termCode,SubjectCode=termCode,CatalogSubjectCode=r.GetString(8),SubjectTitle=r.GetString(9),Units=Convert.ToInt32(r.GetValue(10)),TermName=r.GetString(11),ProgramCode=r.GetString(12),ProgramName=r.GetString(13) }; }
     }
 }

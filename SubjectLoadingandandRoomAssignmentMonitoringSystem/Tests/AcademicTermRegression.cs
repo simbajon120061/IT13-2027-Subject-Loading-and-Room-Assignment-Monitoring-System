@@ -49,8 +49,10 @@ internal static class AcademicTermRegression
             var departments = new DepartmentRepository(factory);
             Check(departments.GetAll().Count == 0, "Test database starts empty");
             var department = new Department { Code = "CS", Name = "Computer Studies" };
-            departments.SaveWithDefaultProgram(department);
-            var program = new AcademicProgramRepository(factory).GetByDepartment(department.DepartmentId).Single();
+            departments.Save(department);
+            var programRepository = new AcademicProgramRepository(factory);
+            programRepository.Save(new AcademicProgram { DepartmentId = department.DepartmentId, Code = department.Code, Name = department.Name, IsActive = true });
+            var program = programRepository.GetByDepartment(department.DepartmentId).Single();
             var users = new UserRepository(factory);
             var manager = new UserManager(users);
             manager.EnsureDefaultAdmin();

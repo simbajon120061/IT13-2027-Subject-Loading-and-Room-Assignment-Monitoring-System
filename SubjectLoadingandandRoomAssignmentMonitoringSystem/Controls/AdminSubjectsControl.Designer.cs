@@ -516,7 +516,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             AddColumn("Title", "Descriptive Title", 2.2F);
             AddColumn("DepartmentName", "Department", 1.3F);
             AddColumn("YearLevel", "Year Level", 1.0F);
-            AddColumn("UnitsDisplay", "Units (Lec/Lab Hrs)", 1.2F);
+            AddColumn("UnitsDisplay", "Unit", 1.2F);
             AddColumn("StatusText", "Status", 0.9F);
             AddColumn("ActiveThisTerm", "Active", 0.8F);
             btnDelete = new Button

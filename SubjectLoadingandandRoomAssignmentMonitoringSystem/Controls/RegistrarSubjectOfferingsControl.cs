@@ -21,7 +21,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             InitializeComponent();
             InitializeOfferingFiltersAppearance();
             btnCreateOffering.Click += (sender, args) => EditOffering(null);
-            btnCopyPreviousTerm.Click += CopyFromPreviousTerm;
             programFilter.SelectedIndexChanged += (sender, args) => BindOfferings();
             yearFilter.SelectedIndexChanged += (sender, args) => BindOfferings();
             grid.CellContentClick += Grid_CellContentClick;
@@ -146,7 +145,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             List<Subject> subjects = new SubjectRepository(DbConnectionFactory.Default).Search("", "", "", "Active");
             List<AcademicTerm> terms = new AcademicTermRepository(DbConnectionFactory.Default).GetAll();
-            if (subjects.Count == 0 || programs.Count == 0 || terms.Count == 0)
+            if (subjects.Count == 0 || !programs.Any(item => item.IsActive) || terms.Count == 0)
             {
                 MessageBox.Show("Create at least one active subject, program, and academic term first.", "Subject Offerings", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
@@ -249,7 +248,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 term.DataSource = terms;
                 term.DisplayMember = "Name";
                 term.ValueMember = "AcademicTermId";
-                program.DataSource = programs;
+                program.DataSource = programs.Where(item => item.IsActive).ToList();
                 program.DisplayMember = "Name";
                 program.ValueMember = "ProgramId";
                 year.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
@@ -287,6 +286,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                         return;
                     Subject selected = SelectedSubject;
                     termSubjectCode.Text = selected == null ? string.Empty : selected.Code;
+                    if (selected != null && !string.IsNullOrWhiteSpace(selected.YearLevel))
+                    {
+                        int yearIndex = year.FindStringExact(selected.YearLevel);
+                        int numericYear;
+                        if (yearIndex < 0 && int.TryParse(selected.YearLevel.Trim(), out numericYear) && numericYear >= 1 && numericYear <= year.Items.Count)
+                            yearIndex = numericYear - 1;
+                        if (yearIndex >= 0)
+                            year.SelectedIndex = yearIndex;
+                    }
                     UpdateSubjectDetailsAndSaveState();
                 };
                 termSubjectCode.TextChanged += (sender, args) => UpdateSaveButtons();

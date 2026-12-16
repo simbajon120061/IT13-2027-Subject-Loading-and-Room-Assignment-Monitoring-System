@@ -52,6 +52,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
 
         public int Add(Subject subject)
         {
+            if (subject == null || !Subject.HasWholeHours(subject.LectureHours, subject.LabHours))
+                throw new ArgumentException("Lecture and lab hours must be whole numbers, and at least one must be greater than zero.");
             const string sql = @"INSERT INTO Subjects
                 (Code, Title, Units, LectureHours, LabHours, DepartmentId, YearLevel,
                  PrerequisiteId, RequiresLab, ActiveThisTerm, Status)
@@ -186,7 +188,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 SubjectId = Convert.ToInt32(reader["SubjectId"]),
                 Code = Convert.ToString(reader["Code"]),
                 Title = Convert.ToString(reader["Title"]),
-                Units = Convert.ToInt32(lectureUnits + labHours / 3m),
+                Units = Convert.ToInt32(lectureUnits + labHours),
                 LectureUnits = lectureUnits,
                 LabHours = labHours,
                 DepartmentId = reader["DepartmentId"] == DBNull.Value ? (int?)null : Convert.ToInt32(reader["DepartmentId"]),

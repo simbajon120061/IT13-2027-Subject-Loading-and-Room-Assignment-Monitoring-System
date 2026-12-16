@@ -183,6 +183,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             OnGridSelection(null, EventArgs.Empty);
             if (selected == null)
                 return;
+            if (string.Equals(selected.Username, "campus.registrar", StringComparison.OrdinalIgnoreCase))
+            {
+                if (navigate != null)
+                    navigate("Audit Logs");
+                else
+                    MessageBox.Show("Open Audit Logs from the Admin navigation to review system activity.", "Audit Logs", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             switch (selected.GetRole())
             {
                 case UserRole.Registrar:
@@ -334,7 +342,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
             else if (rowUser != null && column == "colActions")
             {
-                e.Value = rowUser.GetRole() == UserRole.Registrar ? "Reset Password" : rowUser.GetRole() == UserRole.Faculty ? "Edit Role" : "Audit Log";
+                e.Value = string.Equals(rowUser.Username, "campus.registrar", StringComparison.OrdinalIgnoreCase) ? "Audit Log" : rowUser.GetRole() == UserRole.Registrar ? "Reset Password" : rowUser.GetRole() == UserRole.Faculty ? "Edit Role" : "Audit Log";
                 e.FormattingApplied = true;
             }
         }

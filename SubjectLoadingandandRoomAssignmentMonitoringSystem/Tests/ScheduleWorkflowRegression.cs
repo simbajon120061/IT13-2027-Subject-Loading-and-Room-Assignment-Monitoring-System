@@ -65,7 +65,7 @@ internal static class ScheduleWorkflowRegression
             var departments = new DepartmentRepository(factory);
             Check(departments.GetAll().Count == 0, "Test database starts empty");
             var department = new Department { Code = "FLOW", Name = "Workflow Department" };
-            departments.SaveWithDefaultProgram(department);
+            departments.Save(department);
             var users = new UserRepository(factory);
             var manager = new UserManager(users);
             manager.EnsureDefaultAdmin();

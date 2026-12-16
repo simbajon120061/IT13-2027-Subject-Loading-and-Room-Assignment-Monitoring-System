@@ -136,7 +136,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 try
                 {
                     var department = new Department { DepartmentId = existing == null ? 0 : existing.DepartmentId, Code = code.Text.Trim(), Name = name.Text.Trim() };
-                    new DepartmentRepository(DbConnectionFactory.Default).SaveWithDefaultProgram(department);
+                    new DepartmentRepository(DbConnectionFactory.Default).Save(department);
                     LoadData(department.DepartmentId);
                 }
                 catch (Exception ex)
@@ -198,7 +198,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             programGrid.RowTemplate.Height = 62;
             try
             {
-                new DepartmentRepository(DbConnectionFactory.Default).EnsureDefaultProgram(department.DepartmentId);
                 programData = new AcademicProgramRepository(DbConnectionFactory.Default).GetByDepartment(department.DepartmentId);
                 statusMessage.Visible = false;
             }

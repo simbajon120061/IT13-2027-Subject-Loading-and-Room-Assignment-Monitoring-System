@@ -409,7 +409,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime && width <= 0)
                 width = ClientSize.Width;
             int gap = 24;
-            int leftWidth = Math.Max(420, (int)((width - gap) * .68));
+            int leftWidth = facultyReadOnly ? Math.Max(0, width) : Math.Max(420, (int)((width - gap) * .68));
             int rightWidth = Math.Max(300, width - leftWidth);
             pageLayout.ColumnStyles[0].SizeType = SizeType.Absolute;
             pageLayout.ColumnStyles[0].Width = leftWidth;
@@ -417,7 +417,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             pageLayout.ColumnStyles[1].Width = 100;
             listCard.Dock = DockStyle.Top;
             createCard.Dock = DockStyle.Top;
-            listCard.Height = 138 + Math.Max(1, grid.Rows.Count) * 52;
+            int rowHeight = grid.Rows.Count == 0
+                ? grid.RowTemplate.Height
+                : grid.Rows.GetRowsHeight(DataGridViewElementStates.Visible);
+            int desiredListHeight = listCard.Padding.Vertical + listHeader.Height + gridHost.Padding.Vertical
+                + grid.ColumnHeadersHeight + rowHeight + 2;
+            listCard.Height = Math.Min(Math.Max(desiredListHeight, 190), Math.Max(190, pageLayout.ClientSize.Height));
             createCard.Height = 395;
             const int inset = 20;
             int innerWidth = Math.Max(220, rightWidth - inset * 2);

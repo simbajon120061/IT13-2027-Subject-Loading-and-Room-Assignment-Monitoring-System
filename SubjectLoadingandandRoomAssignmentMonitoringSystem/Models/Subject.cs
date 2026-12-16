@@ -24,7 +24,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public string DisplayId { get { return "SUB-" + SubjectId.ToString("000"); } }
         public string ScheduleDisplay { get { return Code + " - " + Title; } }
         public string StatusText { get { return string.IsNullOrEmpty(Status) ? "Active" : Status; } }
-        public decimal TotalUnits { get { return LectureUnits + LabUnits; } }
-        public string UnitsDisplay { get { return TotalUnits.ToString("0.0") + " (" + LectureHours.ToString("0.##") + " / " + LabHours.ToString("0.##") + ")"; } }
+        public decimal TotalUnits { get { return LectureHours + LabHours; } }
+        public string UnitsDisplay { get { return TotalUnits.ToString("0.0##"); } }
+        public static bool HasWholeHours(decimal lectureHours, decimal labHours)
+        {
+            return lectureHours >= 0 && labHours >= 0 && lectureHours + labHours > 0
+                && lectureHours == decimal.Truncate(lectureHours) && labHours == decimal.Truncate(labHours);
+        }
     }
 }

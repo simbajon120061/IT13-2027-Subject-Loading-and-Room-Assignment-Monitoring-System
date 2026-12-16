@@ -49,6 +49,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 sectionRepository = new AcademicSectionRepository(factory);
                 scheduleRepository = new ScheduleRepository(factory);
                 subjectRepository = new SubjectRepository(factory);
+                string selectedProgram = Convert.ToString(programInput.SelectedItem);
+                var activePrograms = new AcademicProgramRepository(factory).GetAll()
+                    .Where(program => program.IsActive).OrderBy(program => program.Name).ToList();
+                programInput.BeginUpdate();
+                programInput.Items.Clear();
+                foreach (var program in activePrograms)
+                    programInput.Items.Add(program.Name + " (" + program.Code + ")");
+                int selectedIndex = programInput.Items.IndexOf(selectedProgram);
+                programInput.SelectedIndex = selectedIndex >= 0 ? selectedIndex : (programInput.Items.Count > 0 ? 0 : -1);
+                programInput.EndUpdate();
                 savedSections.Clear();
                 savedSections.AddRange(sectionRepository.GetActive());
                 schedules.Clear();
@@ -248,6 +258,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void RefreshGeneratedSectionCode()
         {
+            if (loading) return;
             string programCode = ProgramCodeFromName(Convert.ToString(programInput.SelectedItem));
             string yearLevel = Convert.ToString(yearInput.SelectedItem);
             if (sectionRepository == null || string.IsNullOrWhiteSpace(programCode) || string.IsNullOrWhiteSpace(yearLevel))

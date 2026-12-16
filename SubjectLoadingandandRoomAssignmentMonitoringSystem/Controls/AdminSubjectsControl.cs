@@ -216,6 +216,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 return;
             }
 
+            bool hoursChanged = selectedSubject == null || selectedSubject.LectureHours != nudLecHours.Value || selectedSubject.LabHours != nudLabHours.Value;
+            if (hoursChanged && !Subject.HasWholeHours(nudLecHours.Value, nudLabHours.Value))
+            {
+                MessageBox.Show("Enter whole lecture and lab hours, such as 1.00 or 2.00. At least one must be greater than zero.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             Department department = cboDepartment.SelectedItem as Department;
             Subject subject = selectedSubject ?? new Subject();
             subject.Code = txtCode.Text.Trim().ToUpperInvariant();

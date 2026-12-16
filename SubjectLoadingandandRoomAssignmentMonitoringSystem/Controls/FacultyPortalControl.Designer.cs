@@ -19,6 +19,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private TabPage tabDashboard, tabTeachingLoad, tabSchedule, tabRoomAssignments, tabRoomAvailability;
         private TabPage tabChangeRequest, tabOverloadRequest, tabNotifications, tabProfile;
         private DataGridView gridDashboardLoad, gridTeachingLoad, gridSchedule, gridAvailability, gridChangeHistory, gridOverloadHistory;
+        private ScheduleTimelineControl facultyScheduleTimeline;
         private FlowLayoutPanel roomCards, notificationCards;
         private ComboBox cboRequestSchedule, cboRequestType, cboRequestRoom;
         private DayPickerControl cboRequestDay;
@@ -634,7 +635,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             gridSchedule.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
             gridSchedule.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
             calendarLayout.Controls.Add(calendarHeader, 0, 0);
-            calendarLayout.Controls.Add(gridSchedule, 0, 1);
+            gridSchedule.Visible = false;
+            calendar.Controls.Add(gridSchedule);
+            facultyScheduleTimeline = new ScheduleTimelineControl();
+            calendarLayout.Controls.Add(facultyScheduleTimeline, 0, 1);
             calendar.Controls.Add(calendarLayout);
             root.Controls.Add(calendar, 0, 0);
             var footer = new RoundedPanel

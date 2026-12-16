@@ -81,6 +81,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.contentLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40.3F));
             this.contentLayout.Controls.Add(this.scheduleCard, 0, 0);
             this.contentLayout.Controls.Add(this.pnlAssignRoom, 1, 0);
+            this.contentLayout.SetColumnSpan(this.scheduleCard, 2);
+            this.pnlAssignRoom.Visible = false;
             this.contentLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.contentLayout.Location = new System.Drawing.Point(0, 0);
             this.contentLayout.Margin = new System.Windows.Forms.Padding(0);
@@ -99,9 +101,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.scheduleCard.CornerRadius = 9;
             this.scheduleCard.Dock = System.Windows.Forms.DockStyle.Fill;
             this.scheduleCard.Location = new System.Drawing.Point(0, 4);
-            this.scheduleCard.Margin = new System.Windows.Forms.Padding(0, 0, 24, 0);
+            this.scheduleCard.Margin = new System.Windows.Forms.Padding(0);
             this.scheduleCard.Name = "scheduleCard";
-            this.scheduleCard.Padding = new System.Windows.Forms.Padding(1);
+            this.scheduleCard.Padding = new System.Windows.Forms.Padding(12);
             this.scheduleCard.Size = new System.Drawing.Size(1071, 334);
             this.scheduleCard.TabIndex = 0;
             // 

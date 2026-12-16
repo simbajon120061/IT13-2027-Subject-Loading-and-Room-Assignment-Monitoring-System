@@ -138,7 +138,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 conflictCount.ForeColor = Color.FromArgb(128, 78, 9);
                 timetableStatus.Text = "Conflict check unavailable";
                 timetableStatus.ForeColor = Color.Firebrick;
-                conflictEmpty.Text = "Unable to verify conflicts. Run Conflict Check before publishing.";
+                conflictEmpty.Text = "Unable to verify conflicts. Reopen this page to try again.";
             }
             conflictEmpty.Visible = conflicts.Count == 0;
             conflictList.Visible = conflicts.Count > 0;
@@ -393,7 +393,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             catch (Exception ex)
             {
                 if (saved) btnPublish.Enabled = false;
-                MessageBox.Show((saved ? "The class was saved, but the automatic check could not finish. Run Conflict Check to refresh the results." : "Unable to create the schedule.") + "\n\n" + ex.Message, "Create Schedule", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show((saved ? "The class was saved, but the automatic check could not finish. Reopen this page to try again." : "Unable to create the schedule.") + "\n\n" + ex.Message, "Create Schedule", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -410,7 +410,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             SelectSchedule(selected);
             if (conflictCheckFailed)
             {
-                timetableStatus.Text = "Saved · Run Conflict Check to verify all classes";
+                timetableStatus.Text = "Saved · Conflict check unavailable";
                 timetableStatus.ForeColor = Color.Firebrick;
                 return;
             }

@@ -22,6 +22,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             subjectBeingEdited = existingSubject;
             LoadDepartments();
             ConfigureMode();
+            nudLectureHours.ValueChanged += (sender, args) => UpdateUnitsHint();
+            nudLabHours.ValueChanged += (sender, args) => UpdateUnitsHint();
+            UpdateUnitsHint();
             btnSave.Click += Save_Click;
             btnDelete.Click += Delete_Click;
         }
@@ -64,6 +67,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             return Math.Min(maximum, Math.Max(minimum, value));
         }
 
+        private void UpdateUnitsHint()
+        {
+            decimal total = nudLectureHours.Value + nudLabHours.Value;
+            hoursHint.Text = "Total units: " + total.ToString("0.0##") +
+                "  (Lec Hrs + Lab Hrs). Enter whole lecture and lab hours.";
+        }
+
         private void Save_Click(object sender, EventArgs e)
         {
             string code = subjectBeingEdited == null
@@ -79,6 +89,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             if (department == null)
             {
                 MessageBox.Show("Select a department.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            bool hoursChanged = subjectBeingEdited == null || subjectBeingEdited.LectureHours != nudLectureHours.Value || subjectBeingEdited.LabHours != nudLabHours.Value;
+            if (hoursChanged && !Subject.HasWholeHours(nudLectureHours.Value, nudLabHours.Value))
+            {
+                MessageBox.Show("Enter whole lecture and lab hours, such as 1.00 or 2.00. At least one must be greater than zero.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 

@@ -17,7 +17,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private readonly string[] days = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
         private const int LeftGutter = 94;
         private const int HeaderHeight = 38;
-        private const int RowHeight = 22;
+        private const int RowHeight = 42;
         private const int FirstMinute = 7 * 60;
         private const int LastMinute = SchedulingHours.LastMinute;
 
@@ -127,7 +127,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 graphics.DrawPath(pen, path);
                 string room = assigned ? meeting.Schedule.Room : "Unassigned";
                 string firstLine = meeting.Schedule.SubjectCode + " · " + meeting.Schedule.Section;
-                string timeLine = FormatTime(meeting.Schedule.StartTime) + "–" + FormatTime(meeting.Schedule.EndTime) + " · " + room;
+                string timeLine = FormatTime(meeting.Schedule.StartTime) + "–" + FormatTime(meeting.Schedule.EndTime) + "\n" + room;
                 bool compact = meeting.Bounds.Height < 34;
                 string text = compact ? firstLine + " · " + timeLine : firstLine + "\n" + timeLine;
                 using (var textFont = new Font("Segoe UI", compact ? 6.25F : 7F, FontStyle.Bold))

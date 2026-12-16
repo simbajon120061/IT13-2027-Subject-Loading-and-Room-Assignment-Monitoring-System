@@ -16,6 +16,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
     public sealed partial class AcademicTermsAdminControl : UserControl
     {
         private int editingTermId;
+        private readonly bool facultyReadOnly;
         private bool populatingEditor;
         private bool yearEditedManually;
         private int hoveredSwitchRow = -1;
@@ -23,8 +24,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         public event EventHandler CurrentTermChanged;
         public AcademicTermsAdminControl()
         {
+            facultyReadOnly = Session.CurrentUser != null && Session.CurrentUser.GetRole() == UserRole.Faculty;
             InitializeComponent();
             InitializeTermActionsAppearance();
+            if (facultyReadOnly)
+            {
+                createCard.Visible = false;
+                grid.Columns["Action"].Visible = false;
+                listSub.Text = "Switching the active term applies to all users.";
+                listHeader.Height = 76;
+                listHeader.Controls.Add(error);
+                error.SetBounds(0, 52, 600, 20);
+            }
             grid.CellPainting += PaintTermActionCell;
             grid.CellMouseEnter += TermGrid_CellMouseEnter;
             grid.CellMouseLeave += TermGrid_CellMouseLeave;
@@ -49,6 +60,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                             SwitchTerm(Convert.ToInt32(grid.Rows[e.RowIndex].Tag));
                         return;
                     }
+                    if (facultyReadOnly) return;
                     if (grid.Columns[e.ColumnIndex].Name != "Action") return;
                     if (e.RowIndex < grid.Rows.Count)
                     {
@@ -92,6 +104,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void SaveCurrentTerm(string year)
         {
+            if (facultyReadOnly) return;
             if (string.IsNullOrWhiteSpace(year))
             {
                 error.Text = "Enter an academic year.";

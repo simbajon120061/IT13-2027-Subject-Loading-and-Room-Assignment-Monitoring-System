@@ -2,7 +2,6 @@ using System;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using MySqlConnector;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls;
@@ -76,41 +75,31 @@ internal static class DepartmentProgramsRegression
             Check(departments.GetAll().Count == 0, "Test database starts empty");
 
             var cs = new Department { Code = "BSCS", Name = "Computer Science" };
-            departments.SaveWithDefaultProgram(cs);
+            departments.Save(cs);
             Check(cs.DepartmentId > 0, "New department identity returned after saving");
+            Check(programs.GetByDepartment(cs.DepartmentId).Count == 0, "New department starts with no academic programs");
+            programs.Save(new AcademicProgram { DepartmentId = cs.DepartmentId, Code = "CS-DEG", Name = "Computer Science Degree", IsActive = true });
             var program = programs.GetByDepartment(cs.DepartmentId).Single();
-            Check(program.Code == "BSCS" && program.Name == cs.Name && program.IsActive,
-                "Department creates a matching active academic program");
-            departments.SaveWithDefaultProgram(cs);
-            departments.EnsureDefaultProgram(cs.DepartmentId);
+            departments.Save(cs);
             Check(programs.GetByDepartment(cs.DepartmentId).Single().ProgramId == program.ProgramId,
-                "Repeated save and refresh preserve the existing program");
+                "Saving the department preserves its manually added program");
 
             var legacy = new Department { Code = "BSIT", Name = "Information Technology" };
             departments.Save(legacy);
-            departments.EnsureDefaultProgram(legacy.DepartmentId);
-            Check(programs.GetByDepartment(legacy.DepartmentId).Single().Code == "BSIT",
-                "Existing department without programs gets its matching program");
-            Task.WaitAll(Enumerable.Range(0, 4).Select(i => Task.Run(() =>
-                new DepartmentRepository(factory).EnsureDefaultProgram(legacy.DepartmentId))).ToArray());
-            Check(programs.GetByDepartment(legacy.DepartmentId).Count == 1,
-                "Concurrent refreshes do not duplicate academic programs");
-
+            programs.Save(new AcademicProgram { DepartmentId = legacy.DepartmentId, Code = "IT-DEG", Name = "IT Degree", IsActive = true });
             var college = new Department { Code = "CCS", Name = "College of Computer Studies" };
             departments.Save(college);
             programs.Save(new AcademicProgram { DepartmentId = college.DepartmentId, Code = "CUSTOM1", Name = "Existing degree", IsActive = false });
             programs.Save(new AcademicProgram { DepartmentId = college.DepartmentId, Code = "CUSTOM2", Name = "Second degree", IsActive = true });
-            departments.SaveWithDefaultProgram(college);
+            departments.Save(college);
             var collegePrograms = programs.GetByDepartment(college.DepartmentId);
             Check(collegePrograms.Count == 2 && collegePrograms.All(p => p.Code != "CCS") && !collegePrograms.Single(p => p.Code == "CUSTOM1").IsActive,
                 "Existing multiple programs and inactive status are preserved");
 
             var collision = new Department { Code = "CUSTOM1", Name = "Conflicting code department" };
-            bool collisionRejected = false;
-            try { departments.SaveWithDefaultProgram(collision); }
-            catch (InvalidOperationException) { collisionRejected = true; }
-            Check(collisionRejected && collision.DepartmentId == 0 && !departments.GetAll().Any(d => d.Code == "CUSTOM1"),
-                "Conflicting program code rolls back the department insert");
+            departments.Save(collision);
+            Check(collision.DepartmentId > 0 && programs.GetByDepartment(collision.DepartmentId).Count == 0,
+                "Department creation is independent of existing program codes");
             Check(programs.GetByDepartment(college.DepartmentId).Count == 2,
                 "Code collision never moves or changes another department's programs");
 
@@ -126,8 +115,8 @@ internal static class DepartmentProgramsRegression
                 var programGrid = Field<DataGridView>(page, "programGrid");
                 Check(page.Controls.Find("departmentSubjectsGrid", true).Length == 0,
                     "Department subject table is removed from the main page");
-                Check(programGrid.Rows.Count == 1 && Convert.ToString(programGrid.Rows[0].Cells[0].Value) == "BSCS",
-                    "New department is selected and its program appears immediately");
+                Check(programGrid.Rows.Count == 1 && Convert.ToString(programGrid.Rows[0].Cells[0].Value) == "CS-DEG",
+                    "Selected department displays its manually added program");
                 using (var preview = new Bitmap(page.Width, page.Height))
                 {
                     page.DrawToBitmap(preview, page.ClientRectangle);
@@ -185,8 +174,8 @@ internal static class DepartmentProgramsRegression
                 var oldDepartment = new Department { Code = "BSED", Name = "Education" };
                 departments.Save(oldDepartment);
                 Reload(page, oldDepartment.DepartmentId);
-                Check(programs.GetByDepartment(oldDepartment.DepartmentId).Single().Code == "BSED" && programGrid.Rows.Count == 1,
-                    "Selecting an older empty department automatically fills its program table");
+                Check(programs.GetByDepartment(oldDepartment.DepartmentId).Count == 0 && programGrid.Rows.Count == 0,
+                    "Opening an empty department keeps the table and database empty");
             }
             Check(subjects.Search("", "", "", "").Count == 4, "Displaying subjects never duplicates catalog records");
             Console.WriteLine(checks + " department/program checks passed.");

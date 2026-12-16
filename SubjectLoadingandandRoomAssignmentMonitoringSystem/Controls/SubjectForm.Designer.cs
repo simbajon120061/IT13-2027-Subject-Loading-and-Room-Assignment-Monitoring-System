@@ -19,6 +19,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private ComboBox cboDepartment;
         private NumericUpDown nudLectureHours;
         private NumericUpDown nudLabHours;
+        private Label hoursHint;
         private Button btnSave;
         private Button btnCancel;
         private Button btnDelete;
@@ -137,10 +138,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             ConfigureNumeric(nudLabHours, new Point(280, 300), 232, 0, 60, 0, 4);
             nudLectureHours.Name = "nudLectureHours";
             nudLabHours.Name = "nudLabHours";
-            var hoursHint = new Label
+            hoursHint = new Label
             {
-                Name = "hoursHint", Text = "Units are calculated as Lec Hrs + (Lab Hrs / 3).",
-                Location = new Point(24, 342), Size = new Size(488, 24),
+                Name = "hoursHint", Text = "Units are calculated as Lec Hrs + Lab Hrs.",
+                Location = new Point(24, 342), Size = new Size(488, 45),
                 Font = new Font("Segoe UI", 8F), ForeColor = Color.FromArgb(78, 89, 87)
             };
             editorCard.Controls.Add(hoursHint);

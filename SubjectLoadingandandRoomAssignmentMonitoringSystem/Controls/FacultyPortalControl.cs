@@ -275,6 +275,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             int selectedDay = DayColumn(selectedView);
             lblScheduleCalendarTitle.Text = selectedDay == 0 ? "My Class Schedule" : "My Class Schedule - " + selectedView;
             lblScheduleUnits.Text = currentUnits + " Units · " + facultySchedules.Sum(item => GetWeeklyHours(item, unitsBySubject)) + " Weekly Hours";
+            facultyScheduleTimeline.BindSchedules(facultySchedules, null, selectedDay == 0 ? null : selectedView, 0);
             gridSchedule.Rows.Clear();
             for (int column = 1; column < gridSchedule.Columns.Count; column++)
                 gridSchedule.Columns[column].Visible = true;

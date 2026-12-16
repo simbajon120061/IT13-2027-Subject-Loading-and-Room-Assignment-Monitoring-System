@@ -558,19 +558,21 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             viewSelector.Dock = DockStyle.Fill;
             viewSelector.Margin = new Padding(4, 4, 8, 4);
             toolbarLayout.SuspendLayout();
-            toolbarLayout.ColumnCount = 8;
+            toolbarLayout.Controls.Remove(btnCheckConflicts);
+            toolbarLayout.Controls.Remove(btnPublish);
+            btnCheckConflicts.Visible = false;
+            btnPublish.Visible = false;
+            toolbarLayout.ColumnCount = 6;
             toolbarLayout.RowCount = 1;
             toolbarLayout.ColumnStyles.Clear();
             foreach (float weight in new[]
             {
+                25F,
                 20F,
-                17F,
-                11F,
-                8F,
-                6F,
-                7F,
+                14F,
                 15F,
-                16F
+                13F,
+                13F
             }
 
             )
@@ -581,8 +583,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             toolbarLayout.Controls.Add(btnCreateSchedule, 3, 0);
             toolbarLayout.Controls.Add(btnEditSchedule, 4, 0);
             toolbarLayout.Controls.Add(btnDeleteSchedule, 5, 0);
-            toolbarLayout.SetCellPosition(btnCheckConflicts, new TableLayoutPanelCellPosition(6, 0));
-            toolbarLayout.SetCellPosition(btnPublish, new TableLayoutPanelCellPosition(7, 0));
             toolbarLayout.ResumeLayout(true);
         }
 

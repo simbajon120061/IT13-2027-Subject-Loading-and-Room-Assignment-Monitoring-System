@@ -16,7 +16,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private System.Windows.Forms.ComboBox programFilter;
         private System.Windows.Forms.ComboBox yearFilter;
         private System.Windows.Forms.Button btnCreateOffering;
-        private System.Windows.Forms.Button btnCopyPreviousTerm;
         private System.Windows.Forms.DataGridView grid;
         private System.Windows.Forms.DataGridViewTextBoxColumn colOfferingId;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSubject;
@@ -45,7 +44,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.programFilter = new System.Windows.Forms.ComboBox();
             this.yearFilter = new System.Windows.Forms.ComboBox();
             this.btnCreateOffering = new System.Windows.Forms.Button();
-            this.btnCopyPreviousTerm = new System.Windows.Forms.Button();
             this.listCard = new SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls.RoundedPanel();
             this.grid = new System.Windows.Forms.DataGridView();
             this.colOfferingId = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -85,7 +83,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.toolbarCard.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(193)))), ((int)(((byte)(207)))), ((int)(((byte)(204)))));
             this.toolbarCard.Controls.Add(this.programFilter);
             this.toolbarCard.Controls.Add(this.yearFilter);
-            this.toolbarCard.Controls.Add(this.btnCopyPreviousTerm);
             this.toolbarCard.Controls.Add(this.btnCreateOffering);
             this.toolbarCard.CornerRadius = 10;
             this.toolbarCard.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -132,21 +129,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.btnCreateOffering.TabIndex = 2;
             this.btnCreateOffering.Text = "+   Add Subject";
             this.btnCreateOffering.UseVisualStyleBackColor = false;
-            //
-            // btnCopyPreviousTerm
-            //
-            this.btnCopyPreviousTerm.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnCopyPreviousTerm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(242)))), ((int)(((byte)(248)))), ((int)(((byte)(246)))));
-            this.btnCopyPreviousTerm.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(212)))), ((int)(((byte)(205)))));
-            this.btnCopyPreviousTerm.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCopyPreviousTerm.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
-            this.btnCopyPreviousTerm.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(75)))), ((int)(((byte)(69)))));
-            this.btnCopyPreviousTerm.Location = new System.Drawing.Point(808, 15);
-            this.btnCopyPreviousTerm.Name = "btnCopyPreviousTerm";
-            this.btnCopyPreviousTerm.Size = new System.Drawing.Size(190, 36);
-            this.btnCopyPreviousTerm.TabIndex = 2;
-            this.btnCopyPreviousTerm.Text = "Copy from Previous Term";
-            this.btnCopyPreviousTerm.UseVisualStyleBackColor = false;
             //
             // listCard
             //
@@ -291,7 +273,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             yearFilter.Items.Add("All Year Levels");
             yearFilter.Items.AddRange(new object[] { "1st Year", "2nd Year", "3rd Year", "4th Year" });
             yearFilter.SelectedIndex = 0;
-            btnCreateOffering.Text = "+   Create Subject Offering";
+            btnCreateOffering.Text = "Add";
         }
 
         private partial class OfferingEditorDialog
@@ -328,34 +310,41 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 #region Presentation and responsive layout
             private void AddRow(string label, Control input, int top)
             {
-                Controls.Add(new Label { Text = label, Location = new System.Drawing.Point(18, top + 5), AutoSize = true });
-                input.SetBounds(165, top, 249, 28);
+                Controls.Add(new Label { Text = label, Location = new System.Drawing.Point(24, top + 6), AutoSize = true,
+                    Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold), ForeColor = System.Drawing.Color.FromArgb(35, 52, 49) });
+                input.SetBounds(180, top, 340, 30);
                 Controls.Add(input);
             }
 
 #endregion
             private void InitializeOfferingEditorAppearance(SubjectOffering existing)
             {
-                Text = existing == null ? "Create Subject Offering" : "Manage Subject Offering";
+                Text = existing == null ? "Add Subject Offering" : "Manage Subject Offering";
                 StartPosition = FormStartPosition.CenterParent;
                 FormBorderStyle = FormBorderStyle.FixedDialog;
-                ClientSize = new System.Drawing.Size(430, 420);
+                ClientSize = new System.Drawing.Size(546, 505);
                 MaximizeBox = false;
                 MinimizeBox = false;
-                AddRow("Academic term", term, 18);
-                AddRow("Program", program, 66);
-                AddRow("Subject", subject, 114);
-                subjectDetails.Location = new System.Drawing.Point(165, 145);
-                subjectDetails.Size = new System.Drawing.Size(249, 36);
+                BackColor = System.Drawing.Color.White;
+                Font = new System.Drawing.Font("Segoe UI", 9F);
+                Controls.Add(new Label { Text = existing == null ? "Add Subject Offering" : "Manage Subject Offering",
+                    Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold),
+                    ForeColor = System.Drawing.Color.FromArgb(0, 75, 69), Location = new System.Drawing.Point(24, 18), AutoSize = true });
+                AddRow("Academic term", term, 65);
+                AddRow("Program", program, 111);
+                AddRow("Subject", subject, 157);
+                subjectDetails.Location = new System.Drawing.Point(180, 188);
+                subjectDetails.Size = new System.Drawing.Size(340, 32);
                 Controls.Add(subjectDetails);
-                AddRow("Term subject code", termSubjectCode, 190);
-                AddRow("Year level", year, 234);
-                AddRow("Sections", sections, 282);
+                AddRow("Term subject code", termSubjectCode, 230);
+                AddRow("Year level", year, 276);
+                AddRow("Sections", sections, 322);
+                Controls.Add(new Label { Text = "No section? Create one on the Section page for this program and year.", Location = new System.Drawing.Point(180, 354), Size = new System.Drawing.Size(340, 33), ForeColor = System.Drawing.Color.FromArgb(78, 89, 87) });
             }
 
             private void InitializeOfferingStatusAppearance()
             {
-                active.Location = new System.Drawing.Point(165, 326);
+                active.Location = new System.Drawing.Point(180, 388);
                 active.AutoSize = true;
                 Controls.Add(active);
             }
@@ -364,16 +353,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             {
                 saveButton = new Button
                 {
-                    Text = "Save",
-                    Location = new System.Drawing.Point(248, 372),
-                    Size = new System.Drawing.Size(78, 32)
+                    Text = existing == null ? "Add" : "Save",
+                    Location = new System.Drawing.Point(304, 446),
+                    Size = new System.Drawing.Size(100, 36),
+                    BackColor = System.Drawing.Color.FromArgb(0, 75, 69), ForeColor = System.Drawing.Color.White,
+                    FlatStyle = FlatStyle.Flat, Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold)
                 };
+                saveButton.FlatAppearance.BorderSize = 0;
                 saveButton.Click += Save;
                 var cancel = new Button
                 {
                     Text = "Cancel",
-                    Location = new System.Drawing.Point(336, 372),
-                    Size = new System.Drawing.Size(78, 32),
+                    Location = new System.Drawing.Point(416, 446),
+                    Size = new System.Drawing.Size(104, 36),
                     DialogResult = DialogResult.Cancel
                 };
                 Controls.Add(saveButton);
@@ -382,10 +374,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     saveAndAddButton = new Button
                     {
-                        Text = "Save and Add Another",
-                        Location = new System.Drawing.Point(125, 372),
-                        Size = new System.Drawing.Size(116, 32),
-                        Font = new System.Drawing.Font("Segoe UI", 7.5F, System.Drawing.FontStyle.Bold),
+                        Text = "Add Another",
+                        Location = new System.Drawing.Point(180, 446),
+                        Size = new System.Drawing.Size(112, 36),
+                        Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold),
                         BackColor = System.Drawing.Color.FromArgb(242, 248, 246),
                         ForeColor = System.Drawing.Color.FromArgb(0, 75, 69),
                         FlatStyle = FlatStyle.Flat
@@ -399,7 +391,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     var delete = new Button
                     {
                         Text = "Delete",
-                        Location = new System.Drawing.Point(18, 372),
+                        Location = new System.Drawing.Point(24, 446),
                         Size = new System.Drawing.Size(78, 32)
                     };
                     delete.Click += DeleteOffering_Click;
