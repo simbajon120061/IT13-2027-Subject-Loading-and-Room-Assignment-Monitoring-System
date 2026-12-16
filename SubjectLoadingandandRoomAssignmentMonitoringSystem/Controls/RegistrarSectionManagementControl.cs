@@ -13,7 +13,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
     public partial class RegistrarSectionManagementControl : UserControl
     {
         private const string SearchHint = "Search section code...";
-        private const string SectionHint = "e.g., BSCS-1C";
         private readonly List<AcademicSection> savedSections = new List<AcademicSection>();
         private readonly List<Schedule> schedules = new List<Schedule>();
         private readonly Dictionary<int, Subject> subjectsById = new Dictionary<int, Subject>();
@@ -29,8 +28,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             search.Leave += Search_Leave;
             search.TextChanged += (sender, args) => ApplyFilters();
             filter.SelectedIndexChanged += (sender, args) => ApplyFilters();
-            sectionCodeInput.Enter += SectionCodeInput_Enter;
-            sectionCodeInput.Leave += SectionCodeInput_Leave;
+            programInput.SelectedIndexChanged += (sender, args) => RefreshGeneratedSectionCode();
+            yearInput.SelectedIndexChanged += (sender, args) => RefreshGeneratedSectionCode();
             actionButton.Click += (sender, args) => CreateSection();
             InitializeSectionLayoutEvents();
             InitializeSectionInputsAppearance();
@@ -61,6 +60,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 PopulateProgramFilter();
                 loading = false;
                 ApplyFilters();
+                RefreshGeneratedSectionCode();
             }
             catch (Exception ex)
             {
@@ -246,44 +246,37 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             search.ForeColor = Color.FromArgb(108, 119, 117);
         }
 
-        private void SectionCodeInput_Enter(object sender, EventArgs e)
+        private void RefreshGeneratedSectionCode()
         {
-            if (sectionCodeInput.Text != SectionHint)
+            string programCode = ProgramCodeFromName(Convert.ToString(programInput.SelectedItem));
+            string yearLevel = Convert.ToString(yearInput.SelectedItem);
+            if (sectionRepository == null || string.IsNullOrWhiteSpace(programCode) || string.IsNullOrWhiteSpace(yearLevel))
+            {
+                sectionCodeInput.Clear();
                 return;
-            sectionCodeInput.Text = "";
-            sectionCodeInput.ForeColor = Color.FromArgb(31, 40, 39);
-        }
+            }
 
-        private void SectionCodeInput_Leave(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrWhiteSpace(sectionCodeInput.Text))
-                return;
-            sectionCodeInput.Text = SectionHint;
-            sectionCodeInput.ForeColor = Color.FromArgb(108, 119, 117);
+            try
+            {
+                int yearNumber = yearLevel[0] - '0';
+                sectionCodeInput.Text = sectionRepository.GetNextSectionCode(programCode, yearNumber);
+            }
+            catch (Exception ex)
+            {
+                sectionCodeInput.Clear();
+                MessageBox.Show(this, "The next section code could not be generated.\n\n" + ex.Message, "Section Management", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void CreateSection()
         {
-            string code = string.Equals(sectionCodeInput.Text, SectionHint, StringComparison.Ordinal) ? "" : (sectionCodeInput.Text ?? "").Trim().ToUpperInvariant();
             string programName = Convert.ToString(programInput.SelectedItem);
             string yearLevel = Convert.ToString(yearInput.SelectedItem);
             string programCode = ProgramCodeFromName(programName);
             string yearNumber = yearLevel == null ? "" : yearLevel.Substring(0, 1);
-            if (string.IsNullOrWhiteSpace(code))
+            if (string.IsNullOrWhiteSpace(programCode) || string.IsNullOrWhiteSpace(yearNumber))
             {
-                ShowValidation("Enter a section code.", sectionCodeInput);
-                return;
-            }
-
-            if (!code.StartsWith(programCode + "-", StringComparison.OrdinalIgnoreCase) || code.Length <= programCode.Length + 1 || code[programCode.Length + 1].ToString() != yearNumber)
-            {
-                ShowValidation("Use a section code that matches the selected program and year, such as " + programCode + "-" + yearNumber + "A.", sectionCodeInput);
-                return;
-            }
-
-            if (allRows.Any(item => item.SectionCode.Equals(code, StringComparison.OrdinalIgnoreCase)))
-            {
-                ShowValidation("That section code already exists.", sectionCodeInput);
+                ShowValidation("Select an academic program and year level.", null);
                 return;
             }
 
@@ -291,11 +284,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             {
                 if (sectionRepository == null)
                     sectionRepository = new AcademicSectionRepository(DbConnectionFactory.Default);
-                sectionRepository.Add(new AcademicSection { SectionCode = code, ProgramCode = programCode, ProgramName = programName, YearLevel = yearLevel, MaxCapacity = (int)capacityInput.Value, IsActive = true });
+                AcademicSection created = sectionRepository.AddNext(new AcademicSection { ProgramCode = programCode, ProgramName = programName, YearLevel = yearLevel, MaxCapacity = (int)capacityInput.Value, IsActive = true }, int.Parse(yearNumber));
                 LoadData();
-                sectionCodeInput.Text = SectionHint;
-                sectionCodeInput.ForeColor = Color.FromArgb(108, 119, 117);
-                MessageBox.Show(this, "Section " + code + " was created.", "Section Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Section " + created.SectionCode + " was created.", "Section Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {

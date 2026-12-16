@@ -76,9 +76,52 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                         }
                     }
                 }
+                UpgradeSubjectOfferingCodes();
                 UpgradeTermScheduling();
                 UpgradeSchedulingHours();
                 initializedConnections.Add(connectionString);
+            }
+        }
+
+        private void UpgradeSubjectOfferingCodes()
+        {
+            using (var connection = CreateConnection())
+            {
+                connection.Open();
+                bool columnNeedsNormalization = false;
+                using (var command = new MySqlCommand(@"SELECT COUNT(*) FROM information_schema.COLUMNS
+                    WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='SubjectOfferings' AND COLUMN_NAME='TermSubjectCode'", connection))
+                {
+                    if (Convert.ToInt32(command.ExecuteScalar()) == 0)
+                    {
+                        using (var alter = new MySqlCommand("ALTER TABLE SubjectOfferings ADD COLUMN TermSubjectCode VARCHAR(30) NULL AFTER SubjectId", connection))
+                            alter.ExecuteNonQuery();
+                        columnNeedsNormalization = true;
+                    }
+                }
+
+                if (!columnNeedsNormalization)
+                {
+                    using (var metadata = new MySqlCommand(@"SELECT IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS
+                        WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='SubjectOfferings' AND COLUMN_NAME='TermSubjectCode'", connection))
+                    using (var reader = metadata.ExecuteReader())
+                    {
+                        if (reader.Read())
+                            columnNeedsNormalization = string.Equals(reader.GetString(0), "YES", StringComparison.OrdinalIgnoreCase) || reader.IsDBNull(1);
+                    }
+                }
+
+                using (var backfill = new MySqlCommand(@"UPDATE SubjectOfferings o
+                    INNER JOIN Subjects s ON s.SubjectId=o.SubjectId
+                    SET o.TermSubjectCode=s.Code
+                    WHERE o.TermSubjectCode IS NULL OR TRIM(o.TermSubjectCode)=''", connection))
+                    backfill.ExecuteNonQuery();
+
+                if (columnNeedsNormalization)
+                {
+                    using (var normalize = new MySqlCommand("ALTER TABLE SubjectOfferings MODIFY COLUMN TermSubjectCode VARCHAR(30) NOT NULL DEFAULT ''", connection))
+                        normalize.ExecuteNonQuery();
+                }
             }
         }
 

@@ -1,6 +1,7 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Data;
 using MySqlConnector;
 
@@ -64,6 +65,55 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 cmd.ExecuteNonQuery();
                 return checked((int)cmd.LastInsertedId);
             }
+        }
+
+        public string GetNextGeneratedSubjectCode()
+        {
+            const string sql = "SELECT Code FROM Subjects WHERE UPPER(Code) LIKE @prefix";
+            var codes = new List<string>();
+            using (var con = factory.CreateConnection())
+            using (var cmd = new MySqlCommand(sql, con))
+            {
+                cmd.Parameters.AddWithValue("@prefix", "SUB-%");
+                con.Open();
+                using (var reader = cmd.ExecuteReader())
+                    while (reader.Read())
+                        codes.Add(Convert.ToString(reader[0]));
+            }
+
+            int highest = codes.Select(ParseGeneratedSubjectNumber).DefaultIfEmpty(0).Max();
+            return "SUB-" + checked(highest + 1).ToString("000");
+        }
+
+        public int AddWithGeneratedCode(Subject subject)
+        {
+            if (subject == null) throw new ArgumentNullException("subject");
+
+            // Subjects.Code is UNIQUE. Regenerate if another user inserted the
+            // previewed SUB code between display and save.
+            for (int attempt = 0; attempt < 100; attempt++)
+            {
+                subject.Code = GetNextGeneratedSubjectCode();
+                try
+                {
+                    return Add(subject);
+                }
+                catch (MySqlException ex)
+                {
+                    if (ex.Number != 1062)
+                        throw;
+                }
+            }
+
+            throw new InvalidOperationException("A unique subject code could not be generated. Please try again.");
+        }
+
+        private static int ParseGeneratedSubjectNumber(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code) || !code.StartsWith("SUB-", StringComparison.OrdinalIgnoreCase))
+                return 0;
+            int number;
+            return int.TryParse(code.Substring(4), out number) && number > 0 ? number : 0;
         }
 
         public void Update(Subject subject)

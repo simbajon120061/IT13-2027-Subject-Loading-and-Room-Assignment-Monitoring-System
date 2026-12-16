@@ -145,6 +145,7 @@ CREATE TABLE IF NOT EXISTS Schedules (
 CREATE TABLE IF NOT EXISTS SubjectOfferings (
 		SubjectOfferingId INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
 		SubjectId INT NOT NULL,
+		TermSubjectCode VARCHAR(30) NOT NULL,
 		AcademicTermId INT NOT NULL,
 		ProgramId INT NOT NULL,
 		YearLevel VARCHAR(30) NOT NULL,

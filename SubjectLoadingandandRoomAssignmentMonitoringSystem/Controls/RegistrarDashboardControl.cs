@@ -1,5 +1,6 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -10,9 +11,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 {
     public partial class RegistrarDashboardControl : UserControl
     {
+        private List<RequestPreview> pendingRequestRows = new List<RequestPreview>();
+
         public RegistrarDashboardControl()
         {
             InitializeComponent();
+            Button[] declines = { request1Reject, request2Decline, request3Decline };
+            Button[] approvals = { request1Approve, request2Approve, request3Approve };
+            for (int i = 0; i < declines.Length; i++)
+            {
+                int rowIndex = i;
+                declines[i].Click += (sender, args) => ReviewRequest(rowIndex, false);
+                approvals[i].Click += (sender, args) => ReviewRequest(rowIndex, true);
+            }
             Load += (sender, args) => LoadLiveDashboard();
         }
 
@@ -83,17 +94,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             var rows = new List<RequestPreview>();
             rows.AddRange(changes.Where(item => string.Equals(item.Status, "Pending", StringComparison.OrdinalIgnoreCase)).Select(item => new RequestPreview
             {
-                Title = item.FacultyName + "\nSchedule Change", Details = item.SubjectCode + " · " + item.Section + " · " + item.ChangeType
+                Title = item.FacultyName + "\nSchedule Change", Details = item.SubjectCode + " · " + item.Section + " · " + item.ChangeType,
+                RequestId = item.RequestId, FacultyId = item.FacultyId, IsOverload = false
             }));
             rows.AddRange(overloads.Where(item => string.Equals(item.Status, "Pending", StringComparison.OrdinalIgnoreCase)).Select(item => new RequestPreview
             {
-                Title = item.FacultyName + "\nOverload (" + item.RequestedUnits + " units)", Details = item.SubjectCode + " · Current load: " + item.CurrentUnits + " / " + item.MaximumUnits
+                Title = item.FacultyName + "\nOverload (" + item.RequestedUnits + " units)", Details = item.SubjectCode + " · Current load: " + item.CurrentUnits + " / " + item.MaximumUnits,
+                RequestId = item.RequestId, FacultyId = item.FacultyId, IsOverload = true
             }));
-            rows = rows.Take(3).ToList();
-            requestsBadge.Text = rows.Count.ToString();
-            SetRequestRow(0, rows.Count > 0 ? rows[0] : null);
-            SetRequestRow(1, rows.Count > 1 ? rows[1] : null);
-            SetRequestRow(2, rows.Count > 2 ? rows[2] : null);
+            requestsBadge.Text = rows.Count + " Pending";
+            pendingRequestRows = rows.Take(3).ToList();
+            SetRequestRow(0, pendingRequestRows.Count > 0 ? pendingRequestRows[0] : null);
+            SetRequestRow(1, pendingRequestRows.Count > 1 ? pendingRequestRows[1] : null);
+            SetRequestRow(2, pendingRequestRows.Count > 2 ? pendingRequestRows[2] : null);
         }
 
         private void SetRequestRow(int index, RequestPreview request)
@@ -105,6 +118,50 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             titles[index].Text = request == null ? "No pending request" : request.Title;
             details[index].Text = request == null ? "Requests submitted by faculty will appear here." : request.Details;
             declines[index].Visible = approvals[index].Visible = request != null;
+            if (request != null)
+                declines[index].Text = request.IsOverload ? "Decline" : "Reject";
+        }
+
+        private void ReviewRequest(int rowIndex, bool approve)
+        {
+            if (rowIndex < 0 || rowIndex >= pendingRequestRows.Count)
+                return;
+            RequestPreview selected = pendingRequestRows[rowIndex];
+            string titleText = selected.Title ?? "request";
+            string status = approve ? "Approved" : "Rejected";
+            string action = approve ? "approve" : selected.IsOverload ? "decline" : "reject";
+            if (MessageBox.Show("Are you sure you want to " + action + " this request?\n\n" + titleText.Replace("\n", " "),
+                    "Review Request", MessageBoxButtons.YesNo, approve ? MessageBoxIcon.Question : MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                DbConnectionFactory factory = DbConnectionFactory.Default;
+                if (selected.IsOverload)
+                {
+                    new FacultyOverloadRequestRepository(factory).SetStatus(selected.RequestId, status);
+                    FacultyLoadRepository loadRepository = new FacultyLoadRepository(factory);
+                    if (approve)
+                        loadRepository.SetOverloadApproval(selected.FacultyId, true);
+                    else
+                        loadRepository.SetOverloadStatus(selected.FacultyId, "Rejected");
+
+                    User actor = Session.CurrentUser;
+                    new AuditLogRepository(factory).Write(actor == null ? (int?)null : actor.UserId,
+                        actor == null ? "System" : actor.FullName + " (" + actor.RoleName + ")",
+                        "Overload Management", status + " overload authorization for " + titleText.Split('\n')[0] + ".", "Success");
+                }
+                else
+                {
+                    new ScheduleChangeRequestRepository(factory).SetStatus(selected.RequestId, status);
+                }
+
+                LoadLiveDashboard();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "The request could not be updated.\n\n" + ex.Message, "Review Request", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void BindRooms(List<RoomRecord> rooms, List<Schedule> schedules)
@@ -118,6 +175,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             roomSubtitle.Text = rooms.Count + " active room" + (rooms.Count == 1 ? "" : "s") + " in inventory";
         }
 
-        private sealed class RequestPreview { public string Title; public string Details; }
+        private sealed class RequestPreview
+        {
+            public string Title;
+            public string Details;
+            public int RequestId;
+            public int FacultyId;
+            public bool IsOverload;
+        }
     }
 }

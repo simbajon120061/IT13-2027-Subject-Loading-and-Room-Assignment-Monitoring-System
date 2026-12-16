@@ -345,9 +345,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.sectionCodeInput.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(117)))), ((int)(((byte)(128)))), ((int)(((byte)(126)))));
             this.sectionCodeInput.Location = new System.Drawing.Point(20, 125);
             this.sectionCodeInput.Name = "sectionCodeInput";
+            this.sectionCodeInput.ReadOnly = true;
             this.sectionCodeInput.Size = new System.Drawing.Size(548, 27);
             this.sectionCodeInput.TabIndex = 4;
-            this.sectionCodeInput.Text = "e.g., BSCS-1C";
             // 
             // programLabel
             // 
@@ -607,9 +607,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void InitializeSectionInputsAppearance()
         {
             search.Text = SearchHint;
-            sectionCodeInput.Text = SectionHint;
             search.ForeColor = Color.FromArgb(108, 119, 117);
-            sectionCodeInput.ForeColor = Color.FromArgb(108, 119, 117);
             if (filter.Items.Count > 0)
                 filter.SelectedIndex = 0;
             if (programInput.Items.Count > 0)

@@ -57,14 +57,23 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         private List<Schedule> SearchTerm(string keyword, int? facultyId, string selection, string room, string status, int? termId)
         {
             const string sql = @"
-                SELECT s.ScheduleId, s.SubjectId, sub.Code AS SubjectCode, sub.Title AS SubjectTitle,
+                SELECT s.ScheduleId, s.SubjectId,
+                       COALESCE((SELECT so.TermSubjectCode FROM SubjectOfferings so
+                           WHERE so.SubjectId=s.SubjectId AND so.AcademicTermId=s.AcademicTermId
+                             AND FIND_IN_SET(s.Section, REPLACE(so.Sections, ', ', ',')) > 0
+                           ORDER BY so.SubjectOfferingId LIMIT 1), sub.Code) AS SubjectCode,
+                       sub.Title AS SubjectTitle,
                        s.FacultyId, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.middle_name, ''), u.last_name)) AS FacultyName, s.Section, s.Days,
                        s.StartTime, s.EndTime, s.Room, IFNULL(r.Building, '') AS Building, s.ExpectedEnrollment, s.Status, s.AcademicTermId
                 FROM Schedules s
                 INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId
                 LEFT JOIN Users u ON u.UserId = s.FacultyId
                 LEFT JOIN Rooms r ON r.Name = s.Room
-                WHERE (@keyword = '' OR sub.Code LIKE @likeKeyword OR sub.Title LIKE @likeKeyword
+                WHERE (@keyword = '' OR COALESCE((SELECT so.TermSubjectCode FROM SubjectOfferings so
+                           WHERE so.SubjectId=s.SubjectId AND so.AcademicTermId=s.AcademicTermId
+                             AND FIND_IN_SET(s.Section, REPLACE(so.Sections, ', ', ',')) > 0
+                           ORDER BY so.SubjectOfferingId LIMIT 1), sub.Code) LIKE @likeKeyword
+                       OR sub.Code LIKE @likeKeyword OR sub.Title LIKE @likeKeyword
                        OR s.Section LIKE @likeKeyword OR u.first_name LIKE @likeKeyword OR u.middle_name LIKE @likeKeyword OR u.last_name LIKE @likeKeyword)
                   AND (@facultyId = 0 OR s.FacultyId = @facultyId)
                   AND (@selection = '' OR s.Section = @selection)
@@ -72,7 +81,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                   AND (@status = '' OR s.Status = @status)
                   AND (s.AcademicTermId = COALESCE(@termId,(SELECT AcademicTermId FROM AcademicTerms WHERE IsCurrent=1 LIMIT 1))
                        OR (s.AcademicTermId IS NULL AND @termId IS NULL))
-                ORDER BY sub.Code, s.Section, s.StartTime";
+                ORDER BY SubjectCode, s.Section, s.StartTime";
 
             var list = new List<Schedule>();
             using (var con = factory.CreateConnection())
@@ -278,7 +287,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         private string FindRoomTimeOverlap(int scheduleId, string days, TimeSpan startTime, TimeSpan endTime, string room)
         {
             const string sql = @"
-                SELECT sub.Code, s.Section, s.Days, s.StartTime, s.EndTime
+                SELECT COALESCE((SELECT so.TermSubjectCode FROM SubjectOfferings so
+                           WHERE so.SubjectId=s.SubjectId AND so.AcademicTermId=s.AcademicTermId
+                             AND FIND_IN_SET(s.Section, REPLACE(so.Sections, ', ', ',')) > 0
+                           ORDER BY so.SubjectOfferingId LIMIT 1), sub.Code), s.Section, s.Days, s.StartTime, s.EndTime
                 FROM Schedules s
                 INNER JOIN Subjects sub ON sub.SubjectId = s.SubjectId
                 WHERE s.ScheduleId <> @id AND s.Room = @room
@@ -693,7 +705,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
         {
             string select = @"SELECT r.RequestId, r.ScheduleId, r.FacultyId,
                 TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.middle_name, ''), u.last_name)) AS FacultyName,
-                sub.Code AS SubjectCode, s.Section, r.ChangeType, s.Days AS CurrentDays,
+                COALESCE((SELECT so.TermSubjectCode FROM SubjectOfferings so
+                    WHERE so.SubjectId=s.SubjectId AND so.AcademicTermId=s.AcademicTermId
+                      AND FIND_IN_SET(s.Section, REPLACE(so.Sections, ', ', ',')) > 0
+                    ORDER BY so.SubjectOfferingId LIMIT 1), sub.Code) AS SubjectCode,
+                s.Section, r.ChangeType, s.Days AS CurrentDays,
                 s.StartTime AS CurrentStart, s.EndTime AS CurrentEnd, s.Room AS CurrentRoom,
                 r.ProposedDays, r.ProposedStartTime, r.ProposedEndTime, r.ProposedRoom, r.Reason,
                 r.Status, r.SubmittedAt

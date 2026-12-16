@@ -252,7 +252,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             Subject subject = subjects.FirstOrDefault(item => item.SubjectId == schedule.SubjectId);
             int units = unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0;
             string subjectTitle = subject == null ? schedule.SubjectTitle : subject.Title;
-            string code = subject == null ? schedule.SubjectCode : subject.Code;
+            string code = string.IsNullOrWhiteSpace(schedule.SubjectCode) ? (subject == null ? "" : subject.Code) : schedule.SubjectCode;
             string unitsHours = units + " u / " + (subject == null ? units : GetWeeklyHours(schedule, unitsBySubject)) + " hrs";
             string status = string.IsNullOrWhiteSpace(schedule.Status) ? "Confirmed" : schedule.Status;
             if (includeStatus)
@@ -289,7 +289,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     Subject subject = subjects.FirstOrDefault(candidate => candidate.SubjectId == item.SubjectId);
                     RoomRecord room = rooms.FirstOrDefault(candidate => string.Equals(candidate.Name, item.Room, StringComparison.OrdinalIgnoreCase));
-                    string subjectCode = subject == null ? item.SubjectCode : subject.Code;
+                    string subjectCode = string.IsNullOrWhiteSpace(item.SubjectCode) ? (subject == null ? "" : subject.Code) : item.SubjectCode;
                     string roomType = room == null ? "" : room.RoomType ?? "";
                     if (roomType.IndexOf("computer", StringComparison.OrdinalIgnoreCase) >= 0)
                         roomType = "Comp Lab";
@@ -332,7 +332,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     string selectedView = Convert.ToString(roomAssignmentViewFilter.SelectedItem);
                     string displayDays = DayColumn(selectedView) > 0 ? selectedView : first.Days;
                     Subject subject = subjects.FirstOrDefault(candidate => candidate.SubjectId == first.SubjectId);
-                    string code = subject == null ? first.SubjectCode : subject.Code;
+                    string code = string.IsNullOrWhiteSpace(first.SubjectCode) ? (subject == null ? "" : subject.Code) : first.SubjectCode;
                     string title = subject == null ? first.SubjectTitle : subject.Title;
                     string sections = string.Join(" & ", slot.Select(schedule => schedule.Section).Where(section => !string.IsNullOrWhiteSpace(section)).Distinct(StringComparer.OrdinalIgnoreCase));
                     string className = code + " — " + title + (sections.Length == 0 ? "" : " (" + sections + ")");

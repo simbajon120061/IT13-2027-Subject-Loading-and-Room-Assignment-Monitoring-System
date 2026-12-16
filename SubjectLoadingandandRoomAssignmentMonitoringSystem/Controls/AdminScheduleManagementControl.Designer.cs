@@ -498,7 +498,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             private readonly ComboBox subject = new ComboBox();
             private readonly ComboBox faculty = new ComboBox();
-            private readonly TextBox section = new TextBox();
+            private readonly ComboBox section = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
             private readonly DayPickerControl days = new DayPickerControl();
             private readonly NumericUpDown enrollment = new NumericUpDown();
             private readonly ComboBox room = new ComboBox();
@@ -524,7 +524,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 ClientSize = new Size(420, 400);
             }
 
-            private void InitializeClassDialogFields()
+            private void InitializeClassDialogFields(bool allowAddAnotherSubject)
             {
                 AddRow("Subject", subject, 12);
                 AddRow("Faculty", faculty, 48);
@@ -543,19 +543,36 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     Text = "Add Class",
                     DialogResult = DialogResult.None,
-                    Location = new Point(214, 340),
-                    Size = new Size(ninety(), 36),
-                    BackColor = Color.RoyalBlue,
+                    Location = new Point(allowAddAnotherSubject ? 238 : 214, 340),
+                    Size = new Size(allowAddAnotherSubject ? 82 : ninety(), 36),
+                    BackColor = Color.FromArgb(0, 75, 69),
                     ForeColor = Color.White
                 };
                 save.Click += Save_Click;
                 Controls.Add(save);
+                if (allowAddAnotherSubject)
+                {
+                    var addAnother = new Button
+                    {
+                        Text = "Add Another Subject",
+                        DialogResult = DialogResult.None,
+                        Location = new Point(102, 340),
+                        Size = new Size(128, 36),
+                        BackColor = Color.FromArgb(242, 248, 246),
+                        ForeColor = Color.FromArgb(0, 75, 69),
+                        FlatStyle = FlatStyle.Flat,
+                        Font = new Font("Segoe UI", 8F, FontStyle.Bold)
+                    };
+                    addAnother.FlatAppearance.BorderColor = Color.FromArgb(190, 212, 205);
+                    addAnother.Click += SaveAndAddAnotherSubject_Click;
+                    Controls.Add(addAnother);
+                }
                 var cancel = new Button
                 {
                     Text = "Cancel",
                     DialogResult = DialogResult.Cancel,
-                    Location = new Point(315, 340),
-                    Size = new Size(90, 36)
+                    Location = new Point(allowAddAnotherSubject ? 328 : 315, 340),
+                    Size = new Size(allowAddAnotherSubject ? 78 : 90, 36)
                 };
                 Controls.Add(cancel);
                 AcceptButton = save;

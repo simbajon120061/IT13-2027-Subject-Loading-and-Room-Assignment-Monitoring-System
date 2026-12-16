@@ -87,8 +87,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             }
             if (!prepared && sourceId != termId)
             {
-                Execute(@"INSERT INTO SubjectOfferings (SubjectId,AcademicTermId,ProgramId,YearLevel,Sections,Status)
-                    SELECT o.SubjectId,@target,o.ProgramId,o.YearLevel,o.Sections,'Active' FROM SubjectOfferings o
+                Execute(@"INSERT INTO SubjectOfferings (SubjectId,TermSubjectCode,AcademicTermId,ProgramId,YearLevel,Sections,Status)
+                    SELECT o.SubjectId,s.Code,@target,o.ProgramId,o.YearLevel,o.Sections,'Active' FROM SubjectOfferings o
+                    INNER JOIN Subjects s ON s.SubjectId=o.SubjectId
                     WHERE o.AcademicTermId=@source AND o.Status NOT IN ('Cancelled','Inactive')
                     AND NOT EXISTS (SELECT 1 FROM SubjectOfferings n WHERE n.AcademicTermId=@target
                         AND n.SubjectId=o.SubjectId AND n.ProgramId=o.ProgramId AND n.YearLevel=o.YearLevel AND n.Sections=o.Sections)", connection, transaction, sourceId, termId);

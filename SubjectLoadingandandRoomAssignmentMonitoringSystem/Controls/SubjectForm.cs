@@ -41,11 +41,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblHeader.Text = Text;
             lblSubtitle.Text = editing ? subjectBeingEdited.DisplayId : "Add a subject to the master curriculum catalog.";
             btnDelete.Visible = editing;
+            txtCode.ReadOnly = !editing;
 
             nudLectureHours.Value = 0;
             nudLabHours.Value = 0;
             if (!editing)
             {
+                txtCode.Text = repository.GetNextGeneratedSubjectCode();
                 return;
             }
 
@@ -64,7 +66,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private void Save_Click(object sender, EventArgs e)
         {
-            string code = (txtCode.Text ?? "").Trim().ToUpperInvariant();
+            string code = subjectBeingEdited == null
+                ? repository.GetNextGeneratedSubjectCode()
+                : (txtCode.Text ?? "").Trim().ToUpperInvariant();
             string title = (txtTitle.Text ?? "").Trim();
             Department department = cboDepartment.SelectedItem as Department;
             if (code.Length == 0 || title.Length == 0)
@@ -80,8 +84,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             try
             {
-                bool codeInUse = repository.Search(code, "", "", "").Any(existingSubject =>
-                    existingSubject.SubjectId != (subjectBeingEdited == null ? 0 : subjectBeingEdited.SubjectId) &&
+                bool codeInUse = subjectBeingEdited != null && repository.Search(code, "", "", "").Any(existingSubject =>
+                    existingSubject.SubjectId != subjectBeingEdited.SubjectId &&
                     string.Equals((existingSubject.Code ?? "").Trim(), code, StringComparison.OrdinalIgnoreCase));
                 if (codeInUse)
                 {
@@ -110,7 +114,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 subject.RequiresLab = subject.LabHours > 0;
 
                 if (subjectBeingEdited == null)
-                    subject.SubjectId = repository.Add(subject);
+                    subject.SubjectId = repository.AddWithGeneratedCode(subject);
                 else
                     repository.Update(subject);
 

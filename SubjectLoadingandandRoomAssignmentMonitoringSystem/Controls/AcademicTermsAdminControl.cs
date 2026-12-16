@@ -5,6 +5,7 @@ using System;
 using System.ComponentModel;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -17,12 +18,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private int editingTermId;
         private bool populatingEditor;
         private bool yearEditedManually;
+        private int hoveredSwitchRow = -1;
         private List<AcademicTerm> termData = new List<AcademicTerm>();
         public event EventHandler CurrentTermChanged;
         public AcademicTermsAdminControl()
         {
             InitializeComponent();
             InitializeTermActionsAppearance();
+            grid.CellPainting += PaintTermActionCell;
+            grid.CellMouseEnter += TermGrid_CellMouseEnter;
+            grid.CellMouseLeave += TermGrid_CellMouseLeave;
             save.Click += (s, e) => SaveCurrentTerm(academicYear.Text.Trim());
             academicYear.TextChanged += (s, e) => { if (!populatingEditor) yearEditedManually = true; };
             startDate.ValueChanged += (s, e) =>
@@ -40,7 +45,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     if (grid.Columns[e.ColumnIndex].Name == "SwitchTerm")
                     {
-                        SwitchTerm(Convert.ToInt32(grid.Rows[e.RowIndex].Tag));
+                        if (string.Equals(Convert.ToString(grid.Rows[e.RowIndex].Cells[e.ColumnIndex].Value), "Switch", StringComparison.Ordinal))
+                            SwitchTerm(Convert.ToInt32(grid.Rows[e.RowIndex].Tag));
                         return;
                     }
                     if (grid.Columns[e.ColumnIndex].Name != "Action") return;
@@ -175,6 +181,96 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 error.ForeColor = Color.Firebrick;
                 error.Text = "Unable to switch term: " + ex.Message;
             }
+        }
+
+        private void TermGrid_CellMouseEnter(object sender, DataGridViewCellEventArgs e)
+        {
+            bool isSwitch = e.RowIndex >= 0 && e.ColumnIndex >= 0 &&
+                grid.Columns[e.ColumnIndex].Name == "SwitchTerm" &&
+                string.Equals(Convert.ToString(grid.Rows[e.RowIndex].Cells[e.ColumnIndex].Value), "Switch", StringComparison.Ordinal);
+            grid.Cursor = isSwitch ? Cursors.Hand : Cursors.Default;
+            hoveredSwitchRow = isSwitch ? e.RowIndex : -1;
+            if (isSwitch)
+                grid.InvalidateCell(e.ColumnIndex, e.RowIndex);
+        }
+
+        private void TermGrid_CellMouseLeave(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.ColumnIndex >= 0 && grid.Columns[e.ColumnIndex].Name == "SwitchTerm")
+            {
+                if (hoveredSwitchRow == e.RowIndex)
+                    hoveredSwitchRow = -1;
+                grid.Cursor = Cursors.Default;
+                if (e.RowIndex >= 0)
+                    grid.InvalidateCell(e.ColumnIndex, e.RowIndex);
+            }
+        }
+
+        private void PaintTermActionCell(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
+                return;
+
+            string column = grid.Columns[e.ColumnIndex].Name;
+            if (column != "Action" && column != "SwitchTerm")
+                return;
+
+            string text = Convert.ToString(e.FormattedValue);
+            bool isCurrent = column == "SwitchTerm" && string.Equals(text, "Current", StringComparison.Ordinal);
+            bool isHoveredSwitch = column == "SwitchTerm" && e.RowIndex == hoveredSwitchRow && !isCurrent;
+
+            // Paint only the normal cell background/border; omit the native button,
+            // focus rectangle, and selection outline before drawing the rounded control.
+            e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
+            int horizontalInset = ScaleForDpi(12);
+            int verticalInset = ScaleForDpi(9);
+            Rectangle bounds = Rectangle.Inflate(e.CellBounds, -horizontalInset, -verticalInset);
+            if (bounds.Width <= 0 || bounds.Height <= 0)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            Color fillColor = isCurrent ? Color.FromArgb(220, 252, 231) : isHoveredSwitch ? Color.FromArgb(232, 245, 241) : Color.White;
+            Color borderColor = isCurrent ? Color.FromArgb(187, 230, 202) : Color.FromArgb(190, 204, 201);
+            Color textColor = isCurrent ? Color.FromArgb(0, 79, 73) : Color.FromArgb(28, 36, 35);
+            int radius = Math.Min(ScaleForDpi(6), Math.Min(bounds.Width, bounds.Height) / 2);
+
+            using (GraphicsPath path = RoundedRectangle(bounds, radius))
+            using (SolidBrush fill = new SolidBrush(fillColor))
+            using (Pen border = new Pen(borderColor, Math.Max(1f, ScaleForDpi(1))))
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.FillPath(fill, path);
+                e.Graphics.DrawPath(border, path);
+            }
+
+            TextRenderer.DrawText(e.Graphics, text, grid.Font, bounds, textColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            e.Handled = true;
+        }
+
+        private int ScaleForDpi(int logicalPixels)
+        {
+            return (int)Math.Round(logicalPixels * (grid.DeviceDpi / 96.0));
+        }
+
+        private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
+        {
+            var path = new GraphicsPath();
+            if (radius <= 0)
+            {
+                path.AddRectangle(bounds);
+                return path;
+            }
+
+            int diameter = radius * 2;
+            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
         }
     }
 }
