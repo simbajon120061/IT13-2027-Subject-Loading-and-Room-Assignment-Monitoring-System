@@ -11,10 +11,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
     public class ScheduleRepository
     {
         private readonly DbConnectionFactory factory;
+            private readonly IScheduleConflictChecker conflictChecker;
 
-        public ScheduleRepository(DbConnectionFactory factory)
+        public ScheduleRepository(DbConnectionFactory factory) : this(factory, new ScheduleConflictChecker())
         {
-            this.factory = factory;
+        }
+
+        public ScheduleRepository(DbConnectionFactory factory, IScheduleConflictChecker conflictChecker)
+        {
+            this.factory = factory ?? throw new ArgumentNullException(nameof(factory));
+            this.conflictChecker = conflictChecker ?? throw new ArgumentNullException(nameof(conflictChecker));
             new SubjectRepository(factory);
             EnsureTable();
             // Searches join the room inventory to expose its building details.
@@ -122,8 +128,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             bool blockRoom = ReadBooleanSetting(savedSettings, "BlockRoomConflicts", true);
             bool blockFaculty = ReadBooleanSetting(savedSettings, "BlockFacultyConflicts", true);
             bool blockSection = ReadBooleanSetting(savedSettings, "BlockSectionConflicts", true);
-            var checker = new ScheduleConflictChecker();
-            return checker.FindConflicts(candidate, schedules, excludedId).Where(existing =>
+            return conflictChecker.FindConflicts(candidate, schedules, excludedId).Where(existing =>
                 candidate.Overlaps(existing) &&
                 ((blockRoom && !string.IsNullOrWhiteSpace(candidate.Room) && string.Equals(candidate.Room, existing.Room, StringComparison.OrdinalIgnoreCase)) ||
                  (blockFaculty && candidate.FacultyId > 0 && candidate.FacultyId == existing.FacultyId) ||
@@ -170,7 +175,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             }
             RoomRepository rooms = new RoomRepository(factory);
             rooms.EnsureRoom(schedule.Room);
-            new ScheduleConflictChecker().ValidateRoomCapacity(schedule, rooms.GetAll());
+            conflictChecker.ValidateRoomCapacity(schedule, rooms.GetAll());
             ValidateFacultyLoad(schedule);
             List<Schedule> conflicts = FindConflicts(schedule);
             schedule.Status = conflicts.Count == 0 ? "Draft" : "Conflict";
@@ -261,7 +266,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             candidate.Room = room;
             RoomRepository rooms = new RoomRepository(factory);
             rooms.EnsureRoom(room);
-            new ScheduleConflictChecker().ValidateRoomCapacity(candidate, rooms.GetAll());
+            conflictChecker.ValidateRoomCapacity(candidate, rooms.GetAll());
             string occupied = FindRoomTimeOverlap(scheduleId, days, startTime, endTime, room);
             if (!string.IsNullOrEmpty(occupied))
                 throw new InvalidOperationException("This room is already occupied: " + occupied);
@@ -376,12 +381,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                     if (selected.Count == 0) throw new InvalidOperationException("No active classes were found to publish.");
                     if (selected.Any(s => s.FacultyId <= 0)) throw new InvalidOperationException("Assign faculty to every class before publishing.");
                     var rooms = new RoomRepository(factory).GetAll();
-                    var checker = new ScheduleConflictChecker();
                     foreach (var schedule in selected)
                     {
                         if (FindConflicts(schedule, all, schedule.ScheduleId).Count > 0)
                             throw new InvalidOperationException("Resolve all room, faculty, and section conflicts before publishing.");
-                        checker.ValidateRoomCapacity(schedule, rooms);
+                        conflictChecker.ValidateRoomCapacity(schedule, rooms);
                         ValidateFacultyLoad(schedule);
                     }
                     foreach (var schedule in selected) WriteStatus(connection, transaction, schedule.ScheduleId, "Published");
@@ -478,7 +482,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
                 MaximumUnits = repository.GetMaxUnits(schedule.FacultyId, defaultMax),
                 OverloadApproved = repository.IsOverloadApproved(schedule.FacultyId)
             };
-            new ScheduleConflictChecker().ValidateFacultyLoad(load);
+            conflictChecker.ValidateFacultyLoad(load);
         }
     }
 

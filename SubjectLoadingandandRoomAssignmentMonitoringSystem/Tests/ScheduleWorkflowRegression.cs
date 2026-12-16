@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
@@ -15,6 +16,28 @@ internal static class ScheduleWorkflowRegression
 {
     private static int checks;
     private static readonly BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+    private sealed class RecordingConflictChecker : IScheduleConflictChecker
+    {
+        private readonly ScheduleConflictChecker inner = new ScheduleConflictChecker();
+        public int ConflictChecks { get; private set; }
+        public int RoomChecks { get; private set; }
+        public int LoadChecks { get; private set; }
+        public IList<Schedule> FindConflicts(Schedule candidate, IEnumerable<Schedule> existing, int excludedScheduleId = 0)
+        {
+            ConflictChecks++;
+            return inner.FindConflicts(candidate, existing, excludedScheduleId);
+        }
+        public void ValidateRoomCapacity(Schedule schedule, IEnumerable<RoomRecord> rooms)
+        {
+            RoomChecks++;
+            inner.ValidateRoomCapacity(schedule, rooms);
+        }
+        public void ValidateFacultyLoad(FacultyLoad load)
+        {
+            LoadChecks++;
+            inner.ValidateFacultyLoad(load);
+        }
+    }
     private sealed class PreviewContext : LicenseContext { public override LicenseUsageMode UsageMode { get { return LicenseUsageMode.Designtime; } } }
     private static void Check(bool result, string message) { if (!result) throw new Exception(message); checks++; Console.WriteLine("PASS: " + message); }
     private static T Field<T>(object target, string name) { return (T)target.GetType().GetField(name, Flags).GetValue(target); }
@@ -79,8 +102,11 @@ internal static class ScheduleWorkflowRegression
             var targetSubject = Subject(subjects, department.DepartmentId, "Z-TARGET");
             var clearSubject = Subject(subjects, department.DepartmentId, "C-CLEAR");
             var mondaySubject = Subject(subjects, department.DepartmentId, "B-MONDAY");
-            var schedules = new ScheduleRepository(factory);
+            var checker = new RecordingConflictChecker();
+            var schedules = new ScheduleRepository(factory, checker);
             var baseline = Class(schedules, baseSubject, first.UserId, "BASE", "Tuesday,Thursday", 8, "R101");
+            Check(checker.ConflictChecks > 0 && checker.RoomChecks > 0 && checker.LoadChecks > 0,
+                "Schedule creation uses the supplied conflict, room, and load validator");
             var target = Class(schedules, targetSubject, 0, "TARGET", "Tue/Thu", 8, "R102");
             Check(Rejects(() => schedules.AssignFaculty(target.ScheduleId, first.UserId)), "Normal Faculty Loading still rejects faculty time collisions");
             Check(Read(schedules, target).FacultyId == 0, "Rejected assignment leaves the class unassigned");

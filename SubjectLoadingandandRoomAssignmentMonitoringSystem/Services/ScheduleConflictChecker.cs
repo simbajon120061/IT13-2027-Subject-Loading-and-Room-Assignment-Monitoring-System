@@ -5,7 +5,14 @@ using System.Linq;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
 {
-    public sealed class ScheduleConflictChecker
+    public interface IScheduleConflictChecker
+    {
+        IList<Schedule> FindConflicts(Schedule candidate, IEnumerable<Schedule> existing, int excludedScheduleId = 0);
+        void ValidateRoomCapacity(Schedule schedule, IEnumerable<RoomRecord> rooms);
+        void ValidateFacultyLoad(FacultyLoad load);
+    }
+
+    public sealed class ScheduleConflictChecker : IScheduleConflictChecker
     {
         public IList<Schedule> FindConflicts(Schedule candidate, IEnumerable<Schedule> existing, int excludedScheduleId = 0)
         {
