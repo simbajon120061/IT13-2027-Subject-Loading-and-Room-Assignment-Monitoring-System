@@ -37,8 +37,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnDeactivate.Click += btnDeactivate_Click;
             btnSave.Click += btnSave_Click;
             btnCancel.Click += btnCancel_Click;
-            nudLecHours.ValueChanged += SubjectUnits_ValueChanged;
-            nudLabHours.ValueChanged += SubjectUnits_ValueChanged;
             txtSearch.TextChanged += FilterChanged;
             cboDepartmentFilter.SelectedIndexChanged += FilterChanged;
             cboYearFilter.SelectedIndexChanged += FilterChanged;
@@ -144,9 +142,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblFormSubtitle.Text = subject.DisplayId;
             txtCode.Text = subject.Code;
             txtTitle.Text = subject.Title;
-            nudLecHours.Value = subject.LectureUnits;
-            nudLabHours.Value = subject.LabUnits;
-            UpdateTotalUnits();
+            nudLecHours.Value = subject.LectureHours;
+            nudLabHours.Value = subject.LabHours;
             cboDepartment.SelectedValue = subject.DepartmentId ?? 0;
             cboYear.SelectedItem = subject.YearLevel;
             chkRequiresLab.Checked = subject.RequiresLab;
@@ -219,18 +216,25 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 return;
             }
 
+            bool hoursChanged = selectedSubject == null || selectedSubject.LectureHours != nudLecHours.Value || selectedSubject.LabHours != nudLabHours.Value;
+            if (hoursChanged && !Subject.HasWholeHours(nudLecHours.Value, nudLabHours.Value))
+            {
+                MessageBox.Show("Enter whole lecture and lab hours, such as 1.00 or 2.00. At least one must be greater than zero.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             Department department = cboDepartment.SelectedItem as Department;
             Subject subject = selectedSubject ?? new Subject();
             subject.Code = txtCode.Text.Trim().ToUpperInvariant();
             subject.Title = txtTitle.Text.Trim();
-            subject.LectureUnits = nudLecHours.Value;
-            subject.LabUnits = nudLabHours.Value;
-            subject.Units = (int)(nudLecHours.Value + nudLabHours.Value);
+            subject.LectureHours = nudLecHours.Value;
+            subject.LabHours = nudLabHours.Value;
+            subject.Units = Convert.ToInt32(subject.TotalUnits);
             subject.DepartmentId = department == null ? (int? )null : department.DepartmentId;
             subject.YearLevel = Convert.ToString(cboYear.SelectedItem);
             Subject prerequisite = cboPrerequisite.SelectedItem as Subject;
             subject.PrerequisiteId = prerequisite == null ? (int? )null : prerequisite.SubjectId;
-            subject.RequiresLab = chkRequiresLab.Checked;
+            subject.RequiresLab = chkRequiresLab.Checked || subject.LabHours > 0;
             subject.ActiveThisTerm = chkActiveThisTerm.Checked;
             subject.Status = selectedSubject == null ? "Active" : selectedSubject.StatusText;
             try
@@ -271,7 +275,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             txtTitle.Clear();
             nudLecHours.Value = 0;
             nudLabHours.Value = 0;
-            UpdateTotalUnits();
             if (cboDepartment.Items.Count > 0)
                 cboDepartment.SelectedIndex = 0;
             cboYear.SelectedIndex = -1;
@@ -303,15 +306,5 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             return combo.SelectedItem == null || Convert.ToString(combo.SelectedItem) == allText ? "" : Convert.ToString(combo.SelectedItem);
         }
 
-        private void SubjectUnits_ValueChanged(object sender, EventArgs e)
-        {
-            UpdateTotalUnits();
-        }
-
-        private void UpdateTotalUnits()
-        {
-            if (lblTotalUnits != null && nudLecHours != null && nudLabHours != null)
-                lblTotalUnits.Text = (nudLecHours.Value + nudLabHours.Value).ToString("0.0");
-        }
     }
 }

@@ -25,11 +25,22 @@ internal static class MySqlIntegration
             if (!options.Database.StartsWith("slrams_test_", StringComparison.Ordinal))
                 throw new Exception("Tests require a disposable database named slrams_test_... .");
             factory.EnsureSchema();
+            var hoursSettings = new SystemSettingsStore(factory);
+            Check(hoursSettings.Get("DayEnd", "") == SchedulingHours.DefaultDayEnd, "New databases use a 9:30 PM closing time");
+            using (var connection = factory.CreateConnection())
+            using (var command = new MySqlCommand("UPDATE ApplicationSettings SET SettingValue='17:00' WHERE SettingKey='DayEnd'; DELETE FROM ApplicationSettings WHERE SettingKey='DayEnd2130Applied'", connection))
+            { connection.Open(); command.ExecuteNonQuery(); }
+            new DbConnectionFactory(factory.ConnectionString + ";ConnectionTimeout=16;").EnsureSchema();
+            Check(hoursSettings.Get("DayEnd", "") == "21:30", "Existing 5 PM closing setting upgrades to 9:30 PM");
+            hoursSettings.Save(new Dictionary<string, string> { { "DayEnd", "20:00" } });
+            new DbConnectionFactory(factory.ConnectionString + ";ConnectionTimeout=17;").EnsureSchema();
+            Check(hoursSettings.Get("DayEnd", "") == "20:00", "Hours upgrade runs once and preserves later Admin edits");
+            hoursSettings.Save(new Dictionary<string, string> { { "DayEnd", SchedulingHours.DefaultDayEnd } });
             using (var connection = factory.CreateConnection())
             {
                 connection.Open();
                 using (var command = new MySqlCommand("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()", connection))
-                    Check(Convert.ToInt32(command.ExecuteScalar()) == 16, "All 16 tables created from an empty database");
+                    Check(Convert.ToInt32(command.ExecuteScalar()) == 17, "All 17 tables created from an empty database");
             }
             var users = new UserRepository(factory);
             var manager = new UserManager(users);
@@ -50,7 +61,7 @@ internal static class MySqlIntegration
             programs.Save(new AcademicProgram { DepartmentId = departmentId, Code = "BSIT", Name = "IT", IsActive = true });
             var program = programs.GetByDepartment(departmentId).Single();
             var terms = new AcademicTermRepository(factory);
-            terms.Save(new AcademicTerm { Name = "Test Term", StartDate = new DateTime(2026, 6, 1), EndDate = new DateTime(2026, 10, 1) });
+            terms.Save(new AcademicTerm { Name = "Test Term", StartDate = new DateTime(2026, 6, 1), EndDate = new DateTime(2026, 10, 1), IsCurrent = true });
             var term = terms.GetAll().Single();
             Check(term.IsCurrent && program.IsActive, "Programs and terms round-trip boolean/date values");
             var sections = new AcademicSectionRepository(factory);

@@ -44,20 +44,20 @@ and execute the entire file. If your database name differs from `SubjectLoadingD
 change the seed's `USE` statement. Restart the application after importing.
 The seed is manual and is never imported automatically at startup.
 
-All demo accounts use the application password **`Demo@123`**:
+All demo accounts use the application password **`12345678`**:
 
 | Username | Role / demonstration |
 | --- | --- |
-| `demo.admin` | Admin: accounts, academic settings, audit logs and reports |
-| `demo.registrar` | Registrar: offerings, sections, faculty loading, rooms and schedules |
-| `demo.santos` | Faculty: five assignments, 15 units, approved overload above a 12-unit cap |
-| `demo.reyes` | Faculty: pending overload request |
-| `demo.cruz` | Faculty: rejected room change request |
-| `demo.garcia` | Faculty: rejected overload request |
-| `demo.lim` | Faculty: room availability and scheduling examples |
-| `demo.mendoza` | Faculty: section conflict example |
-| `demo.locked` | Locked account; demonstrate account unlocking through Admin |
-| `demo.inactive` | Inactive account; demonstrate account activation through Admin |
+| `campus.admin` | Admin: accounts, academic settings, audit logs and reports |
+| `campus.registrar` | Registrar: offerings, sections, faculty loading, rooms and schedules |
+| `campus.santos` | Faculty: five assignments, 15 units, approved overload above a 12-unit cap |
+| `campus.reyes` | Faculty: pending overload request |
+| `campus.cruz` | Faculty: rejected room change request |
+| `campus.garcia` | Faculty: rejected overload request |
+| `campus.lim` | Faculty: room availability and scheduling examples |
+| `campus.mendoza` | Faculty: section conflict example |
+| `campus.locked` | Locked account; demonstrate account unlocking through Admin |
+| `campus.inactive` | Inactive account; demonstrate account activation through Admin |
 
 These are application accounts, separate from the MySQL account in `App.config`.
 Passwords are stored as hashes compatible with `PasswordHasher`; the existing
@@ -71,11 +71,11 @@ include 14 Published, 2 Draft and 6 Conflict records.
 
 Use the Registrar's Conflict Monitoring page to demonstrate these three pairs:
 
-- Room conflict: `DEMO-BA101` / `DEMO-BA1A` overlaps `DEMO-GE101` /
-  `DEMO-ED2A` on Monday, 08:30-09:00, in `DEMO-R201`.
-- Faculty conflict: Jose Reyes has `DEMO-IT102` / `DEMO-IT1B` and
-  `DEMO-GE101` / `DEMO-ED2A` overlapping on Tuesday, 08:30-09:00.
-- Section conflict: `DEMO-IT1A` has `DEMO-GE101` and `DEMO-IT103`
+- Room conflict: `BA101` / `BA1A` overlaps `GE101` /
+  `ED2A` on Monday, 08:30-09:00, in `R201`.
+- Faculty conflict: Jose Reyes has `IT102` / `IT1B` and
+  `GE101` / `ED2A` overlapping on Tuesday, 08:30-09:00.
+- Section conflict: `IT1A` has `GE101` and `IT103`
   overlapping on Tuesday, 13:30-14:00, with different faculty and rooms.
 
 The request examples include Pending, Approved and Rejected states. Approved
@@ -83,7 +83,7 @@ examples already reflect their outcome in the schedule or faculty load limit.
 The term dates are fixed for the AY 2026-2027 demonstration; audit and request
 timestamps are relative to import time.
 
-The script uses `DEMO-` codes and `demo.*` usernames and can be rerun without
+The script uses ordinary subject and section codes and `campus.*` usernames and can be rerun without
 adding duplicate demo records. It skips existing records, preserving their
 passwords, review states and edits. It also preserves existing system settings
 and an existing current academic term. Consequently, rerunning the script after
@@ -126,6 +126,58 @@ that destination database.
 Connection options: [MySqlConnector documentation](https://mysqlconnector.net/connection-options/).
 
 ## Integration verification
+
+### Academic term switching
+
+Academic Term Management provides separate **Edit** and **Switch** actions.
+Creating a term suggests the current academic year and dates advanced by one
+year; both remain editable. **Create and Switch Term** saves and activates the
+new term in one transaction. Editing an inactive term leaves the active term alone.
+
+The first switch into an empty term copies the previous term's active subject
+offerings and meeting blocks. Copies receive new `OFF-...` and `CLS-...` IDs,
+keep the catalog subject codes, days, times, sections, and rooms, and start as
+drafts without faculty. Registrar Faculty Loading assigns those existing blocks
+instead of inserting duplicate classes. All blocks for a subject and section are
+assigned together; units count once per class. Faculty publication still requires
+a faculty assignment.
+
+Previous terms retain their records and assignments. Switching back restores that
+term's view and does not copy schedules a second time. Schedule and offering lists
+use the active term; `GetForTerm` supports explicit historical queries. On startup,
+existing databases gain the term preparation marker and nullable faculty assignment
+support. Legacy schedules without a term are attached to the original active term
+when switching.
+
+`Tests/RunAcademicTermRegression.ps1` exercises this behavior in a fresh disposable
+`slrams_test_...` database using `SLRAMS_TEST_CONNECTION`. Its UI checks use invisible
+offscreen forms, and it writes a preview image under `bin/Debug`.
+
+### Automatic schedule checks and publication
+
+Selecting a class through the Schedule page's Create action automatically checks
+the active term and opens that class's section in the timetable. The assignment
+picker shows only unassigned classes whose complete meeting times fit the chosen
+faculty member's current schedule. Back-to-back classes remain available; a
+collision in any meeting block hides the whole class. Faculty availability is
+checked again when saving. Other conflicts, such as room or section overlaps,
+are retained as conflict drafts and appear in Detected Conflicts and
+on the Conflict page. Clear selections remain drafts until the Registrar publishes
+them. Day filters do not hide section-wide issues from the publication checks.
+
+Run Conflict Check rescans the active term without changing the selected section.
+Publish Schedule revalidates every active class in that section, requires faculty
+assignments, and publishes the whole section in one transaction. A rejected
+publication leaves every class unchanged. Cancelled classes are excluded from
+conflict scans. Short and full weekday names use the same overlap calculations.
+
+`Tests/RunScheduleWorkflowRegression.ps1` verifies this workflow in a fresh
+disposable `slrams_test_...` database with invisible offscreen forms.
+
+`Tests/RunFacultyAvailabilityRegression.ps1` checks assignment-picker time
+filtering without a database connection.
+
+### General database checks
 
 `Tests/MySqlIntegration.cs` exercises schema creation, authentication, account
 validation, catalog records, settings, room protection and renames, scheduling,

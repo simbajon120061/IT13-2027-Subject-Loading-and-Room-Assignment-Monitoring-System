@@ -468,9 +468,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 availableWidth = ClientSize.Width - Padding.Horizontal;
             int width = Math.Max(620, availableWidth);
             bool stacked = width < 850;
-            int departmentHeight = Math.Max(150, 22 + 74 + departmentData.Count * 68);
+            int availableHeight = Math.Max(320, bodyLayout.ClientSize.Height - 38);
+            int departmentHeight = Math.Min(availableHeight, Math.Max(150, 22 + 74 + departmentData.Count * 68));
             int programCount = programData.Count;
-            int programHeight = Math.Max(210, 22 + 74 + 40 + programCount * 62);
+            int programHeight = Math.Min(availableHeight, Math.Max(210, 22 + 74 + 40 + programCount * 62));
             cardsLayout.SuspendLayout();
             cardsLayout.Dock = DockStyle.Top;
             cardsLayout.Width = width;
@@ -565,14 +566,23 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private partial class MajorManagementDialog
         {
             private readonly DataGridView grid = new DataGridView();
+            private DataGridView departmentSubjectsGrid;
+            private Label subjectsHeading;
+            private TabControl detailsTabs;
             private void InitializeMajorListAppearance(AcademicProgram program)
             {
                 Text = "Majors / Specializations — " + program.Code;
                 StartPosition = FormStartPosition.CenterParent;
-                ClientSize = new Size(640, 390);
+                ClientSize = new Size(800, 500);
+                MinimumSize = new Size(660, 430);
                 MinimizeBox = false;
                 MaximizeBox = false;
-                FormBorderStyle = FormBorderStyle.FixedDialog;
+                FormBorderStyle = FormBorderStyle.Sizable;
+                Font = new Font("Segoe UI", 9F);
+                detailsTabs = new TabControl { Name = "detailsTabs", Dock = DockStyle.Fill };
+                var subjectsTab = new TabPage("Department Subjects") { BackColor = Color.White, Padding = new Padding(10) };
+                var majorsTab = new TabPage("Majors / Specializations") { BackColor = Color.White };
+                InitializeDepartmentSubjectsAppearance(subjectsTab);
                 var explanation = new Label
                 {
                     Text = "Majors are optional. Archive a major instead of deleting it when it may be referenced by student records.",
@@ -602,9 +612,49 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     if (e.RowIndex >= 0)
                         EditMajor(grid.Rows[e.RowIndex].Tag as AcademicMajor);
                 };
-                Controls.Add(grid);
-                Controls.Add(add);
-                Controls.Add(explanation);
+                majorsTab.Controls.Add(grid);
+                majorsTab.Controls.Add(add);
+                majorsTab.Controls.Add(explanation);
+                detailsTabs.TabPages.Add(subjectsTab);
+                detailsTabs.TabPages.Add(majorsTab);
+                detailsTabs.SelectedIndex = 0;
+                Controls.Add(detailsTabs);
+            }
+
+            private void InitializeDepartmentSubjectsAppearance(TabPage subjectsTab)
+            {
+                subjectsHeading = new Label
+                {
+                    Name = "subjectsHeading", Text = "Department Subjects (0)",
+                    Dock = DockStyle.Top, Height = 40, TextAlign = ContentAlignment.MiddleLeft,
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold), AutoEllipsis = true
+                };
+                departmentSubjectsGrid = new DataGridView
+                {
+                    Name = "departmentSubjectsGrid", Dock = DockStyle.Fill,
+                    ReadOnly = true, AllowUserToAddRows = false, AllowUserToDeleteRows = false,
+                    AllowUserToResizeRows = false, RowHeadersVisible = false,
+                    AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                    AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
+                    BackgroundColor = Color.White, BorderStyle = BorderStyle.None,
+                    CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
+                    ColumnHeadersHeight = 36, EnableHeadersVisualStyles = false,
+                    SelectionMode = DataGridViewSelectionMode.FullRowSelect
+                };
+                departmentSubjectsGrid.DefaultCellStyle.Padding = new Padding(6, 8, 6, 8);
+                departmentSubjectsGrid.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                departmentSubjectsGrid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(220, 235, 232);
+                departmentSubjectsGrid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(28, 36, 35);
+                departmentSubjectsGrid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(240, 244, 243);
+                departmentSubjectsGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                departmentSubjectsGrid.GridColor = Color.FromArgb(190, 204, 201);
+                departmentSubjectsGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "SubjectCode", HeaderText = "Code", FillWeight = 90 });
+                departmentSubjectsGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "SubjectTitle", HeaderText = "Subject Title", FillWeight = 220 });
+                departmentSubjectsGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "SubjectUnits", HeaderText = "Units", FillWeight = 60 });
+                departmentSubjectsGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "SubjectYear", HeaderText = "Year Level", FillWeight = 90 });
+                departmentSubjectsGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "SubjectStatus", HeaderText = "Status", FillWeight = 75 });
+                subjectsTab.Controls.Add(departmentSubjectsGrid);
+                subjectsTab.Controls.Add(subjectsHeading);
             }
 
             private Form CreateMajorEditor(AcademicMajor existing, out TextBox code, out TextBox name, out ComboBox parent, out CheckBox active)
@@ -765,7 +815,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             dialog.CancelButton = cancel;
             majors = existing == null ? null : new Button
             {
-                Text = "Manage Majors / Specializations",
+                Text = "Subjects / Majors",
                 Bounds = new Rectangle(20, 196, 145, 32)
             };
             if (majors != null)

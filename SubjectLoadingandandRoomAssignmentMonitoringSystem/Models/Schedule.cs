@@ -7,6 +7,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
     public class Schedule
     {
         public int ScheduleId { get; set; }
+        public int? AcademicTermId { get; set; }
         public int SubjectId { get; set; }
         public string SubjectCode { get; set; }
         public string SubjectTitle { get; set; }
@@ -28,14 +29,20 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public string RoomText { get { return string.IsNullOrWhiteSpace(Building) ? Room : Building + " · " + Room; } }
         public string StatusText { get { return string.IsNullOrEmpty(Status) ? "Draft" : Status; } }
 
+        public static IEnumerable<Schedule> DistinctClasses(IEnumerable<Schedule> schedules)
+        {
+            return schedules.GroupBy(s => new { s.AcademicTermId, s.FacultyId, s.SubjectId, Section = (s.Section ?? "").Trim().ToUpperInvariant() })
+                .Select(group => group.First());
+        }
+
         public IEnumerable<string> DayTokens()
         {
-            return (Days ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(day => day.Trim().ToUpperInvariant());
+            return GetTimeSlot().DayTokens();
         }
 
         public bool Overlaps(Schedule other)
         {
+            if (other != null && AcademicTermId.HasValue && other.AcademicTermId.HasValue && AcademicTermId != other.AcademicTermId) return false;
             if (other == null || EndTime <= other.StartTime || StartTime >= other.EndTime) return false;
             return DayTokens().Intersect(other.DayTokens(), StringComparer.OrdinalIgnoreCase).Any();
         }

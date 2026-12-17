@@ -135,8 +135,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     return;
                 try
                 {
-                    new DepartmentRepository(DbConnectionFactory.Default).Save(new Department { DepartmentId = existing == null ? 0 : existing.DepartmentId, Code = code.Text.Trim(), Name = name.Text.Trim() });
-                    LoadData();
+                    var department = new Department { DepartmentId = existing == null ? 0 : existing.DepartmentId, Code = code.Text.Trim(), Name = name.Text.Trim() };
+                    new DepartmentRepository(DbConnectionFactory.Default).Save(department);
+                    LoadData(department.DepartmentId);
                 }
                 catch (Exception ex)
                 {
@@ -145,14 +146,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             }
         }
 
-        private void LoadData()
+        private void LoadData(int? preferredDepartmentId = null)
         {
             try
             {
                 var departments = new DepartmentRepository(DbConnectionFactory.Default);
                 var users = new UserRepository(DbConnectionFactory.Default);
                 var subjects = new SubjectRepository(DbConnectionFactory.Default);
-                int selectedId = (departmentList.SelectedItem as DepartmentListItem)?.Department.DepartmentId ?? -1;
+                int selectedId = preferredDepartmentId ?? (departmentList.SelectedItem as DepartmentListItem)?.Department.DepartmentId ?? -1;
                 departmentData = departments.GetAll();
                 deptHeading.Text = "Departments (" + departmentData.Count + ")";
                 subjectData = subjects.Search("", "", "", "");
@@ -168,13 +169,12 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
                 departmentList.EndUpdate();
                 int newIndex = departmentData.FindIndex(d => d.DepartmentId == selectedId);
-                departmentList.SelectedIndex = departmentData.Count == 0 ? -1 : (newIndex < 0 ? 0 : newIndex);
                 statusMessage.Visible = false;
+                departmentList.SelectedIndex = departmentData.Count == 0 ? -1 : (newIndex < 0 ? 0 : newIndex);
                 LayoutDepartmentPage();
                 if (departmentList.SelectedIndex < 0)
                 {
-                    rightTitle.Text = "Academic Programs";
-                    programGrid.Rows.Clear();
+                    ClearDepartmentDetails();
                 }
             }
             catch (Exception ex)
@@ -188,15 +188,35 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             DepartmentListItem selected = departmentList.SelectedItem as DepartmentListItem;
             if (selected == null)
+            {
+                ClearDepartmentDetails();
                 return;
+            }
             Department department = selected.Department;
             rightTitle.Text = "Academic Programs — " + department.Name;
             programGrid.Rows.Clear();
             programGrid.RowTemplate.Height = 62;
-            programData = new AcademicProgramRepository(DbConnectionFactory.Default).GetByDepartment(department.DepartmentId);
+            try
+            {
+                programData = new AcademicProgramRepository(DbConnectionFactory.Default).GetByDepartment(department.DepartmentId);
+                statusMessage.Visible = false;
+            }
+            catch (Exception ex)
+            {
+                programData.Clear();
+                statusMessage.Text = "Unable to load programs: " + ex.Message;
+                statusMessage.Visible = true;
+            }
             foreach (AcademicProgram program in programData)
                 programGrid.Rows.Add(program.Code, program.Name, "—", program.StatusText, "Edit");
             LayoutDepartmentPage();
+        }
+
+        private void ClearDepartmentDetails()
+        {
+            rightTitle.Text = "Academic Programs";
+            programData.Clear();
+            programGrid.Rows.Clear();
         }
 
         private void ShowProgramEditor(AcademicProgram existing)
@@ -226,8 +246,15 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 if (majors != null)
                     majors.Click += (s, e) =>
                     {
-                        using (var majorDialog = new MajorManagementDialog(existing))
-                            majorDialog.ShowDialog(dialog);
+                        try
+                        {
+                            using (var majorDialog = new MajorManagementDialog(existing))
+                                majorDialog.ShowDialog(dialog);
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show("Unable to load subjects and majors.\n\n" + ex.Message, "Programs", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
                     };
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
                     return;
@@ -252,6 +279,20 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 this.program = program;
                 InitializeMajorListAppearance(program);
                 LoadMajors();
+                LoadDepartmentSubjects();
+            }
+
+            private void LoadDepartmentSubjects()
+            {
+                List<Subject> subjects = new SubjectRepository(DbConnectionFactory.Default)
+                    .Search("", "", "", "").Where(s => s.DepartmentId == program.DepartmentId).ToList();
+                departmentSubjectsGrid.Rows.Clear();
+                foreach (Subject subject in subjects)
+                    departmentSubjectsGrid.Rows.Add(subject.Code, subject.Title, subject.TotalUnits.ToString("0.#"), subject.YearLevel, subject.StatusText);
+                subjectsHeading.Text = subjects.Count == 0
+                    ? "Department Subjects (0) - No subjects assigned"
+                    : "Department Subjects (" + subjects.Count + ")";
+                departmentSubjectsGrid.ClearSelection();
             }
 
             private void LoadMajors()

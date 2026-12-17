@@ -337,6 +337,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 #region Presentation and responsive layout
         private void ConfigureScheduleViewFilter()
         {
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "slotFiveColumn", DataPropertyName = "SlotFive", HeaderText = "16:30–18:00", FillWeight = 105, MinimumWidth = 100 });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "slotSixColumn", DataPropertyName = "SlotSix", HeaderText = "18:00–19:30", FillWeight = 105, MinimumWidth = 100 });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "slotSevenColumn", DataPropertyName = "SlotSeven", HeaderText = "19:30–21:30", FillWeight = 115, MinimumWidth = 110 });
             scheduleViewFilter.DropDownStyle = ComboBoxStyle.DropDownList;
             scheduleViewFilter.Name = "scheduleViewFilter";
             scheduleViewFilter.TabIndex = 2;
@@ -462,37 +465,38 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 MinimizeBox = false;
                 MaximizeBox = false;
                 ShowInTaskbar = false;
-                ClientSize = new Size(380, 370);
-                BackColor = Color.FromArgb(247, 249, 247);
+                ClientSize = new Size(470, existing == null ? 400 : 440);
+                BackColor = Color.White;
                 Font = new Font("Segoe UI", 9F);
                 var heading = new Label
                 {
-                    Text = "Add Classroom or Laboratory",
+                    Text = existing == null ? "Add Classroom or Laboratory" : "Edit Classroom or Laboratory",
                     Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                     ForeColor = Color.FromArgb(31, 40, 39),
                     Location = new Point(22, 20),
                     AutoSize = true
                 };
                 var codeLabel = MakeLabel("Room Code", 24, 68);
-                roomNameInput.SetBounds(22, 89, 336, 34);
+                roomNameInput.SetBounds(22, 89, 426, 34);
                 roomNameInput.Font = Font;
                 roomNameInput.BorderStyle = BorderStyle.FixedSingle;
                 var buildingLabel = MakeLabel("Building", 24, 136);
-                buildingInput.SetBounds(22, 157, 336, 34);
+                buildingInput.SetBounds(22, 157, 426, 34);
                 buildingInput.MaxLength = 100;
                 var typeLabel = MakeLabel("Room Type", 24, 204);
-                roomTypeInput.SetBounds(22, 225, 336, 34);
+                roomTypeInput.SetBounds(22, 225, 426, 34);
                 roomTypeInput.DropDownStyle = ComboBoxStyle.DropDownList;
                 roomTypeInput.Font = Font;
                 roomTypeInput.Items.AddRange(new object[] { "Lecture", "Computer Lab", "Hardware Lab", "Science Lab", "Seminar", "General" });
                 roomTypeInput.SelectedIndex = 0;
                 var capacityLabel = MakeLabel("Capacity", 24, 272);
-                capacityInput.SetBounds(22, 293, 130, 30);
+                capacityInput.SetBounds(22, 293, 180, 30);
                 capacityInput.Minimum = 1;
                 capacityInput.Maximum = 300;
                 capacityInput.Value = 40;
-                activeInput.SetBounds(166, 293, 192, 24);
+                activeInput.SetBounds(22, 330, 400, 26);
                 activeInput.Checked = existing == null || existing.IsActive;
+                activeInput.Visible = existing != null;
                 if (existing != null)
                 {
                     roomNameInput.Text = existing.Name;
@@ -509,8 +513,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     DialogResult = DialogResult.Cancel,
                     FlatStyle = FlatStyle.Flat,
                     BackColor = Color.White,
-                    Location = new Point(166, 312),
-                    Size = new Size(88, 34)
+                    Location = new Point(236, existing == null ? 345 : 385),
+                    Size = new Size(100, 36)
                 };
                 var save = new Button
                 {
@@ -518,8 +522,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     FlatStyle = FlatStyle.Flat,
                     BackColor = Color.FromArgb(0, 69, 65),
                     ForeColor = Color.White,
-                    Location = new Point(270, 312),
-                    Size = new Size(88, 34)
+                    Location = new Point(348, existing == null ? 345 : 385),
+                    Size = new Size(100, 36)
                 };
                 save.FlatAppearance.BorderSize = 0;
                 save.Click += SaveRoom_Click;
@@ -532,8 +536,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                         Text = "Delete",
                         FlatStyle = FlatStyle.Flat,
                         ForeColor = Color.Firebrick,
-                        Location = new Point(22, 312),
-                        Size = new Size(88, 34)
+                        Location = new Point(22, 385),
+                        Size = new Size(100, 36)
                     };
                     delete.Click += DeleteRoom_Click;
                     Controls.Add(delete);

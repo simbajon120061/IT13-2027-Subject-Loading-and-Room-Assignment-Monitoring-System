@@ -398,22 +398,19 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         {
             private readonly List<RoomRecord> rooms;
             private readonly List<Schedule> schedules;
-            private readonly TimeSpan[] slots =
-            {
-                new TimeSpan(7, 0, 0),
-                new TimeSpan(8, 30, 0),
-                new TimeSpan(10, 0, 0),
-                new TimeSpan(13, 0, 0),
-                new TimeSpan(14, 30, 0),
-                new TimeSpan(16, 0, 0)
-            };
+            private const int CalendarLeftGutter = 94;
+            private const int CalendarHeaderHeight = 38;
+            private const int CalendarRowHeight = 22;
+            private const int CalendarFirstMinute = 7 * 60;
+            private const int CalendarLastMinute = SchedulingHours.LastMinute;
             private readonly string[] days =
             {
                 "Monday",
                 "Tuesday",
                 "Wednesday",
                 "Thursday",
-                "Friday"
+                "Friday",
+                "Saturday"
             };
             public RoomAvailabilityCalendarDialog(List<RoomRecord> rooms, List<Schedule> schedules)
             {
@@ -425,26 +422,85 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             private void BindCalendar()
             {
-                if (calendar.Columns.Count == 0)
-                    return;
-                calendar.Rows.Clear();
                 RoomRecord room = roomSelector.SelectedItem as RoomRecord;
                 if (room == null)
-                    return;
-                for (int index = 0; index < slots.Length; index++)
                 {
-                    TimeSpan start = slots[index];
-                    TimeSpan end = index == slots.Length - 1 ? new TimeSpan(17, 30, 0) : slots[index + 1];
-                    object[] cells = new object[days.Length + 1];
-                    cells[0] = FormatTime(start) + "–" + FormatTime(end);
-                    for (int day = 0; day < days.Length; day++)
-                    {
-                        Schedule occupied = schedules.FirstOrDefault(schedule => string.Equals(schedule.Room, room.Name, StringComparison.OrdinalIgnoreCase) && schedule.DayTokens().Any(token => token.StartsWith(days[day].Substring(0, 3), StringComparison.OrdinalIgnoreCase)) && schedule.StartTime < end && schedule.EndTime > start);
-                        cells[day + 1] = occupied == null ? "Available" : occupied.SubjectCode + "\n" + occupied.Section;
-                    }
-
-                    calendar.Rows.Add(cells);
+                    calendarRoomInfo.Text = "No rooms available.";
+                    calendarCanvas.Invalidate();
+                    return;
                 }
+                calendarRoomInfo.Text = room.RoomType + " · " + room.Capacity + " seats" + (string.IsNullOrWhiteSpace(room.Building) ? "" : " · " + room.Building);
+                calendarCanvas.Invalidate();
+            }
+
+            private IEnumerable<CalendarMeeting> CalendarMeetings()
+            {
+                RoomRecord room = roomSelector.SelectedItem as RoomRecord;
+                if (room == null) yield break;
+                int dayWidth = Math.Max(1, (calendarCanvas.ClientSize.Width - CalendarLeftGutter - 1) / days.Length);
+                for (int day = 0; day < days.Length; day++)
+                {
+                    string prefix = days[day].Substring(0, 3);
+                    var daily = schedules.Where(s => s.Status != "Cancelled" && string.Equals(s.Room, room.Name, StringComparison.OrdinalIgnoreCase)
+                        && s.DayTokens().Any(token => token.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                        && s.EndTime.TotalMinutes > CalendarFirstMinute && s.StartTime.TotalMinutes < CalendarLastMinute)
+                        .OrderBy(s => s.StartTime).ThenBy(s => s.EndTime).ToList();
+                    int first = 0;
+                    while (first < daily.Count)
+                    {
+                        int last = first + 1;
+                        TimeSpan clusterEnd = daily[first].EndTime;
+                        while (last < daily.Count && daily[last].StartTime < clusterEnd)
+                        {
+                            if (daily[last].EndTime > clusterEnd) clusterEnd = daily[last].EndTime;
+                            last++;
+                        }
+                        var lanes = new List<TimeSpan>();
+                        var placements = new List<Tuple<Schedule, int>>();
+                        for (int index = first; index < last; index++)
+                        {
+                            Schedule schedule = daily[index];
+                            int lane = lanes.FindIndex(end => end <= schedule.StartTime);
+                            if (lane < 0) { lane = lanes.Count; lanes.Add(schedule.EndTime); }
+                            else lanes[lane] = schedule.EndTime;
+                            placements.Add(Tuple.Create(schedule, lane));
+                        }
+                        int laneWidth = Math.Max(1, (dayWidth - 6) / lanes.Count);
+                        foreach (var placement in placements)
+                        {
+                            int start = Math.Max(CalendarFirstMinute, (int)placement.Item1.StartTime.TotalMinutes);
+                            int end = Math.Min(CalendarLastMinute, (int)placement.Item1.EndTime.TotalMinutes);
+                            if (end <= start) continue;
+                            yield return new CalendarMeeting
+                            {
+                                Schedule = placement.Item1,
+                                Bounds = new Rectangle(CalendarLeftGutter + day * dayWidth + 3 + placement.Item2 * laneWidth,
+                                    CalendarY(start), Math.Max(1, laneWidth - (lanes.Count > 1 ? 2 : 0)), Math.Max(1, CalendarY(end) - CalendarY(start)))
+                            };
+                        }
+                        first = last;
+                    }
+                }
+            }
+
+            private static int CalendarY(int minute)
+            {
+                return CalendarHeaderHeight + (minute - CalendarFirstMinute) * CalendarRowHeight / 30;
+            }
+
+            private void CalendarMouseMove(object sender, MouseEventArgs e)
+            {
+                var meeting = CalendarMeetings().FirstOrDefault(item => item.Bounds.Contains(e.Location));
+                string text = meeting == null ? "" : meeting.Schedule.SubjectCode + " · " + meeting.Schedule.Section + "\n"
+                    + FormatTime(meeting.Schedule.StartTime) + "–" + FormatTime(meeting.Schedule.EndTime) + "\n"
+                    + meeting.Schedule.Room + " · " + meeting.Schedule.FacultyName;
+                if (calendarToolTip.GetToolTip(calendarCanvas) != text) calendarToolTip.SetToolTip(calendarCanvas, text);
+            }
+
+            private sealed class CalendarMeeting
+            {
+                public Schedule Schedule { get; set; }
+                public Rectangle Bounds { get; set; }
             }
 
             private static string FormatTime(TimeSpan value)

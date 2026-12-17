@@ -345,9 +345,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.sectionCodeInput.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(117)))), ((int)(((byte)(128)))), ((int)(((byte)(126)))));
             this.sectionCodeInput.Location = new System.Drawing.Point(20, 125);
             this.sectionCodeInput.Name = "sectionCodeInput";
+            this.sectionCodeInput.ReadOnly = true;
             this.sectionCodeInput.Size = new System.Drawing.Size(548, 27);
             this.sectionCodeInput.TabIndex = 4;
-            this.sectionCodeInput.Text = "e.g., BSCS-1C";
             // 
             // programLabel
             // 
@@ -365,7 +365,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             this.programInput.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.programInput.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.programInput.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.programInput.Items.AddRange(new object[] { "B.S. Computer Science (BSCS)", "B.S. Information Technology (BSIT)", "B.S. Computer Engineering (BSCPE)" });
             this.programInput.Location = new System.Drawing.Point(20, 197);
             this.programInput.Name = "programInput";
             this.programInput.Size = new System.Drawing.Size(548, 28);
@@ -607,9 +606,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void InitializeSectionInputsAppearance()
         {
             search.Text = SearchHint;
-            sectionCodeInput.Text = SectionHint;
             search.ForeColor = Color.FromArgb(108, 119, 117);
-            sectionCodeInput.ForeColor = Color.FromArgb(108, 119, 117);
             if (filter.Items.Count > 0)
                 filter.SelectedIndex = 0;
             if (programInput.Items.Count > 0)

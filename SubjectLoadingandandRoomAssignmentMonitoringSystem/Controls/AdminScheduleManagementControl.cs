@@ -253,9 +253,41 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         public static bool AddClassForFaculty(User selectedFaculty, IWin32Window owner, Subject preselectedSubject)
         {
+            Schedule affectedSchedule;
+            return AddClassForFaculty(selectedFaculty, owner, preselectedSubject, out affectedSchedule);
+        }
+
+        public static bool CreateScheduleForFaculty(User selectedFaculty, IWin32Window owner, out Schedule affectedSchedule)
+        {
+            return AddClassForFaculty(selectedFaculty, owner, null, out affectedSchedule);
+        }
+
+        private static bool AddClassForFaculty(User selectedFaculty, IWin32Window owner, Subject preselectedSubject, out Schedule affectedSchedule)
+        {
+            affectedSchedule = null;
             if (selectedFaculty == null)
                 throw new ArgumentNullException("selectedFaculty");
             var scheduleRepository = new ScheduleRepository(DbConnectionFactory.Default);
+            var currentSchedules = scheduleRepository.GetAll();
+            int? subjectId = preselectedSubject == null ? (int?)null : preselectedSubject.SubjectId;
+            var unassigned = FacultyLoadingService.AvailableClasses(selectedFaculty.UserId, currentSchedules, subjectId);
+            bool hasUnassignedClasses = currentSchedules.Any(s => s.FacultyId == 0 && s.StatusText != "Cancelled" && (!subjectId.HasValue || s.SubjectId == subjectId.Value));
+            if (hasUnassignedClasses)
+            {
+                if (unassigned.Count == 0)
+                {
+                    MessageBox.Show("No unassigned classes fit " + selectedFaculty.FullName + "'s available times. Choose another faculty member or adjust a class schedule.", "No Available Classes", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return false;
+                }
+                using (var dialog = new UnassignedClassPickerDialog(unassigned, selectedFaculty.FullName))
+                {
+                    if (dialog.ShowDialog(owner) != DialogResult.OK) return false;
+                    if (dialog.SelectedSchedule == null) return false;
+                    scheduleRepository.AssignFaculty(dialog.SelectedSchedule.ScheduleId, selectedFaculty.UserId);
+                    affectedSchedule = dialog.SelectedSchedule;
+                    return true;
+                }
+            }
             List<Subject> activeSubjects = new SubjectRepository(DbConnectionFactory.Default).Search("", "", "", "Active");
             if (activeSubjects.Count == 0)
             {
@@ -263,14 +295,26 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 return false;
             }
 
-            using (var dialog = new ScheduleDialog(activeSubjects, new List<User> { selectedFaculty }, selectedFaculty, preselectedSubject))
+            bool addedAnyClass = false;
+            Subject nextPreselectedSubject = preselectedSubject;
+            while (true)
             {
-                if (dialog.ShowDialog(owner) != DialogResult.OK)
-                    return false;
-                if (!IsFacultyLoadAllowed(dialog.Schedule, owner))
-                    return false;
-                scheduleRepository.Add(dialog.Schedule);
-                return true;
+                using (var dialog = new ScheduleDialog(activeSubjects, new List<User> { selectedFaculty }, selectedFaculty, nextPreselectedSubject))
+                {
+                    if (dialog.ShowDialog(owner) != DialogResult.OK)
+                        return addedAnyClass;
+                    if (!IsFacultyLoadAllowed(dialog.Schedule, owner))
+                        return addedAnyClass;
+
+                    dialog.Schedule.ScheduleId = scheduleRepository.Add(dialog.Schedule);
+                    affectedSchedule = dialog.Schedule;
+                    addedAnyClass = true;
+                    if (!dialog.AddAnotherSubject)
+                        return true;
+                }
+
+                // Keep the faculty selected, but let the registrar choose a different subject.
+                nextPreselectedSubject = null;
             }
         }
 
@@ -281,7 +325,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             Dictionary<int, int> unitsBySubject = subjects.ToDictionary(subject => subject.SubjectId, subject => subject.Units);
             if (!unitsBySubject.ContainsKey(candidate.SubjectId))
                 throw new InvalidOperationException("The selected subject is no longer available.");
-            int currentUnits = scheduleRepository.GetAll().Where(schedule => schedule.FacultyId == candidate.FacultyId).Sum(schedule => unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
+            int currentUnits = Schedule.DistinctClasses(scheduleRepository.GetAll().Where(schedule => schedule.FacultyId == candidate.FacultyId)).Sum(schedule => unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0);
             int addedUnits = unitsBySubject[candidate.SubjectId];
             var settings = new SystemSettingsStore(DbConnectionFactory.Default);
             int defaultMax;
@@ -311,7 +355,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
         private sealed partial class ScheduleDialog : Form
         {
+            private List<SubjectOffering> currentTermOfferings = new List<SubjectOffering>();
             public Schedule Schedule { get; private set; }
+            public bool AddAnotherSubject { get; private set; }
 
             public ScheduleDialog(List<Subject> subjects, List<User> facultyList, User preselectedFaculty = null, Subject preselectedSubject = null)
             {
@@ -331,7 +377,43 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 room.DropDownStyle = ComboBoxStyle.DropDownList;
                 room.DisplayMember = "DisplayName";
                 room.DataSource = new RoomRepository(DbConnectionFactory.Default).GetAll().Where(availableRoom => availableRoom.IsActive).ToList();
-                InitializeClassDialogFields();
+                InitializeClassDialogFields(preselectedFaculty != null);
+                currentTermOfferings = new SubjectOfferingRepository(DbConnectionFactory.Default).GetAll();
+                subject.SelectedIndexChanged += (sender, args) => LoadOfferedSections();
+                LoadOfferedSections();
+            }
+
+            private void LoadOfferedSections()
+            {
+                Subject selectedSubject = subject.SelectedItem as Subject;
+                List<string> offeredSections = selectedSubject == null
+                    ? new List<string>()
+                    : currentTermOfferings
+                        .Where(offering => offering.SubjectId == selectedSubject.SubjectId &&
+                            string.Equals(offering.StatusText, "Active", StringComparison.OrdinalIgnoreCase))
+                        .SelectMany(offering => (offering.Sections ?? string.Empty).Split(','))
+                        .Select(sectionCode => sectionCode.Trim())
+                        .Where(sectionCode => sectionCode.Length > 0)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(sectionCode => sectionCode, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+
+                section.BeginUpdate();
+                section.Items.Clear();
+                if (offeredSections.Count == 0)
+                {
+                    section.Items.Add("No sections available");
+                    section.SelectedIndex = 0;
+                    section.Enabled = false;
+                }
+                else
+                {
+                    section.Items.Add("Select section");
+                    section.Items.AddRange(offeredSections.Cast<object>().ToArray());
+                    section.SelectedIndex = 0;
+                    section.Enabled = true;
+                }
+                section.EndUpdate();
             }
 
             private static int ninety()
@@ -356,8 +438,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 TimeSpan dayEnd;
                 if (!TimeSpan.TryParse(settings.Get("DayStart", "08:00"), out dayStart))
                     dayStart = TimeSpan.FromHours(8);
-                if (!TimeSpan.TryParse(settings.Get("DayEnd", "17:00"), out dayEnd))
-                    dayEnd = TimeSpan.FromHours(17);
+                if (!TimeSpan.TryParse(settings.Get("DayEnd", SchedulingHours.DefaultDayEnd), out dayEnd))
+                    dayEnd = SchedulingHours.End;
                 if (candidate.StartTime < dayStart || candidate.EndTime > dayEnd)
                     return "Class times must be within the configured day (" + dayStart.ToString(@"hh\:mm") + "-" + dayEnd.ToString(@"hh\:mm") + ").";
                 int slotLength;
@@ -421,7 +503,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     return;
                 }
 
-                if (subject.SelectedItem == null || faculty.SelectedItem == null || string.IsNullOrWhiteSpace(section.Text) || string.IsNullOrWhiteSpace(room.Text))
+                if (section.SelectedIndex <= 0 || string.Equals(Convert.ToString(section.SelectedItem), "No sections available", StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show("Select a section from the list for this subject.", "Add Class", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (subject.SelectedItem == null || faculty.SelectedItem == null || string.IsNullOrWhiteSpace(room.Text))
                 {
                     MessageBox.Show("Complete all class fields.", "Add Class", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
@@ -445,7 +533,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     SubjectId = selectedSubject.SubjectId,
                     FacultyId = selectedFaculty.UserId,
-                    Section = section.Text.Trim(),
+                    Section = Convert.ToString(section.SelectedItem).Trim(),
                     Days = days.SelectedDays,
                     StartTime = start.Value.TimeOfDay,
                     EndTime = end.Value.TimeOfDay,
@@ -460,8 +548,16 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 }
 
                 Schedule = candidate;
+                AddAnotherSubject = false;
                 DialogResult = DialogResult.OK;
                 Close();
+            }
+
+            private void SaveAndAddAnotherSubject_Click(object sender, EventArgs e)
+            {
+                Save_Click(sender, e);
+                if (DialogResult == DialogResult.OK)
+                    AddAnotherSubject = true;
             }
         }
     }

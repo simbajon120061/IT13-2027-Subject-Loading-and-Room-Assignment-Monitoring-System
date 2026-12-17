@@ -21,9 +21,10 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             repository = new SubjectRepository(DbConnectionFactory.Default);
             subjectBeingEdited = existingSubject;
             LoadDepartments();
-            nudLectureUnits.ValueChanged += InputUnitsChanged;
-            nudLabUnits.ValueChanged += InputUnitsChanged;
             ConfigureMode();
+            nudLectureHours.ValueChanged += (sender, args) => UpdateUnitsHint();
+            nudLabHours.ValueChanged += (sender, args) => UpdateUnitsHint();
+            UpdateUnitsHint();
             btnSave.Click += Save_Click;
             btnDelete.Click += Delete_Click;
         }
@@ -43,20 +44,20 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblHeader.Text = Text;
             lblSubtitle.Text = editing ? subjectBeingEdited.DisplayId : "Add a subject to the master curriculum catalog.";
             btnDelete.Visible = editing;
+            txtCode.ReadOnly = !editing;
 
-            nudLectureUnits.Value = 0;
-            nudLabUnits.Value = 0;
+            nudLectureHours.Value = 0;
+            nudLabHours.Value = 0;
             if (!editing)
             {
-                UpdateTotalUnits();
+                txtCode.Text = repository.GetNextGeneratedSubjectCode();
                 return;
             }
 
             txtCode.Text = subjectBeingEdited.Code;
             txtTitle.Text = subjectBeingEdited.Title;
-            nudLectureUnits.Value = Clamp(subjectBeingEdited.LectureUnits, nudLectureUnits.Minimum, nudLectureUnits.Maximum);
-            nudLabUnits.Value = Clamp(subjectBeingEdited.LabUnits, nudLabUnits.Minimum, nudLabUnits.Maximum);
-            UpdateTotalUnits();
+            nudLectureHours.Value = Clamp(subjectBeingEdited.LectureHours, nudLectureHours.Minimum, nudLectureHours.Maximum);
+            nudLabHours.Value = Clamp(subjectBeingEdited.LabHours, nudLabHours.Minimum, nudLabHours.Maximum);
             if (subjectBeingEdited.DepartmentId.HasValue)
                 cboDepartment.SelectedValue = subjectBeingEdited.DepartmentId.Value;
         }
@@ -66,19 +67,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             return Math.Min(maximum, Math.Max(minimum, value));
         }
 
-        private void InputUnitsChanged(object sender, EventArgs e)
+        private void UpdateUnitsHint()
         {
-            UpdateTotalUnits();
-        }
-
-        private void UpdateTotalUnits()
-        {
-            lblTotalUnits.Text = (nudLectureUnits.Value + nudLabUnits.Value).ToString("0.0");
+            decimal total = nudLectureHours.Value + nudLabHours.Value;
+            hoursHint.Text = "Total units: " + total.ToString("0.0##") +
+                "  (Lec Hrs + Lab Hrs). Enter whole lecture and lab hours.";
         }
 
         private void Save_Click(object sender, EventArgs e)
         {
-            string code = (txtCode.Text ?? "").Trim().ToUpperInvariant();
+            string code = subjectBeingEdited == null
+                ? repository.GetNextGeneratedSubjectCode()
+                : (txtCode.Text ?? "").Trim().ToUpperInvariant();
             string title = (txtTitle.Text ?? "").Trim();
             Department department = cboDepartment.SelectedItem as Department;
             if (code.Length == 0 || title.Length == 0)
@@ -91,11 +91,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 MessageBox.Show("Select a department.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            bool hoursChanged = subjectBeingEdited == null || subjectBeingEdited.LectureHours != nudLectureHours.Value || subjectBeingEdited.LabHours != nudLabHours.Value;
+            if (hoursChanged && !Subject.HasWholeHours(nudLectureHours.Value, nudLabHours.Value))
+            {
+                MessageBox.Show("Enter whole lecture and lab hours, such as 1.00 or 2.00. At least one must be greater than zero.", "Subject Management", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             try
             {
-                bool codeInUse = repository.Search(code, "", "", "").Any(existingSubject =>
-                    existingSubject.SubjectId != (subjectBeingEdited == null ? 0 : subjectBeingEdited.SubjectId) &&
+                bool codeInUse = subjectBeingEdited != null && repository.Search(code, "", "", "").Any(existingSubject =>
+                    existingSubject.SubjectId != subjectBeingEdited.SubjectId &&
                     string.Equals((existingSubject.Code ?? "").Trim(), code, StringComparison.OrdinalIgnoreCase));
                 if (codeInUse)
                 {
@@ -118,12 +124,13 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 subject.Title = title;
                 subject.DepartmentId = department.DepartmentId;
                 subject.DepartmentName = department.Name;
-                subject.LectureUnits = nudLectureUnits.Value;
-                subject.LabUnits = nudLabUnits.Value;
-                subject.Units = (int)(nudLectureUnits.Value + nudLabUnits.Value);
+                subject.LectureHours = nudLectureHours.Value;
+                subject.LabHours = nudLabHours.Value;
+                subject.Units = Convert.ToInt32(subject.TotalUnits);
+                subject.RequiresLab = subject.LabHours > 0;
 
                 if (subjectBeingEdited == null)
-                    subject.SubjectId = repository.Add(subject);
+                    subject.SubjectId = repository.AddWithGeneratedCode(subject);
                 else
                     repository.Update(subject);
 

@@ -11,6 +11,8 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Models
         public string YearLevel { get; set; }
         public string Sections { get; set; }
         public string Status { get; set; }
+        public string TermSubjectCode { get; set; }
+        public string CatalogSubjectCode { get; set; }
         public string SubjectCode { get; set; }
         public string SubjectTitle { get; set; }
         public int Units { get; set; }

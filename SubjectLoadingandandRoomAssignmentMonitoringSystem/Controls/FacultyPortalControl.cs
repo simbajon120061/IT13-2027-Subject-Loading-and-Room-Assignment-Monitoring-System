@@ -137,7 +137,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 overloadRequests = overloadRequestRepository.GetForFaculty(faculty.UserId);
                 unitLimit = loadRepository.GetMaxUnits(faculty.UserId, 21);
                 var unitsBySubject = subjects.ToDictionary(item => item.SubjectId, item => item.Units);
-                currentUnits = facultySchedules.Sum(item => unitsBySubject.ContainsKey(item.SubjectId) ? unitsBySubject[item.SubjectId] : 0);
+                currentUnits = Schedule.DistinctClasses(facultySchedules).Sum(item => unitsBySubject.ContainsKey(item.SubjectId) ? unitsBySubject[item.SubjectId] : 0);
                 BindDashboard(unitsBySubject);
                 BindTeachingLoad(unitsBySubject);
                 BindSchedule(unitsBySubject);
@@ -252,7 +252,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             Subject subject = subjects.FirstOrDefault(item => item.SubjectId == schedule.SubjectId);
             int units = unitsBySubject.ContainsKey(schedule.SubjectId) ? unitsBySubject[schedule.SubjectId] : 0;
             string subjectTitle = subject == null ? schedule.SubjectTitle : subject.Title;
-            string code = subject == null ? schedule.SubjectCode : subject.Code;
+            string code = string.IsNullOrWhiteSpace(schedule.SubjectCode) ? (subject == null ? "" : subject.Code) : schedule.SubjectCode;
             string unitsHours = units + " u / " + (subject == null ? units : GetWeeklyHours(schedule, unitsBySubject)) + " hrs";
             string status = string.IsNullOrWhiteSpace(schedule.Status) ? "Confirmed" : schedule.Status;
             if (includeStatus)
@@ -275,6 +275,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             int selectedDay = DayColumn(selectedView);
             lblScheduleCalendarTitle.Text = selectedDay == 0 ? "My Class Schedule" : "My Class Schedule - " + selectedView;
             lblScheduleUnits.Text = currentUnits + " Units · " + facultySchedules.Sum(item => GetWeeklyHours(item, unitsBySubject)) + " Weekly Hours";
+            facultyScheduleTimeline.BindSchedules(facultySchedules, null, selectedDay == 0 ? null : selectedView, 0);
             gridSchedule.Rows.Clear();
             for (int column = 1; column < gridSchedule.Columns.Count; column++)
                 gridSchedule.Columns[column].Visible = true;
@@ -289,7 +290,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 {
                     Subject subject = subjects.FirstOrDefault(candidate => candidate.SubjectId == item.SubjectId);
                     RoomRecord room = rooms.FirstOrDefault(candidate => string.Equals(candidate.Name, item.Room, StringComparison.OrdinalIgnoreCase));
-                    string subjectCode = subject == null ? item.SubjectCode : subject.Code;
+                    string subjectCode = string.IsNullOrWhiteSpace(item.SubjectCode) ? (subject == null ? "" : subject.Code) : item.SubjectCode;
                     string roomType = room == null ? "" : room.RoomType ?? "";
                     if (roomType.IndexOf("computer", StringComparison.OrdinalIgnoreCase) >= 0)
                         roomType = "Comp Lab";
@@ -332,7 +333,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     string selectedView = Convert.ToString(roomAssignmentViewFilter.SelectedItem);
                     string displayDays = DayColumn(selectedView) > 0 ? selectedView : first.Days;
                     Subject subject = subjects.FirstOrDefault(candidate => candidate.SubjectId == first.SubjectId);
-                    string code = subject == null ? first.SubjectCode : subject.Code;
+                    string code = string.IsNullOrWhiteSpace(first.SubjectCode) ? (subject == null ? "" : subject.Code) : first.SubjectCode;
                     string title = subject == null ? first.SubjectTitle : subject.Title;
                     string sections = string.Join(" & ", slot.Select(schedule => schedule.Section).Where(section => !string.IsNullOrWhiteSpace(section)).Distinct(StringComparer.OrdinalIgnoreCase));
                     string className = code + " — " + title + (sections.Length == 0 ? "" : " (" + sections + ")");
@@ -501,7 +502,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                     var daySchedules = roomSchedules.Where(item => item.DayTokens().Any(token => token.StartsWith(dayShortNames[dayIndex], StringComparison.OrdinalIgnoreCase))).ToList();
                     TimeSpan? openStart = null;
                     TimeSpan campusStart = TimeSpan.FromHours(8);
-                    TimeSpan campusEnd = TimeSpan.FromHours(17);
+                    TimeSpan campusEnd = SchedulingHours.End;
                     for (TimeSpan cursor = campusStart; cursor < campusEnd; cursor = cursor.Add(TimeSpan.FromMinutes(30)))
                     {
                         TimeSpan next = cursor.Add(TimeSpan.FromMinutes(30));

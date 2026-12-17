@@ -85,7 +85,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             facultyRows = faculty.Where(user => user.Status == UserStatus.Active).Select(user =>
             {
                 List<Schedule> assigned = schedules.Where(schedule => schedule.FacultyId == user.UserId).ToList();
-                int currentUnits = assigned.Sum(schedule => units.ContainsKey(schedule.SubjectId) ? units[schedule.SubjectId] : 0);
+                int currentUnits = Schedule.DistinctClasses(assigned).Sum(schedule => units.ContainsKey(schedule.SubjectId) ? units[schedule.SubjectId] : 0);
                 int max = loadRepository.GetMaxUnits(user.UserId, defaultMax);
                 return new FacultyLoadRow(user, assigned, currentUnits, max, units);
             }).OrderBy(row => row.Faculty).ToList();

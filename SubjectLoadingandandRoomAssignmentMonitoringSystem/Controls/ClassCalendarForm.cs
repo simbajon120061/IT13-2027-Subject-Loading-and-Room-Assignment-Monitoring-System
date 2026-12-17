@@ -17,9 +17,9 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private readonly string[] days = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
         private const int LeftGutter = 94;
         private const int HeaderHeight = 38;
-        private const int RowHeight = 22;
+        private const int RowHeight = 42;
         private const int FirstMinute = 7 * 60;
-        private const int LastMinute = 21 * 60;
+        private const int LastMinute = SchedulingHours.LastMinute;
 
         public ClassCalendarForm(Schedule schedule, IEnumerable<Schedule> allSchedules,
             Func<Schedule, List<CalendarRoomOption>> roomOptionsProvider,
@@ -43,7 +43,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private void ResizeCalendarCanvas()
         {
             int width = Math.Max(calendarScrollPanel.ClientSize.Width - SystemInformation.VerticalScrollBarWidth, 900);
-            calendarCanvas.Size = new Size(width, HeaderHeight + ((LastMinute - FirstMinute) / 30) * RowHeight + 8);
+            calendarCanvas.Size = new Size(width, HeaderHeight + ((LastMinute - FirstMinute) / 30) * RowHeight + RowHeight / 2 + 8);
             calendarCanvas.Invalidate();
         }
 
@@ -68,14 +68,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 }
                 graphics.DrawLine(gridPen, LeftGutter + dayWidth * days.Length, 0, LeftGutter + dayWidth * days.Length, HeaderHeight + totalRows * RowHeight);
                 graphics.DrawLine(gridPen, LeftGutter, HeaderHeight, LeftGutter + dayWidth * days.Length, HeaderHeight);
-                for (int row = 0; row < totalRows; row++)
+                for (int row = 0; row <= totalRows; row++)
                 {
                     int y = HeaderHeight + row * RowHeight;
                     int minute = FirstMinute + row * 30;
                     TextRenderer.DrawText(graphics, FormatTime(TimeSpan.FromMinutes(minute)), timeFont,
-                        new Rectangle(0, y, LeftGutter - 8, RowHeight), Color.FromArgb(77, 91, 89),
+                        new Rectangle(0, y - RowHeight / 2, LeftGutter - 8, RowHeight), Color.FromArgb(77, 91, 89),
                         TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-                    graphics.DrawLine(gridPen, LeftGutter, y + RowHeight, LeftGutter + dayWidth * days.Length, y + RowHeight);
+                    graphics.DrawLine(gridPen, LeftGutter, y, LeftGutter + dayWidth * days.Length, y);
                 }
             }
 
@@ -127,7 +127,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 graphics.DrawPath(pen, path);
                 string room = assigned ? meeting.Schedule.Room : "Unassigned";
                 string firstLine = meeting.Schedule.SubjectCode + " · " + meeting.Schedule.Section;
-                string timeLine = FormatTime(meeting.Schedule.StartTime) + "–" + FormatTime(meeting.Schedule.EndTime) + " · " + room;
+                string timeLine = FormatTime(meeting.Schedule.StartTime) + "–" + FormatTime(meeting.Schedule.EndTime) + "\n" + room;
                 bool compact = meeting.Bounds.Height < 34;
                 string text = compact ? firstLine + " · " + timeLine : firstLine + "\n" + timeLine;
                 using (var textFont = new Font("Segoe UI", compact ? 6.25F : 7F, FontStyle.Bold))

@@ -42,17 +42,25 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Data
             if (department == null) throw new ArgumentNullException("department");
             if (string.IsNullOrWhiteSpace(department.Code) || string.IsNullOrWhiteSpace(department.Name))
                 throw new ArgumentException("Department code and name are required.");
+            if (department.Code.Trim().Length > 20 || department.Name.Trim().Length > 120)
+                throw new ArgumentException("Department code must be at most 20 characters and name at most 120 characters.");
             const string insert = "INSERT INTO Departments (Code, Name) VALUES (@code, @name)";
             const string update = "UPDATE Departments SET Code = @code, Name = @name WHERE DepartmentId = @id";
             using (var connection = factory.CreateConnection())
-            using (var command = new MySqlCommand(department.DepartmentId > 0 ? update : insert, connection))
             {
-                command.Parameters.AddWithValue("@code", department.Code.Trim());
-                command.Parameters.AddWithValue("@name", department.Name.Trim());
-                if (department.DepartmentId > 0) command.Parameters.AddWithValue("@id", department.DepartmentId);
                 connection.Open();
-                if (command.ExecuteNonQuery() == 0 && department.DepartmentId > 0)
-                    throw new InvalidOperationException("The department could not be found.");
+                using (var transaction = connection.BeginTransaction())
+                using (var command = new MySqlCommand(department.DepartmentId > 0 ? update : insert, connection, transaction))
+                {
+                    command.Parameters.AddWithValue("@code", department.Code.Trim());
+                    command.Parameters.AddWithValue("@name", department.Name.Trim());
+                    if (department.DepartmentId > 0) command.Parameters.AddWithValue("@id", department.DepartmentId);
+                    if (command.ExecuteNonQuery() == 0 && department.DepartmentId > 0)
+                        throw new InvalidOperationException("The department could not be found.");
+                    int savedId = department.DepartmentId > 0 ? department.DepartmentId : checked((int)command.LastInsertedId);
+                    transaction.Commit();
+                    department.DepartmentId = savedId;
+                }
             }
         }
     }

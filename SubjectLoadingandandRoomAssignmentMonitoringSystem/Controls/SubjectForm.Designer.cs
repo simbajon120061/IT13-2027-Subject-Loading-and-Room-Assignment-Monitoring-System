@@ -12,15 +12,14 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private Label lblCode;
         private Label lblTitle;
         private Label lblDepartment;
-        private Label lblUnits;
-        private Label lblTotalUnits;
-        private Label lblLectureUnits;
-        private Label lblLabUnits;
+        private Label lblLectureHours;
+        private Label lblLabHours;
         private TextBox txtCode;
         private TextBox txtTitle;
         private ComboBox cboDepartment;
-        private NumericUpDown nudLectureUnits;
-        private NumericUpDown nudLabUnits;
+        private NumericUpDown nudLectureHours;
+        private NumericUpDown nudLabHours;
+        private Label hoursHint;
         private Button btnSave;
         private Button btnCancel;
         private Button btnDelete;
@@ -41,20 +40,18 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             lblCode = new Label();
             lblTitle = new Label();
             lblDepartment = new Label();
-            lblUnits = new Label();
-            lblTotalUnits = new Label();
-            lblLectureUnits = new Label();
-            lblLabUnits = new Label();
+            lblLectureHours = new Label();
+            lblLabHours = new Label();
             txtCode = new TextBox();
             txtTitle = new TextBox();
             cboDepartment = new ComboBox();
-            nudLectureUnits = new NumericUpDown();
-            nudLabUnits = new NumericUpDown();
+            nudLectureHours = new NumericUpDown();
+            nudLabHours = new NumericUpDown();
             btnSave = new Button();
             btnCancel = new Button();
             btnDelete = new Button();
-            ((System.ComponentModel.ISupportInitialize)nudLectureUnits).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)nudLabUnits).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudLectureHours).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudLabHours).BeginInit();
             SuspendLayout();
 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -128,29 +125,26 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboDepartment.Name = "cboDepartment";
             cboDepartment.TabIndex = 2;
 
-            lblUnits.AutoSize = true;
-            lblUnits.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblUnits.Location = new Point(24, 278);
-            lblUnits.Text = "Total Units";
-            lblTotalUnits.BorderStyle = BorderStyle.FixedSingle;
-            lblTotalUnits.Font = new Font("Segoe UI", 9F);
-            lblTotalUnits.Location = new Point(24, 300);
-            lblTotalUnits.Name = "lblTotalUnits";
-            lblTotalUnits.Size = new Size(100, 27);
-            lblTotalUnits.Text = "0.0";
-            lblTotalUnits.TextAlign = ContentAlignment.MiddleLeft;
-            lblTotalUnits.Padding = new Padding(4, 0, 0, 0);
-            lblLectureUnits.AutoSize = true;
-            lblLectureUnits.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblLectureUnits.Location = new Point(190, 278);
-            lblLectureUnits.Text = "Lec Units";
-            lblLabUnits.AutoSize = true;
-            lblLabUnits.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblLabUnits.Location = new Point(356, 278);
-            lblLabUnits.Text = "Lab Units";
+            lblLectureHours.AutoSize = true;
+            lblLectureHours.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblLectureHours.Location = new Point(24, 278);
+            lblLectureHours.Text = "Lec Hrs";
+            lblLabHours.AutoSize = true;
+            lblLabHours.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblLabHours.Location = new Point(280, 278);
+            lblLabHours.Text = "Lab Hrs";
 
-            ConfigureNumeric(nudLectureUnits, new Point(190, 300), 100, 0, 20, 0, 1);
-            ConfigureNumeric(nudLabUnits, new Point(356, 300), 100, 0, 20, 0, 2);
+            ConfigureNumeric(nudLectureHours, new Point(24, 300), 232, 0, 20, 0, 3);
+            ConfigureNumeric(nudLabHours, new Point(280, 300), 232, 0, 60, 0, 4);
+            nudLectureHours.Name = "nudLectureHours";
+            nudLabHours.Name = "nudLabHours";
+            hoursHint = new Label
+            {
+                Name = "hoursHint", Text = "Units are calculated as Lec Hrs + Lab Hrs.",
+                Location = new Point(24, 342), Size = new Size(488, 45),
+                Font = new Font("Segoe UI", 8F), ForeColor = Color.FromArgb(78, 89, 87)
+            };
+            editorCard.Controls.Add(hoursHint);
 
             btnDelete.BackColor = Color.FromArgb(255, 247, 246);
             btnDelete.FlatAppearance.BorderColor = Color.FromArgb(224, 190, 186);
@@ -160,7 +154,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnDelete.Location = new Point(24, 398);
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(130, 38);
-            btnDelete.TabIndex = 6;
+            btnDelete.TabIndex = 7;
             btnDelete.Text = "Delete Subject";
             btnDelete.UseVisualStyleBackColor = false;
             btnDelete.Visible = false;
@@ -173,7 +167,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnCancel.Location = new Point(342, 398);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(82, 38);
-            btnCancel.TabIndex = 5;
+            btnCancel.TabIndex = 6;
             btnCancel.Text = "Cancel";
             btnCancel.DialogResult = DialogResult.Cancel;
             btnCancel.UseVisualStyleBackColor = false;
@@ -186,7 +180,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             btnSave.Location = new Point(430, 398);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(82, 38);
-            btnSave.TabIndex = 4;
+            btnSave.TabIndex = 5;
             btnSave.Text = "Save Subject";
             btnSave.UseVisualStyleBackColor = false;
 
@@ -198,19 +192,17 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             editorCard.Controls.Add(txtTitle);
             editorCard.Controls.Add(lblDepartment);
             editorCard.Controls.Add(cboDepartment);
-            editorCard.Controls.Add(lblUnits);
-            editorCard.Controls.Add(lblTotalUnits);
-            editorCard.Controls.Add(lblLectureUnits);
-            editorCard.Controls.Add(lblLabUnits);
-            editorCard.Controls.Add(nudLectureUnits);
-            editorCard.Controls.Add(nudLabUnits);
+            editorCard.Controls.Add(lblLectureHours);
+            editorCard.Controls.Add(lblLabHours);
+            editorCard.Controls.Add(nudLectureHours);
+            editorCard.Controls.Add(nudLabHours);
             editorCard.Controls.Add(btnDelete);
             editorCard.Controls.Add(btnCancel);
             editorCard.Controls.Add(btnSave);
             AcceptButton = btnSave;
             CancelButton = btnCancel;
-            ((System.ComponentModel.ISupportInitialize)nudLectureUnits).EndInit();
-            ((System.ComponentModel.ISupportInitialize)nudLabUnits).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudLectureHours).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudLabHours).EndInit();
             ResumeLayout(false);
         }
 
@@ -220,6 +212,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             control.Location = location;
             control.Minimum = minimum;
             control.Maximum = maximum;
+            control.DecimalPlaces = 2;
             control.Value = value;
             control.Size = new Size(width, 27);
             control.TabIndex = tabIndex;

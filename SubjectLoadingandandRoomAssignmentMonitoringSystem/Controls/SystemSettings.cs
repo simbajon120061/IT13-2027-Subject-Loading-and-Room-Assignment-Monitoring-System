@@ -1,4 +1,5 @@
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Data;
+using SubjectLoadingandandRoomAssignmentMonitoringSystem.Models;
 using SubjectLoadingandandRoomAssignmentMonitoringSystem.Services;
 using System;
 using System.Collections.Generic;
@@ -92,7 +93,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
                 dtpEndDate.Value = ReadDate(saved, "TermEnd", DateTime.Today.AddMonths(4));
                 SetChoice(cmbSlotLength, Get(saved, "SlotLength", "60"));
                 dtpTimeStart.Value = DateTime.Today.Add(ReadTime(saved, "DayStart", "08:00"));
-                dtpTimeEnd.Value = DateTime.Today.Add(ReadTime(saved, "DayEnd", "17:00"));
+                dtpTimeEnd.Value = DateTime.Today.Add(ReadTime(saved, "DayEnd", SchedulingHours.DefaultDayEnd));
                 SetChoice(cmbClassDays, Get(saved, "ClassDays", "Mon-Fri"));
                 checkBox1.Checked = ReadBool(saved, "BlockRoomConflicts", true);
                 checkBox2.Checked = ReadBool(saved, "BlockSectionConflicts", true);

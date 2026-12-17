@@ -35,6 +35,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboRole.SelectedIndexChanged += (sender, args) => ApplyRoleLayout();
             btnSave.Click += Save_Click;
             btnCancel.Click += (sender, args) => DialogResult = DialogResult.Cancel;
+            chkShowPassword.CheckedChanged += (sender, args) => txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
 
             bool editing = userBeingEdited != null;
             Text = editing ? "Edit User" : "Add User Account";
@@ -95,6 +96,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             cboStatus.Top = faculty ? 454 : 386;
             lblPassword.Top = faculty ? 500 : 432;
             txtPassword.Top = faculty ? 522 : 454;
+            chkShowPassword.Top = txtPassword.Bottom + 8;
             btnSave.Top = btnCancel.Top = faculty ? 630 : 560;
             ClientSize = new System.Drawing.Size(600, faculty ? 690 : 620);
         }

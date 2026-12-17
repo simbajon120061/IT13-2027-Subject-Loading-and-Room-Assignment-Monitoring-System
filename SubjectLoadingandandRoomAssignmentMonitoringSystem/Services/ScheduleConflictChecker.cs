@@ -5,14 +5,23 @@ using System.Linq;
 
 namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Services
 {
-    public sealed class ScheduleConflictChecker
+    public interface IScheduleConflictChecker
+    {
+        IList<Schedule> FindConflicts(Schedule candidate, IEnumerable<Schedule> existing, int excludedScheduleId = 0);
+        void ValidateRoomCapacity(Schedule schedule, IEnumerable<RoomRecord> rooms);
+        void ValidateFacultyLoad(FacultyLoad load);
+    }
+
+    public sealed class ScheduleConflictChecker : IScheduleConflictChecker
     {
         public IList<Schedule> FindConflicts(Schedule candidate, IEnumerable<Schedule> existing, int excludedScheduleId = 0)
         {
             if (candidate == null) throw new ArgumentNullException("candidate");
             if (existing == null) throw new ArgumentNullException("existing");
+            if (string.Equals(candidate.StatusText, "Cancelled", StringComparison.OrdinalIgnoreCase)) return new List<Schedule>();
 
             return existing.Where(schedule => schedule != null && schedule.ScheduleId != excludedScheduleId &&
+                !string.Equals(schedule.StatusText, "Cancelled", StringComparison.OrdinalIgnoreCase) &&
                 candidate.Overlaps(schedule) &&
                 (SameRoom(candidate, schedule) || SameFaculty(candidate, schedule) || SameSection(candidate, schedule)))
                 .ToList();

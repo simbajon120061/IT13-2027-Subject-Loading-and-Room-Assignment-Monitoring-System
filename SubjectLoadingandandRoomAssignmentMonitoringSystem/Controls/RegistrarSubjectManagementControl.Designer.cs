@@ -157,7 +157,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             colDepartment.Name = "colDepartment";
             colDepartment.ReadOnly = true;
             colUnits.FillWeight = 125F;
-            colUnits.HeaderText = "Units (Lec/Lab)";
+            colUnits.HeaderText = "Unit";
             colUnits.Name = "colUnits";
             colUnits.ReadOnly = true;
             colEdit.FillWeight = 65F;

@@ -29,6 +29,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
         private NumericUpDown nudLoadLimit;
         private ComboBox cboStatus;
         private TextBox txtPassword;
+        private CheckBox chkShowPassword;
         private Button btnSave;
         private Button btnCancel;
 
@@ -65,6 +66,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             nudLoadLimit = new NumericUpDown();
             cboStatus = MakeComboBox(24, 454, 552);
             txtPassword = MakeTextBox(24, 522, 552);
+            chkShowPassword = new CheckBox();
             btnSave = new Button();
             btnCancel = new Button();
             SuspendLayout();
@@ -108,6 +110,11 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
 
             txtPassword.UseSystemPasswordChar = true;
             txtPassword.MaxLength = 128;
+            chkShowPassword.AutoSize = true;
+            chkShowPassword.Location = new Point(24, 553);
+            chkShowPassword.Name = "chkShowPassword";
+            chkShowPassword.Text = "Show password";
+            chkShowPassword.UseVisualStyleBackColor = true;
 
             btnSave.BackColor = Color.FromArgb(11, 83, 69);
             btnSave.FlatAppearance.BorderSize = 0;
@@ -150,6 +157,7 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem.Controls
             card.Controls.Add(cboStatus);
             card.Controls.Add(lblPassword);
             card.Controls.Add(txtPassword);
+            card.Controls.Add(chkShowPassword);
             card.Controls.Add(btnSave);
             card.Controls.Add(btnCancel);
             Controls.Add(card);

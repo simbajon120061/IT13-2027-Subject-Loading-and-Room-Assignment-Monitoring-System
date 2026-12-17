@@ -167,7 +167,6 @@ namespace SubjectLoadingandandRoomAssignmentMonitoringSystem
             this.card.Controls.Add(this.lblPasswordIcon);
             this.card.Controls.Add(this.txtPassword);
             this.card.Controls.Add(this.cbShowHide);
-            this.card.Controls.Add(this.lblForgotPassword);
             this.card.Controls.Add(this.lblError);
             this.card.Controls.Add(this.btnLogin);
             this.card.Controls.Add(this.lblFooter);
